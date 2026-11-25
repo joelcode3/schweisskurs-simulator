@@ -64,7 +64,7 @@ export function baueFahrzeuge(scene, welt) {
   const PALETTEN_PLATZ = { x: PB.x, z: PB.z, hx: PB.hx, hz: PB.hz };
   // Paletten, die auf dem Platz stehen (nicht gerade an der Gabel)
   function palettenAmPlatz() {
-    return paletten.filter((p) => p.parent === scene && Math.abs(p.position.x - PALETTEN_PLATZ.x) < PALETTEN_PLATZ.hx && Math.abs(p.position.z - PALETTEN_PLATZ.z) < PALETTEN_PLATZ.hz).length;
+    return paletten.filter((p) => p.parent === scene && !p.userData.sonder && Math.abs(p.position.x - PALETTEN_PLATZ.x) < PALETTEN_PLATZ.hx && Math.abs(p.position.z - PALETTEN_PLATZ.z) < PALETTEN_PLATZ.hz).length;
   }
   const PAL_H = 0.144;
   // liegt (x, z) auf der Grundfläche der Palette p? (gedreht, ohne Weltmatrix: geht auch direkt nach dem Verschieben)
@@ -544,7 +544,8 @@ export function baueFahrzeuge(scene, welt) {
   function verstecken(f, an) { f.g.visible = !an; if (an) Object.assign(f.hindernis, AUS, { boxen: null }); else anwenden(f, 0); }
 
   return {
-    jeep, lader, paletten, alle, palettenAmPlatz, PALETTEN_PLATZ, rueckwaerts, anwenden, palettenSetzen, boxenVon, obbTiefe,
+    jeep, lader, paletten, alle, palettenAmPlatz, palette, palettenBox, // palette(): neue Palette (Paket 10: Motorhaube, userData.sonder zählt nicht mit)
+    PALETTEN_PLATZ, rueckwaerts, anwenden, palettenSetzen, boxenVon, obbTiefe,
     // Höhe, auf der man an (x, z) steht (Paletten), für die Kamera
     bodenHoehe: (x, z) => stuetzHoehe(x, z),
     schritt, gabel, anwenden, fahreRoute, einparken, mitAnfahrt, verstecken, figurRein, figurRaus,

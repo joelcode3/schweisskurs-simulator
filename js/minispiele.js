@@ -4356,3 +4356,314 @@ function flammeZeichnen(ctx, x, y, h) {
   ctx.fillStyle = 'rgba(255,240,140,0.95)'; ctx.beginPath(); ctx.moveTo(x - h * 0.2, y); ctx.quadraticCurveTo(x - h * 0.15, y - h * 0.4, x, y - h * 0.75); ctx.quadraticCurveTo(x + h * 0.15, y - h * 0.4, x + h * 0.2, y); ctx.closePath(); ctx.fill();
   ctx.restore();
 }
+
+// ---------------------------------------------------------------------------
+// Paket 10: Schlüsseltresor am Carport (Tastenfeld, # bestätigt) und Motorhaube am Benz tauschen (4 Schritte)
+// ---------------------------------------------------------------------------
+function rundRechteck(ctx, x, y, b, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y); ctx.lineTo(x + b - r, y); ctx.quadraticCurveTo(x + b, y, x + b, y + r);
+  ctx.lineTo(x + b, y + h - r); ctx.quadraticCurveTo(x + b, y + h, x + b - r, y + h);
+  ctx.lineTo(x + r, y + h); ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+  ctx.lineTo(x, y + r); ctx.quadraticCurveTo(x, y, x + r, y);
+  ctx.closePath();
+}
+
+// Tastenfeld: Ziffern antippen (Maus oder Tastatur), # (oder Enter) prüft, * löscht. Falsch = nochmal.
+export function tresorSpiel({ code = '284650' } = {}) {
+  const TASTEN = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '*', '0', '#'];
+  let kx = 0, ky = 0, ts = 60, eingabe = '', falsch = 0, meldung = '', meldungBis = 0, zeit = 0, offen = 0, gedrueckt = null, gedruecktBis = 0, fertigAb = 0;
+  const knoepfe = () => TASTEN.map((t, i) => ({ t, x: kx + (i % 3 - 1) * ts * 1.25, y: ky + Math.floor(i / 3) * ts * 1.15 }));
+  function druecke(t) {
+    if (api.istFertig || fertigAb) return;
+    gedrueckt = t; gedruecktBis = zeit + 0.15;
+    if (t === '*') { eingabe = ''; blip(520, 0.05, 0.15); return; }
+    if (t === '#') {
+      if (eingabe === code) { blip(880, 0.1, 0.2); setTimeout(() => blip(1320, 0.14, 0.2), 120); fertigAb = zeit + 1.3; meldung = 'OFFEN'; meldungBis = zeit + 9; return; }
+      falsch++; blip(180, 0.35, 0.25); meldung = 'FALSCH'; meldungBis = zeit + 1.3; eingabe = ''; return;
+    }
+    if (eingabe.length < 8) { eingabe += t; blip(760, 0.05, 0.15); }
+  }
+  const { api, versprechen } = spielRahmen('Schlüsseltresor',
+    'Dennis hat den Code gesagt: 2 8 4 6 5 0, dann # (Raute). Tasten anklicken oder auf der Tastatur tippen (Enter = #, Rücktaste = löschen).', {
+      beiGroesse(m) { ts = Math.min(70, m.h * 0.075); kx = m.b / 2; ky = m.h * 0.42; },
+      events: {
+        pointerdown(e) {
+          const p = zeigerPos(api.canvas, e);
+          for (const k of knoepfe()) if (Math.abs(p.x - k.x) < ts * 0.55 && Math.abs(p.y - k.y) < ts * 0.5) { druecke(k.t); return; }
+        },
+        keydown(e) {
+          if (/^[0-9]$/.test(e.key)) druecke(e.key);
+          else if (e.key === '#' || e.key === 'Enter') druecke('#');
+          else if (e.key === '*') druecke('*');
+          else if (e.key === 'Backspace') { eingabe = eingabe.slice(0, -1); blip(520, 0.04, 0.1); }
+        },
+      },
+      schritt(dt) {
+        zeit += dt;
+        if (fertigAb && zeit > fertigAb - 1.0) offen = Math.min(1, offen + dt * 1.6);
+        if (fertigAb && zeit > fertigAb && !api.istFertig) api.fertig({ falsch, ok: true });
+      },
+      zeichnen() {
+        const { ctx, m } = api;
+        ctx.fillStyle = '#3b4a3a'; ctx.fillRect(0, 0, m.b, m.h);
+        // Holzpfosten im Hintergrund
+        ctx.fillStyle = '#7a5a36'; ctx.fillRect(kx - ts * 3.2, 0, ts * 6.4, m.h);
+        for (let i = 0; i < 9; i++) { ctx.strokeStyle = 'rgba(40,25,10,0.35)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(kx - ts * 3 + i * ts * 0.75, 0); ctx.lineTo(kx - ts * 3.1 + i * ts * 0.75, m.h); ctx.stroke(); }
+        // Gehäuse
+        const gx = kx - ts * 2.3, gy = ky - ts * 2.7, gb = ts * 4.6, gh = ts * 7.6;
+        rundRechteck(ctx, gx, gy, gb, gh, ts * 0.3); ctx.fillStyle = '#2e3236'; ctx.fill(); ctx.lineWidth = 5; ctx.strokeStyle = '#111'; ctx.stroke();
+        if (offen > 0) {
+          // Tür schwenkt auf: dahinter der Haken mit dem Weidemann-Schlüssel
+          rundRechteck(ctx, gx + ts * 0.25, gy + ts * 0.25, gb - ts * 0.5, gh - ts * 0.5, ts * 0.2); ctx.fillStyle = '#16181a'; ctx.fill();
+          ctx.strokeStyle = '#8a8f96'; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(kx, gy + ts * 1.4, ts * 0.25, Math.PI, 0); ctx.stroke();
+          ctx.fillStyle = '#c9a24a'; ctx.strokeStyle = '#111'; ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.arc(kx, gy + ts * 2.1, ts * 0.32, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillRect(kx - ts * 0.08, gy + ts * 2.35, ts * 0.16, ts * 1.2); ctx.strokeRect(kx - ts * 0.08, gy + ts * 2.35, ts * 0.16, ts * 1.2);
+          ctx.fillStyle = '#d8342c'; ctx.fillRect(kx - ts * 0.45, gy + ts * 1.75, ts * 0.9, ts * 0.12);
+          textMitte(ctx, 'WEIDEMANN', kx, gy + ts * 4.2, Math.round(ts * 0.3), '#ffc81e');
+          ctx.save(); ctx.translate(gx, gy); ctx.scale(1 - offen * 0.85, 1);
+          rundRechteck(ctx, 0, 0, gb, gh, ts * 0.3); ctx.fillStyle = '#3a3f44'; ctx.fill(); ctx.lineWidth = 5; ctx.strokeStyle = '#111'; ctx.stroke();
+          ctx.restore();
+          if (meldungBis > zeit) textMitte(ctx, 'OFFEN. Schlüssel genommen.', kx, gy + gh + 40, 22, '#8be07a');
+          return;
+        }
+        // Anzeige
+        rundRechteck(ctx, gx + ts * 0.4, gy + ts * 0.35, gb - ts * 0.8, ts * 0.9, ts * 0.12); ctx.fillStyle = '#9fb88a'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = '#111'; ctx.stroke();
+        const zeigt = meldungBis > zeit ? meldung : eingabe.padEnd(6, '_').split('').join(' ');
+        ctx.font = `bold ${Math.round(ts * 0.5)}px monospace`; ctx.textAlign = 'center';
+        ctx.fillStyle = meldungBis > zeit && meldung === 'FALSCH' ? '#a0201a' : '#1d2a18'; ctx.fillText(zeigt, kx, gy + ts * 0.98);
+        // Tasten
+        for (const k of knoepfe()) {
+          const tief = gedrueckt === k.t && gedruecktBis > zeit;
+          rundRechteck(ctx, k.x - ts * 0.48, k.y - ts * 0.42 + (tief ? 3 : 0), ts * 0.96, ts * 0.84, ts * 0.15);
+          ctx.fillStyle = k.t === '#' ? '#3a8a3a' : k.t === '*' ? '#8a3a3a' : tief ? '#8a8f96' : '#c9cdd2'; ctx.fill();
+          ctx.lineWidth = 3; ctx.strokeStyle = '#111'; ctx.stroke();
+          textMitte(ctx, k.t, k.x, k.y + ts * 0.14 + (tief ? 3 : 0), Math.round(ts * 0.42), k.t === '#' || k.t === '*' ? '#fff' : '#1d1d1f');
+        }
+        if (falsch > 0) textMitte(ctx, falsch === 1 ? 'Falscher Code. Nochmal.' : `Falscher Code (${falsch}x). Code: 2 8 4 6 5 0 #`, kx, gy + gh + 40, 20, '#ffb0a0');
+      },
+    });
+  return versprechen;
+}
+
+// Motorhaube am Benz tauschen: (1) Gehwegplatte rausziehen (erst wackeln, dann hoch), (2) alte Haube abschrauben und
+// abheben, (3) neue Haube auflegen und festschrauben (im grünen Bereich loslassen), (4) mit dem Lappen polieren.
+// beiSchritt(i) meldet jeden fertigen Schritt (für die 3D-Ansicht). Ergebnis q 0…1, kein harter Fehler.
+export function haubeSpiel({ beiSchritt = () => {} } = {}) {
+  const TEXTE = [
+    'Schritt 1 von 4: Gehwegplatte rausziehen. Platte gedrückt halten und erst hin und her wackeln, dann nach oben ziehen. Zu früh zu fest ziehen = Kratzer.',
+    'Schritt 2 von 4: Alte Haube abschrauben. Jede Schraube gedrückt halten, bis sie raus ist. Dann die Haube zur Seite ziehen.',
+    'Schritt 3 von 4: Neue Haube auf das Auto ziehen (an die gelben Ecken), dann jede Schraube gedrückt halten und im GRÜNEN Bereich loslassen.',
+    'Schritt 4 von 4: Mit dem Lappen polieren. Maus gedrückt halten und über die matten Stellen reiben.',
+  ];
+  let f, cx = 0, cy = 0, W = 300, H = 330;
+  let schritt = 0, zeit = 0, maus = null, unten = false, letzte = null, meldung = '', meldungBis = 0, wechselAb = 0;
+  // Schritt 1
+  let locker = 0, ziehen = 0, kratzer = 0, kratzAb = 0, platteWeg = 0, greift = false;
+  // Schritt 2/3: Schrauben (relativ zur Haube), Haube verschieben
+  const SCHRAUBEN = [[-0.42, -0.47], [-0.3, -0.47], [0.3, -0.47], [0.42, -0.47]];
+  let raus = [0, 0, 0, 0], alteAb = { x: 0, y: 0 }, alteZieht = false, alteWeg = false;
+  let neu = { x: 0, y: 0 }, neuZieht = false, neuSitzt = false, versatz = 0, fest = [0, 0, 0, 0], festOk = [null, null, null, null], dreht = -1, ueberdreht = 0, ratsche = 0;
+  // Schritt 4: matte Stellen
+  const N = 14;
+  const matt = Array.from({ length: N * N }, (_, i) => { const x = i % N, y = Math.floor(i / N); return 0.35 + 0.65 * Math.max(0, Math.sin(x * 1.7 + y * 0.9) * 0.5 + Math.cos(x * 0.6 - y * 1.3) * 0.5); });
+  const funkeln = [];
+  const sagen = (t, s = 2.2) => { meldung = t; meldungBis = zeit + s; };
+  const obenText = () => { const p = document.querySelector('#minispiel-oben p'); if (p) p.textContent = TEXTE[schritt] || ''; };
+  const haube = (dx = 0, dy = 0) => ({ x: cx - W / 2 + dx, y: cy - H / 2 + dy, b: W, h: H });
+  const inHaube = (p, d = { x: 0, y: 0 }) => { const r = haube(d.x, d.y); return p.x > r.x && p.x < r.x + r.b && p.y > r.y && p.y < r.y + r.h; };
+  const schraubPos = (i, d = { x: 0, y: 0 }) => ({ x: cx + SCHRAUBEN[i][0] * W + d.x, y: cy + SCHRAUBEN[i][1] * H + d.y });
+  const aufSchraube = (p, d) => SCHRAUBEN.findIndex((_, i) => { const s = schraubPos(i, d); return Math.hypot(p.x - s.x, p.y - s.y) < 22; });
+  function weiter() {
+    beiSchritt(schritt);
+    schritt++;
+    if (schritt >= 4) {
+      const q = Math.max(0.2, Math.min(1, 1 - kratzer * 0.12 - versatz * 2.2 - ueberdreht * 0.1));
+      api.fertig({ q, kratzer, ueberdreht, versatz });
+      return;
+    }
+    if (schritt === 2) neu = { x: W * 1.25, y: H * 0.15 };
+    obenText();
+  }
+  const { api, versprechen } = spielRahmen('Motorhaube tauschen', TEXTE[0], {
+    beiGroesse(m) { f = flaeche(m); H = f.h * 0.78; W = H * 0.92; cx = f.x + f.b / 2 - W * 0.3; cy = f.y + f.h / 2; },
+    events: {
+      pointerdown(e) {
+        unten = true; maus = zeigerPos(api.canvas, e); letzte = { ...maus }; api.canvas.setPointerCapture?.(e.pointerId);
+        if (wechselAb || api.istFertig) return;
+        if (schritt === 0) greift = Math.hypot(maus.x - cx, maus.y - cy) < W * 0.32;
+        if (schritt === 1) {
+          if (raus.every((r) => r >= 1)) alteZieht = inHaube(maus, alteAb);
+          else dreht = aufSchraube(maus, alteAb);
+        }
+        if (schritt === 2) {
+          if (!neuSitzt) neuZieht = inHaube(maus, neu);
+          else { const i = aufSchraube(maus, neu); if (i >= 0 && festOk[i] === null) dreht = i; }
+        }
+      },
+      pointermove(e) {
+        maus = zeigerPos(api.canvas, e);
+        if (!unten || !letzte) { letzte = { ...maus }; return; }
+        const dx = maus.x - letzte.x, dy = maus.y - letzte.y;
+        letzte = { ...maus };
+        if (wechselAb || api.istFertig) return;
+        if (schritt === 0 && platteWeg === 0 && greift) {
+          locker = Math.min(1, locker + Math.abs(dx) / 900);
+          if (dy < 0) ziehen = Math.min(1, ziehen - dy / 260);
+          if (ziehen > locker + 0.2) {
+            ziehen = locker + 0.2;
+            if (zeit > kratzAb) { kratzAb = zeit + 0.9; kratzer++; blip(200, 0.12, 0.12); sagen('Kratzt! Erst mehr wackeln.'); }
+          }
+          if (Math.min(ziehen, locker) >= 0.98) { platteWeg = 0.001; klonk(0.5); sagen('Platte ist raus!'); }
+        }
+        if (schritt === 1 && alteZieht) { alteAb.x += dx; alteAb.y += dy; }
+        if (schritt === 2 && neuZieht) { neu.x += dx; neu.y += dy; }
+        if (schritt === 3 && inHaube(maus)) {
+          const r = haube(), gx = Math.floor((maus.x - r.x) / r.b * N), gy = Math.floor((maus.y - r.y) / r.h * N), weg = Math.hypot(dx, dy) / 260;
+          for (let yy = gy - 1; yy <= gy + 1; yy++) for (let xx = gx - 1; xx <= gx + 1; xx++) {
+            if (xx < 0 || yy < 0 || xx >= N || yy >= N) continue;
+            const i = yy * N + xx;
+            if (matt[i] > 0) { matt[i] = Math.max(0, matt[i] - weg * (xx === gx && yy === gy ? 1 : 0.5)); if (matt[i] === 0 && Math.random() < 0.6) funkeln.push({ x: r.x + (xx + 0.5) / N * r.b, y: r.y + (yy + 0.5) / N * r.h, t: 0 }); }
+          }
+        }
+      },
+      pointerup() {
+        unten = false; letzte = null; greift = false;
+        if (schritt === 1 && alteZieht) { alteZieht = false; if (Math.abs(alteAb.x) > W * 0.85 || Math.abs(alteAb.y) > H * 0.85) { alteWeg = true; klonk(0.6); sagen('Alte Haube ist ab.'); wechselAb = zeit + 0.8; } }
+        if (schritt === 2 && neuZieht) {
+          neuZieht = false;
+          const d = Math.hypot(neu.x, neu.y);
+          if (d < W * 0.12) { neuSitzt = true; versatz = d / W; klonk(0.4); sagen(versatz < 0.03 ? 'Sitzt genau.' : 'Sitzt ein bisschen schief.'); }
+        }
+        if (dreht >= 0 && schritt === 2) {
+          const t = fest[dreht];
+          if (t >= 0.7 && t <= 0.88) { festOk[dreht] = true; blip(880, 0.08, 0.15); }
+          else if (t > 0.88) { festOk[dreht] = false; ueberdreht++; blip(160, 0.2, 0.2); sagen('Überdreht! Knack.'); }
+          if (festOk.every((x) => x !== null)) wechselAb = zeit + 0.8;
+        }
+        dreht = -1;
+      },
+      pointercancel() { unten = false; letzte = null; dreht = -1; alteZieht = false; neuZieht = false; },
+    },
+    schritt(dt) {
+      zeit += dt;
+      if (wechselAb && zeit > wechselAb) { wechselAb = 0; weiter(); }
+      if (schritt === 0 && platteWeg > 0) { platteWeg += dt * 1.6; if (platteWeg >= 1 && !wechselAb) { platteWeg = 1; wechselAb = zeit + 0.2; } }
+      if (dreht >= 0 && unten) {
+        ratsche -= dt;
+        if (ratsche <= 0) { ratsche = 0.11; blip(schritt === 1 ? 300 : 260 + fest[dreht] * 400, 0.03, 0.12); }
+        if (schritt === 1) {
+          raus[dreht] = Math.min(1, raus[dreht] + dt / 0.9);
+          if (raus[dreht] >= 1) { dreht = -1; klonk(0.15); if (raus.every((r) => r >= 1)) sagen('Alle Schrauben raus. Jetzt die Haube zur Seite ziehen.', 3); }
+        } else if (schritt === 2) {
+          fest[dreht] = Math.min(1.05, fest[dreht] + dt * 0.55);
+          if (fest[dreht] >= 1.05) { festOk[dreht] = false; ueberdreht++; blip(160, 0.2, 0.2); sagen('Überdreht! Knack.'); dreht = -1; if (festOk.every((x) => x !== null)) wechselAb = zeit + 0.8; }
+        }
+      }
+      if (schritt === 3 && !wechselAb) {
+        const rest = matt.reduce((a, b) => a + b, 0) / matt.length;
+        if (rest < 0.06) wechselAb = zeit + 0.6;
+      }
+      for (let i = funkeln.length - 1; i >= 0; i--) { funkeln[i].t += dt; if (funkeln[i].t > 0.7) funkeln.splice(i, 1); }
+    },
+    zeichnen() {
+      const { ctx, m } = api;
+      ctx.fillStyle = '#5b6b4e'; ctx.fillRect(0, 0, m.b, m.h);
+      // Auto von oben: Kotflügel, Scheibe oben, Grill unten
+      ctx.fillStyle = '#e9e7e0'; ctx.strokeStyle = '#111'; ctx.lineWidth = 4;
+      rundRechteck(ctx, cx - W * 0.68, cy - H * 0.62, W * 1.36, H * 1.32, W * 0.12); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#6d8aa8'; rundRechteck(ctx, cx - W * 0.52, cy - H * 0.86, W * 1.04, H * 0.3, W * 0.06); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#c9cdd2'; rundRechteck(ctx, cx - W * 0.34, cy + H * 0.53, W * 0.68, H * 0.11, 6); ctx.fill(); ctx.stroke();
+      for (let i = 0; i < 9; i++) { ctx.strokeStyle = '#555'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(cx - W * 0.3 + i * W * 0.075, cy + H * 0.55); ctx.lineTo(cx - W * 0.3 + i * W * 0.075, cy + H * 0.62); ctx.stroke(); }
+      for (const s of [-1, 1]) { ctx.fillStyle = '#f2e6a0'; ctx.strokeStyle = '#111'; ctx.lineWidth = 3; rundRechteck(ctx, cx + s * W * 0.5 - W * 0.09, cy + H * 0.5, W * 0.18, H * 0.12, 5); ctx.fill(); ctx.stroke(); }
+      // Motorraum (sichtbar, wenn die Haube ab ist)
+      const r0 = haube();
+      ctx.fillStyle = '#1d1d1f'; ctx.fillRect(r0.x, r0.y, r0.b, r0.h);
+      ctx.fillStyle = '#4a4d52'; rundRechteck(ctx, cx - W * 0.2, cy - H * 0.3, W * 0.4, H * 0.55, 10); ctx.fill();
+      ctx.fillStyle = '#8a8f96'; rundRechteck(ctx, cx - W * 0.12, cy - H * 0.25, W * 0.24, H * 0.45, 8); ctx.fill();
+      ctx.strokeStyle = '#2a2a2a'; ctx.lineWidth = 7; ctx.beginPath(); ctx.moveTo(cx + W * 0.2, cy); ctx.bezierCurveTo(cx + W * 0.35, cy + H * 0.1, cx + W * 0.3, cy + H * 0.35, cx + W * 0.1, cy + H * 0.4); ctx.stroke();
+      // Scharniere (Ecken oben)
+      for (const s of [-1, 1]) { ctx.fillStyle = '#6a6e74'; ctx.fillRect(cx + s * W * 0.36 - W * 0.1, cy - H * 0.5 - 6, W * 0.2, 14); }
+      const zeigeAlte = schritt <= 1 && !alteWeg;
+      if (zeigeAlte) {
+        const r = haube(alteAb.x, alteAb.y);
+        ctx.save();
+        ctx.fillStyle = '#eceae3'; ctx.strokeStyle = '#111'; ctx.lineWidth = 4; rundRechteck(ctx, r.x, r.y, r.b, r.h, 14); ctx.fill(); ctx.stroke();
+        // Delle mit Loch, Knicke
+        const mx = r.x + r.b / 2, my = r.y + r.h / 2;
+        const gr = ctx.createRadialGradient(mx, my, 4, mx, my, W * 0.3); gr.addColorStop(0, 'rgba(60,60,60,0.55)'); gr.addColorStop(1, 'rgba(60,60,60,0)');
+        ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(mx, my, W * 0.3, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#555'; ctx.lineWidth = 2;
+        for (let k = 0; k < 10; k++) { const w = k * 0.63; ctx.beginPath(); ctx.moveTo(mx + Math.cos(w) * W * 0.08, my + Math.sin(w) * W * 0.08); ctx.lineTo(mx + Math.cos(w + 0.2) * W * (0.18 + (k % 3) * 0.04), my + Math.sin(w + 0.2) * W * (0.18 + (k % 3) * 0.04)); ctx.stroke(); }
+        ctx.fillStyle = '#111'; ctx.beginPath(); for (let k = 0; k <= 12; k++) { const w = k / 12 * Math.PI * 2, rr = W * 0.08 * (1 + 0.3 * Math.sin(w * 5)); ctx[k ? 'lineTo' : 'moveTo'](mx + Math.cos(w) * rr, my + Math.sin(w) * rr); } ctx.fill();
+        ctx.restore();
+        if (schritt === 1) for (let i = 0; i < 4; i++) {
+          const s = schraubPos(i, alteAb);
+          if (raus[i] >= 1) { ctx.fillStyle = '#111'; ctx.beginPath(); ctx.arc(s.x, s.y, 6, 0, Math.PI * 2); ctx.fill(); continue; }
+          ctx.fillStyle = '#9aa0a8'; ctx.strokeStyle = '#111'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(s.x, s.y, 13, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.save(); ctx.translate(s.x, s.y); ctx.rotate(-raus[i] * 12); ctx.fillStyle = '#555'; ctx.fillRect(-7, -2, 14, 4); ctx.restore();
+          if (raus[i] > 0) { ctx.strokeStyle = '#ffc81e'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(s.x, s.y, 19, -Math.PI / 2, -Math.PI / 2 - raus[i] * Math.PI * 2, true); ctx.stroke(); }
+        }
+      }
+      // Gehwegplatte (Schritt 1): steckt schräg in der Delle, kommt beim Ziehen hoch
+      if (schritt === 0) {
+        const hub = Math.min(ziehen, locker), wack = Math.sin(zeit * 30) * (unten ? 0.04 : 0) * (1 - locker);
+        const fl = platteWeg, px = cx + fl * W * 1.4, py = cy - hub * H * 0.12 - fl * H * 0.3;
+        ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.fillRect(px - W * 0.2 + hub * 18, py - H * 0.12 + hub * 22, W * 0.4, H * 0.3);
+        ctx.save(); ctx.translate(px, py); ctx.rotate(-0.3 + wack + fl * 2); ctx.scale(1 + hub * 0.25, 1 + hub * 0.25);
+        ctx.fillStyle = '#9a978f'; ctx.strokeStyle = '#111'; ctx.lineWidth = 4; ctx.fillRect(-W * 0.2, -H * 0.14, W * 0.4, H * 0.28); ctx.strokeRect(-W * 0.2, -H * 0.14, W * 0.4, H * 0.28);
+        for (let k = 0; k < 18; k++) { ctx.fillStyle = k % 2 ? 'rgba(60,58,52,0.4)' : 'rgba(200,198,190,0.4)'; ctx.fillRect(-W * 0.18 + ((k * 37) % 100) / 100 * W * 0.34, -H * 0.12 + ((k * 61) % 100) / 100 * H * 0.22, 5, 4); }
+        ctx.restore();
+        const bb = Math.min(m.b * 0.4, 300), by = f.y + f.h + 26;
+        balken(ctx, m.b / 2 - bb - 10, by, bb, 12, locker, '#ffc81e'); textMitte(ctx, 'locker', m.b / 2 - bb / 2 - 10, by - 8, 15);
+        balken(ctx, m.b / 2 + 10, by, bb, 12, hub, '#8be07a'); textMitte(ctx, 'raus', m.b / 2 + bb / 2 + 10, by - 8, 15);
+      }
+      // neue Haube (ab Schritt 3)
+      if (schritt >= 2) {
+        if (!neuSitzt) {
+          ctx.strokeStyle = '#ffc81e'; ctx.lineWidth = 4;
+          for (const [sx, sy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { const ex = cx + sx * W / 2, ey = cy + sy * H / 2; ctx.beginPath(); ctx.moveTo(ex - sx * 26, ey); ctx.lineTo(ex, ey); ctx.lineTo(ex, ey - sy * 26); ctx.stroke(); }
+        }
+        const r = haube(neu.x, neu.y);
+        ctx.fillStyle = '#fbfaf6'; ctx.strokeStyle = '#111'; ctx.lineWidth = 4; rundRechteck(ctx, r.x, r.y, r.b, r.h, 14); ctx.fill(); ctx.stroke();
+        ctx.strokeStyle = 'rgba(120,120,120,0.5)'; ctx.lineWidth = 2;
+        for (const s of [-0.24, 0.24]) { ctx.beginPath(); ctx.moveTo(r.x + r.b / 2 + s * r.b, r.y + 18); ctx.lineTo(r.x + r.b / 2 + s * r.b, r.y + r.h - 18); ctx.stroke(); }
+        if (schritt === 3) {
+          // matte Stellen und Lappen
+          for (let i = 0; i < matt.length; i++) {
+            if (matt[i] <= 0) continue;
+            const x = i % N, y = Math.floor(i / N);
+            // weicher, matter Fleck (Staub, Fingerabdrücke)
+            const fx = r.x + (x + 0.5) / N * r.b, fy = r.y + (y + 0.5) / N * r.h, fr = r.b / N * 0.95;
+            const gr = ctx.createRadialGradient(fx, fy, 0, fx, fy, fr);
+            gr.addColorStop(0, `rgba(150,138,105,${matt[i] * 0.5})`); gr.addColorStop(1, 'rgba(150,138,105,0)');
+            ctx.fillStyle = gr; ctx.fillRect(fx - fr, fy - fr, fr * 2, fr * 2);
+          }
+          for (const q of funkeln) { const s = 4 + q.t * 14; ctx.strokeStyle = `rgba(255,255,255,${1 - q.t / 0.7})`; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(q.x - s, q.y); ctx.lineTo(q.x + s, q.y); ctx.moveTo(q.x, q.y - s); ctx.lineTo(q.x, q.y + s); ctx.stroke(); }
+          if (maus) { ctx.save(); ctx.translate(maus.x, maus.y); ctx.rotate(unten ? Math.sin(zeit * 18) * 0.2 : 0); ctx.fillStyle = '#d23a2e'; ctx.strokeStyle = '#111'; ctx.lineWidth = 3; rundRechteck(ctx, -30, -22, 60, 44, 10); ctx.fill(); ctx.stroke(); ctx.strokeStyle = 'rgba(0,0,0,0.3)'; ctx.beginPath(); ctx.moveTo(-20, -8); ctx.lineTo(20, 6); ctx.stroke(); ctx.restore(); }
+          const rest = matt.reduce((a, b) => a + b, 0) / matt.length;
+          const bb = Math.min(m.b * 0.5, 360);
+          balken(ctx, m.b / 2 - bb / 2, f.y + f.h + 26, bb, 12, 1 - rest / 0.6, '#8be07a'); textMitte(ctx, 'Glanz', m.b / 2, f.y + f.h + 18, 15);
+        }
+        if (schritt === 2 && neuSitzt) for (let i = 0; i < 4; i++) {
+          const s = schraubPos(i, neu), t = fest[i];
+          ctx.fillStyle = festOk[i] === false ? '#d8665a' : festOk[i] ? '#8be07a' : '#9aa0a8'; ctx.strokeStyle = '#111'; ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.arc(s.x, s.y, 13, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.save(); ctx.translate(s.x, s.y); ctx.rotate(t * 12); ctx.fillStyle = '#444'; ctx.fillRect(-7, -2, 14, 4); ctx.restore();
+          if (dreht === i) {
+            // Drehmoment-Anzeige
+            const gx = s.x - 50, gy = s.y + 26;
+            ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fillRect(gx - 2, gy - 2, 104, 16);
+            ctx.fillStyle = '#3a8a3a'; ctx.fillRect(gx + 70, gy, 18, 12);
+            ctx.fillStyle = t > 0.88 ? '#e0503a' : '#ffc81e'; ctx.fillRect(gx, gy, Math.min(100, t * 100), 12);
+          }
+        }
+      }
+      textMitte(ctx, `Schritt ${Math.min(4, schritt + 1)} von 4`, cx, cy - H * 0.86 - 14, 18, '#ffc81e');
+      if (meldungBis > zeit) textMitte(ctx, meldung, m.b / 2, f.y + f.h + 64, 20, meldung.includes('Kratzt') || meldung.includes('Überdreht') || meldung.includes('schief') ? '#ffb0a0' : '#c8f0b0');
+      if (api.istFertig) textMitte(ctx, 'Fertig! Die neue Haube ist drauf.', m.b / 2, f.y + 26, 24, '#8be07a');
+    },
+  });
+  return versprechen;
+}

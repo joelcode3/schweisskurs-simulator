@@ -525,7 +525,7 @@ export function baueFahrten(c) {
   // Paletten hinterm Haus stapeln (Paket G): jede neue Palette auf dem Platz macht Dennis froh und gibt einen Punkt für die Note
   function palettenGezaehlt() {
     const n = fz.palettenAmPlatz();
-    const gesamt = fz.paletten.length;
+    const gesamt = fz.paletten.filter((q) => !q.userData.sonder).length;
     const neu = n - (z.palettenRekord || 0);
     if (neu <= 0) return;
     z.palettenRekord = n;
@@ -577,6 +577,7 @@ export function baueFahrten(c) {
       case 'weidemann': {
         const f = fz.lader;
         if (f.fahrer && f.fahrer !== 'spieler') return ['Hoflader', 'Da sitzt gerade jemand drin.', []];
+        if (f.schluessel === false) return ['Hoflader', 'Kein Schlüssel drin. Den hat Dennis in den Schlüsseltresor am Carport gehängt.', []]; // Paket 10
         if (!LADER_SCHLUESSEL_STECKT) return ['Hoflader', 'Abgeschlossen. Den Schlüssel hat Dennis.', [A('Trotzdem probieren', 'hand', () => dennisSagt(sag(DENNIS.weidemannZu), true, { prio: 2 }))]];
         return ['Hoflader', 'Roter Hoflader, Knicklenker mit Palettengabel. Der Schlüssel steckt.', [A('Einsteigen und fahren', 'hand', () => einsteigen(f))]];
       }
@@ -590,7 +591,7 @@ export function baueFahrten(c) {
         return null;
       case 'palettenSchild': {
         const n = fz.palettenAmPlatz();
-        return ['Schild: Paletten', `Hier im Carport hinterm Haus werden die Paletten gestapelt. Mit dem Hoflader einsammeln (Gabel: R hoch, F runter) und hier absetzen. Schon da: ${n} von ${fz.paletten.length}.`, []];
+        return ['Schild: Paletten', `Hier im Carport hinterm Haus werden die Paletten gestapelt. Mit dem Hoflader einsammeln (Gabel: R hoch, F runter) und hier absetzen. Schon da: ${n} von ${fz.paletten.filter((q) => !q.userData.sonder).length}.`, []];
       }
       case 'muellStueck': {
         // ein Teil aufheben und in die Tonne; ist alles weg, freut sich Dennis; nach ein paar Minuten liegt wieder was rum
@@ -644,6 +645,7 @@ export function baueFahrten(c) {
       if (d < 1.3 && d < bestD) { best = f; bestD = d; }
     }
     if (!best) return false;
+    if (best.art === 'lader' && best.schluessel === false) { ui.hinweis('Kein Schlüssel im Hoflader. Der hängt im Schlüsseltresor am Carport.', 3000); return true; }
     if (best.art === 'lader' && !LADER_SCHLUESSEL_STECKT) { dennisSagt(sag(DENNIS.weidemannZu), true, { prio: 2 }); return true; }
     einsteigen(best);
     return true;

@@ -801,7 +801,12 @@ export function baueCarport(scene, { merke, hindernis }) {
     return -0.13 * Math.exp(-((d / 0.26) ** 2)) - 0.02 * Math.exp(-((d / 0.5) ** 2)) + 0.012 * Math.sin(w * 7) * Math.exp(-d / 0.22) * Math.min(1, d / 0.12);
   };
   const lochR = (w) => 0.1 * (1 + 0.35 * Math.sin(w * 5 + 0.7) + 0.2 * Math.sin(w * 11));
-  {
+  // Paket 10: kaputte Haube (mit Platte) und neue Haube sind eigene Gruppen, damit man sie tauschen kann
+  const haubeKaputt = new THREE.Group(), platteTeile = new THREE.Group();
+  haubeKaputt.add(platteTeile);
+  benz.add(haubeKaputt);
+  // Blech der Haube: mit Delle und Loch (kaputt) oder glatt (neu); leicht gewölbt, vorne zur Stoßstange hin abgerundet
+  function haubeBlech(kaputt) {
     const geo = new THREE.PlaneGeometry(HAUBE.x1 - HAUBE.x0, HAUBE.z1 - HAUBE.z0, 48, 48).toNonIndexed();
     geo.rotateX(-Math.PI / 2);
     const p = geo.attributes.position;
@@ -812,14 +817,22 @@ export function baueCarport(scene, { merke, hindernis }) {
       for (let k = 0; k < 3; k++) { cx += p.getX(i + k); cz += p.getZ(i + k) + mz; }
       cx /= 3; cz /= 3;
       const w = Math.atan2(cz - HZ, cx - HX);
-      if (Math.hypot(cx - HX, cz - HZ) < lochR(w)) continue;
-      for (let k = 0; k < 3; k++) { const x = p.getX(i + k), z = p.getZ(i + k) + mz; P.push(x, HAUBE.y + delle(x, z) + 0.025 * (1 - (x / 0.62) ** 2) - 0.06 * Math.max(0, (z - 2.08) / 0.19) ** 2, z); }
+      if (kaputt && Math.hypot(cx - HX, cz - HZ) < lochR(w)) continue;
+      for (let k = 0; k < 3; k++) { const x = p.getX(i + k), z = p.getZ(i + k) + mz; P.push(x, HAUBE.y + (kaputt ? delle(x, z) : 0) + 0.025 * (1 - (x / 0.62) ** 2) - 0.06 * Math.max(0, (z - 2.08) / 0.19) ** 2, z); }
     }
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
     g.computeVertexNormals();
-    benz.add(teil(g, WEISS, { umriss: false, mat: { side: THREE.DoubleSide } }));
+    return teil(g, kaputt ? WEISS : 0xfbfaf6, { umriss: false, mat: { side: THREE.DoubleSide } });
   }
+  haubeKaputt.add(haubeBlech(true));
+  // neue Haube (Paket 10): glatt, frischer Lack, Kante rundum und zwei Sicken; erst nach dem Anschrauben sichtbar
+  const haubeNeu = new THREE.Group();
+  haubeNeu.add(haubeBlech(false));
+  for (const x of [-0.3, 0.3]) haubeNeu.add(setze(quader(0.012, 0.004, HAUBE.z1 - HAUBE.z0 - 0.2, 0xdcdad4, { umriss: false }), x, HAUBE.y + 0.026 * (1 - (x / 0.62) ** 2) + 0.002, (HAUBE.z0 + HAUBE.z1) / 2 - 0.04));
+  haubeNeu.add(setze(quader(HAUBE.x1 - HAUBE.x0, 0.03, 0.02, 0xe8e6e0, { umriss: 0.001 }), 0, HAUBE.y - 0.01, HAUBE.z0 + 0.01));
+  haubeNeu.visible = false;
+  benz.add(haubeNeu);
   // Motorraum unter dem Loch: dunkel, Motorblock, Ventildeckel, Schläuche
   benz.add(setze(quader(1.2, 0.01, 1.25, 0x1d1d1f, { umriss: false }), 0, 0.725, 1.63));
   benz.add(setze(rundQuader(0.55, 0.16, 0.7, 0x4a4d52, { umriss: 0.002 }, 0.03), 0.05, 0.64 + 0.08, 1.6));
@@ -833,7 +846,7 @@ export function baueCarport(scene, { merke, hindernis }) {
     const lap = new THREE.Mesh(new THREE.PlaneGeometry(0.05 + r() * 0.04, 0.07 + r() * 0.05), toon(WEISS, { side: THREE.DoubleSide }));
     lap.position.set(x - Math.cos(w) * 0.02, HAUBE.y + delle(x, z) - 0.035, z - Math.sin(w) * 0.02);
     lap.rotation.set(0, -w + Math.PI / 2, 0); lap.rotateX(0.9 + r() * 0.5);
-    benz.add(lap);
+    haubeKaputt.add(lap);
   }
   for (let k = 0; k < 14; k++) {
     const w = k / 14 * Math.PI * 2 + r() * 0.3;
@@ -842,16 +855,16 @@ export function baueCarport(scene, { merke, hindernis }) {
     const knick = quader(0.12 + r() * 0.12, 0.003, 0.006, k % 3 ? 0x7a7c80 : 0x3a3c40, { umriss: false });
     knick.position.set(x, HAUBE.y + delle(x, z) + 0.004, z);
     knick.rotation.y = -w;
-    benz.add(knick);
-    if (k % 2) { const lack = kugel(0.025 + r() * 0.03, 0x9a9c98, { umriss: false }, 6); lack.scale.y = 0.15; lack.position.set(x + 0.03, HAUBE.y + delle(x + 0.03, z) + 0.001, z); benz.add(lack); }
+    haubeKaputt.add(knick);
+    if (k % 2) { const lack = kugel(0.025 + r() * 0.03, 0x9a9c98, { umriss: false }, 6); lack.scale.y = 0.15; lack.position.set(x + 0.03, HAUBE.y + delle(x + 0.03, z) + 0.001, z); haubeKaputt.add(lack); }
   }
   const steinplatte = platte(HX + 0.02, HAUBE.y - 0.05, HZ, 0.62, -0.3);
-  benz.add(steinplatte);
+  platteTeile.add(steinplatte);
   // abgebrochene Ecke der Platte auf der Haube, Splitter auf der Haube und am Boden
-  benz.add(setze(quader(0.14, 0.05, 0.1, 0x8f8d86, { umriss: 0.002 }), HX + 0.38, HAUBE.y + delle(HX + 0.38, HZ + 0.2) + 0.02, HZ + 0.2, 0.1, 0.7, 0.15));
+  platteTeile.add(setze(quader(0.14, 0.05, 0.1, 0x8f8d86, { umriss: 0.002 }), HX + 0.38, HAUBE.y + delle(HX + 0.38, HZ + 0.2) + 0.02, HZ + 0.2, 0.1, 0.7, 0.15));
   for (let k = 0; k < 7; k++) {
     const x = (r() - 0.5) * 1.1, z = HZ + (r() - 0.5) * 1.0, boden = k >= 4;
-    benz.add(setze(quader(0.03 + r() * 0.04, 0.02, 0.03 + r() * 0.03, 0x8f8d86, { umriss: 0.001 }), boden ? x * 1.6 : x, boden ? 0.012 : HAUBE.y + delle(x, z) + 0.012, boden ? z + 0.6 : z, r(), r() * 3, r()));
+    platteTeile.add(setze(quader(0.03 + r() * 0.04, 0.02, 0.03 + r() * 0.03, 0x8f8d86, { umriss: 0.001 }), boden ? x * 1.6 : x, boden ? 0.012 : HAUBE.y + delle(x, z) + 0.012, boden ? z + 0.6 : z, r(), r() * 3, r()));
   }
   benz.position.set(0, 0, BENZ_Z);
   benz.rotation.y = Math.PI;
@@ -912,6 +925,9 @@ export function baueCarport(scene, { merke, hindernis }) {
   hindernis(-19.8, -18.8, 8.1, 9.1); // Eiche
   return {
     benz, wohnwagen: ww, kettenhemd, peitsche,
+    // Paket 10: Motorhaube tauschen (kaputt mit Platte -> neu); haubeBlech(false) für die lose Haube auf der Palette
+    motorhaube: { kaputt: haubeKaputt, platte: platteTeile, neu: haubeNeu, blech: () => haubeBlech(false), mitte: new THREE.Vector3(0, HAUBE.y, (HAUBE.z0 + HAUBE.z1) / 2) },
+    anbau,
     get kofferAuf() { return kofferAuf; },
     kofferraum(auf) { kofferAuf = auf; requestAnimationFrame(kofferAnimation); },
   };

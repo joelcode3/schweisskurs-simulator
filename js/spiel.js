@@ -14,6 +14,7 @@ import { SYMBOL } from './gesicht.js';
 import { baueFahrten } from './fahrten.js';
 import { bauePritsche } from './pritsche.js';
 import { baueMetall } from './metall.js';
+import { baueMotorhaube } from './motorhaube.js';
 import { baueGrillen } from './grillen.js';
 import { baueZielMarken } from './zielmarke.js';
 
@@ -1392,7 +1393,7 @@ export function baueSpiel({ welt, dennis, jonny, waldo, torben, kumpels, fz, seg
     if (TU.zustand || t < TU.ab || z.vorbei) return;
     const tb = fahrten.zustand.torben, p = kamera.position;
     if (bereich(p.x, p.z) !== 'werkstatt' || tb.unterwegs || fahrten.faehrt || fahrten.zustand.npc) return;
-    if (z.beschaeftigt || !ruhig() || buehneBelegt() || dennis.modus !== 'normal' || !dennis.istDaheim() || z.aufKlo || z.mittag === 'gerade' || z.hula || z.dennisFegt || z.dennisLoescht || z.dennisRaeumt) return;
+    if (z.beschaeftigt || z.motorhaube || !ruhig() || buehneBelegt() || dennis.modus !== 'normal' || !dennis.istDaheim() || z.aufKlo || z.mittag === 'gerade' || z.hula || z.dennisFegt || z.dennisLoescht || z.dennisRaeumt) return;
     torbenUnfall();
   }
 
@@ -1653,7 +1654,7 @@ export function baueSpiel({ welt, dennis, jonny, waldo, torben, kumpels, fz, seg
     if (!davidFrei()) return;
     if (t > dv.bisWeg) { davidGeht(); return; }
     if (t > dv.gassiAb) { davidGassi(); return; }
-    if (t < dv.naechsteAktion) return;
+    if (t < dv.naechsteAktion || z.motorhaube) return;
     dv.naechsteAktion = t + 30 + Math.random() * 30;
     const wahl = [davidRohrzange, davidLoescher, davidRauchtMitJonny];
     if (dv.tischGefragt < 2) wahl.push(davidTischgestell);
@@ -1727,6 +1728,18 @@ export function baueSpiel({ welt, dennis, jonny, waldo, torben, kumpels, fz, seg
     }
   }
 
+  // Paket 10: während der Motorhaube laufen keine Fristen weiter (Uhren stehen, danach geht es dort weiter, wo es war)
+  let einfrierZuletzt = null;
+  function fristenEinfrieren() {
+    // nach Spieluhr (nicht nach Bild-Takt, der ist bei ruckeligen Bildern gedeckelt)
+    const t = sekundenSeitStart(), dt = einfrierZuletzt == null ? 0 : t - einfrierZuletzt;
+    einfrierZuletzt = z.motorhaube ? t : null;
+    if (!z.motorhaube || !(dt > 0)) return;
+    for (const k of ['kuehlOffenSeit', 'gurteSeit', 'tassenSeit', 'flaschenSeit', 'huefteSeit', 'waescheFertigSeit', 'verstopftSeit', 'dreckSeit']) if (z[k] != null) z[k] += dt;
+    if (TU.zustand === 'liegt' && TU.seit != null) TU.seit += dt;
+    for (const w of Object.values(werkzeugLiegt)) w.seit += dt;
+  }
+
   // ---------- Paket 7.3: Trödeln macht Dennis ungeduldig ----------
   // Leerlauf = keine Aktion (Klick auf etwas, Hand-Aktion, Minispiel) und gerade keine offene Aufgabe mit Frist.
   // Gezählt wird nur, solange Dennis einen sieht (dennisSiehts); außer Sichtweite pausiert der Zähler (geht nicht zurück).
@@ -1739,7 +1752,7 @@ export function baueSpiel({ welt, dennis, jonny, waldo, torben, kumpels, fz, seg
     troedelZuletzt = t;
     z.troedelZeit ??= 0;
     // läuft etwas (Ereignis, Dennis weg/schläft, Pause), zählt es nicht als Trödeln
-    const pause = offeneAufgaben > 0 || z.beschaeftigt || z.aufKlo || z.mittag === 'gerade' || dennis.modus === 'schlafen' || !dennis.wurzel.visible || fahrten.faehrt;
+    const pause = offeneAufgaben > 0 || z.beschaeftigt || z.motorhaube || z.aufKlo || z.mittag === 'gerade' || dennis.modus === 'schlafen' || !dennis.wurzel.visible || fahrten.faehrt;
     if (pause) { aktiv(); return; }
     if (!dennisSiehts()) return; // außer Sichtweite: Zähler pausiert
     z.troedelZeit += dt;
@@ -2548,7 +2561,7 @@ export function baueSpiel({ welt, dennis, jonny, waldo, torben, kumpels, fz, seg
     const t = sekundenSeitStart();
     if (!z.gurte) {
       if (z.gurteNaechste === undefined) z.gurteNaechste = 160 + Math.random() * 120;
-      if (t > z.gurteNaechste && ruhig() && !buehneBelegt()) { if (!spanngurtEreignis()) z.gurteNaechste = t + 30; }
+      if (t > z.gurteNaechste && ruhig() && !z.motorhaube && !buehneBelegt()) { if (!spanngurtEreignis()) z.gurteNaechste = t + 30; }
       return;
     }
     if (z.gurte === 'boden' && t - z.gurteSeit > GURT_FRIST && dennis.modus === 'normal' && dennis.wurzel.visible && !z.aufKlo && !z.hula && !z.beschaeftigt && !buehneBelegt() && z.mittag !== 'gerade') dennisRolltGurte();
@@ -2814,7 +2827,7 @@ export function baueSpiel({ welt, dennis, jonny, waldo, torben, kumpels, fz, seg
     if (z.telefon || z.vorbei || t < z.naechstesTelefon) return;
     const frei = dennis.modus === 'normal' && dennis.wurzel.visible && !dennis.geht && !z.aufKlo && !z.hula && !z.beschaeftigt && !z.dennisRaeumt
       && !buehneBelegt() && z.mittag !== 'gerade' && !z.dennisFegt && !z.dennisLoescht && z.feuer !== 'brennt' && z.leck !== 'spritzt';
-    if (!frei || !ruhig()) { z.naechstesTelefon = t + 8; return; }
+    if (!frei || !ruhig() || z.motorhaube) { z.naechstesTelefon = t + 8; return; }
     dennisTelefoniert();
   }
   // Ärger, Fehler oder Wegrennen beendet das Telefonat sofort
@@ -2904,7 +2917,7 @@ export function baueSpiel({ welt, dennis, jonny, waldo, torben, kumpels, fz, seg
     pumpeUpdate();
     if (wz.beschaeftigt || z.vorbei) return;
     const t = sekundenSeitStart();
-    const dennisFrei = dennis.modus === 'normal' && dennis.wurzel.visible && !z.aufKlo && !z.hula && !z.dennisFegt && !z.dennisLoescht && !z.beschaeftigt && !buehneBelegt() && z.feuer !== 'brennt' && z.leck !== 'spritzt';
+    const dennisFrei = dennis.modus === 'normal' && dennis.wurzel.visible && !z.aufKlo && !z.hula && !z.dennisFegt && !z.dennisLoescht && !z.beschaeftigt && !buehneBelegt() && z.feuer !== 'brennt' && z.leck !== 'spritzt' && !z.motorhaube;
     if (!waldoDa()) {
       if (t > wz.pumpeAb && dennisFrei) { kackePumpe(); return; }
       if (wz.pumpe === 'weg' && t > wz.pumpeZurueckAb && dennisFrei) { waldoPumpeZurueck(); return; }
@@ -2912,13 +2925,13 @@ export function baueSpiel({ welt, dennis, jonny, waldo, torben, kumpels, fz, seg
       if (t > wz.naechsterBesuch) {
         // ist Jonny da, kommt Waldo meist später (die beiden sind selten gleichzeitig hier)
         if (jz.da && Math.random() > 0.15) wz.naechsterBesuch = t + 20;
-        else if (!ruhigeLage() && !z.ueberlappOk) wz.naechsterBesuch = t + 20;
+        else if (!ruhigeLage() && !(z.ueberlappOk && !z.motorhaube)) wz.naechsterBesuch = t + 20;
         else waldoBesuch();
       }
       return;
     }
     if (t > wz.bleibtBis) { waldoGeht(sag(WALDO.tschuess)); return; }
-    if (t > wz.naechsterMecker && dennisSiehts() && ruhig() && !z.beschaeftigt && normalOderTanzt()) {
+    if (t > wz.naechsterMecker && dennisSiehts() && ruhig() && !z.beschaeftigt && !z.motorhaube && normalOderTanzt()) {
       wz.naechsterMecker = t + 30 + Math.random() * 20;
       if (weitDraussenLassen()) return;
       aerger(2);
@@ -2939,6 +2952,7 @@ export function baueSpiel({ welt, dennis, jonny, waldo, torben, kumpels, fz, seg
     if (z.beschaeftigt) return;
     if (t > jz.naechstesRaus && !waldoDa()) { jonnyRaus(); return; }
     const dennisFrei = dennis.modus === 'normal' && dennis.wurzel.visible && !z.aufKlo && !z.hula && !z.dennisFegt && !z.dennisLoescht && !buehneBelegt();
+    if (z.motorhaube) return; // Paket 10: während der Motorhaube keine Aktionen, die den Spieler fordern
     if (jz.leiter === 'nie' && t > jz.leiterAb) { jonnyLeiterHolen(); return; }
     if (t > jz.naechstesBier) { jz.naechstesBier = t + 70 + Math.random() * 60; jonnyBier(false); return; }
     if (dennisFrei && t > jz.naechstesKitzeln) { jz.naechstesKitzeln = t + 120 + Math.random() * 90; jonnyKitzelt(); return; }
@@ -4250,6 +4264,8 @@ export function baueSpiel({ welt, dennis, jonny, waldo, torben, kumpels, fz, seg
     const A = (text, symbol, tun) => ({ text, symbol, tun });
     if (id === 'torben' && TU.zustand === 'liegt') return ['Torben', 'Liegt am Boden und hält sich den Finger. Erste-Hilfe-Kasten holen (rechte Wand)!', []];
     if (id === 'torben' && TU.zustand === 'sofa') return ['Torben', 'Liegt auf dem Sofa, den Finger hoch. Lass ihn mal.', []];
+    const ausHaube = motorhaube.menue(id, obj);
+    if (ausHaube) return ausHaube;
     const ausMetall = metall.menue(id, obj);
     if (ausMetall) return ausMetall;
     const ausGrill = grillen.menue(id, obj);
@@ -4783,7 +4799,7 @@ export function baueSpiel({ welt, dennis, jonny, waldo, torben, kumpels, fz, seg
   // Läuft gerade kein anderes Ereignis?
   function ruhigeLage() {
     return z.feuer !== 'brennt' && z.leck !== 'spritzt' && z.huefte !== 'liegt' && z.huefte !== 'geht' && z.huefte !== 'vorzeichen'
-      && z.mittag !== 'gerade' && z.mittag !== 'vorzeichen' && !z.aufKlo && z.verstopft !== 'ja' && !waldoDa();
+      && z.mittag !== 'gerade' && z.mittag !== 'vorzeichen' && !z.aufKlo && z.verstopft !== 'ja' && !waldoDa() && !z.motorhaube;
   }
   function wutUndVorzeichen(dt) {
     const t = sekundenSeitStart();
@@ -4910,16 +4926,23 @@ export function baueSpiel({ welt, dennis, jonny, waldo, torben, kumpels, fz, seg
   };
   const grillen = baueGrillen({ welt, scene: dennis.wurzel.parent, fz, fahrten, hand, kamera, steuerung, ui, z, sag, dennisSagt, aerger, lob,
     sekunden: sekundenSeitStart, warte, handleisteZeigen, klonk, gaeste });
+  // ---------- Paket 10: Motorhaube für den Benz (js/motorhaube.js) ----------
+  // startet nicht, solange ein anderes Ereignis läuft, das den Spieler fordert
+  const andereEreignisse = () => metall.aktiv || !(pritsche.pz.phase === 'aus' || pritsche.pz.phase === 'fertig') || grillen.gz.phase === 'liegt' || grillen.gz.spielt || (!!TU.zustand && TU.zustand !== 'fertig')
+    || (!!z.gurte && z.gurte !== 'regal') || z.kuehlOffenSeit != null || z.leck === 'spritzt' || z.feuer === 'brennt' || jz.leiter === 'wartet' || waldoDa() || dv.da;
+  const motorhaube = baueMotorhaube({ welt, scene: dennis.wurzel.parent, fz, fahrten, hand, kamera, steuerung, ui, z, sag, dennis, dennisSagt, lob,
+    sekunden: sekundenSeitStart, ruhigeLage, buehneBelegt, zielMarken, andereEreignisse, handleisteZeigen, klonk, blip, warte });
 
 
   return {
     zustand: z,
     klick,
-    test: { schneiden, zumSpuelen, hinsetzen, zielMarken, kuehlschrankOffen, werkzeugLiegt, sek: () => sekundenSeitStart(), waescheFertigTest, fristenVorbei, torbenLiegtTest, torbenFristVorbei, lauf, rausgehen, waldoFigur: waldo, pritsche, metall, grillen, gaesteFrei: () => gaeste().map((g) => g.id + ':' + g.frei()), dv, davidKommt, davidGeht, davidGassi, davidRohrzange, davidLoescher, davidTischgestell, davidRauchtMitJonny, get z() { return z; }, OFEN_SCHRITTE, ofenStand, schutzAn, armAnpassen, setzeWut(w) { z.wut = w; aktualisieren(); }, zeitVor(sek) { z.start -= sek * 1000; }, waescheUebernehmen, kaffeeKochen, hulaHoop, einkaufen, kiwiEssen, TU, torbenUnfall, torbenVerarzten, torbenVerbandAn, spanngurtEreignis, gurteHinwerfen, gurteAufrollen, dennisRolltGurte, feuerStart, leckStart, kloVerstopft, poempeln, siebRaus, tanzPause, musikUmschalten, handVoll: () => !!hand.item, dennisSiehts, werkstattLaut, dennisJagen, fahrten, nettSein, wutUndVorzeichen, ruhigeLage, bitsatzSortieren, waldoAkkuschrauber, akkuReparieren, tasseWegraeumen, dennisRaeumtTassen, sd, kumpelBesuch, jonnySpuelt, waldoSpuelt, kumpelSpuelt, dennisTelefoniert, flascheHochheben, flascheAbstellen, ventilAufdrehen, spuelen, anzeichnen, lackieren, hueftePlatt, mittagspause, kloPause, wz, waldoBesuch, kackePumpe, waldoPumpeZurueck, sofaStreit, jonnyRaus, jonnyRein, aufnehmen, pumpeWaschen, pumpeZurueckstellen, jz, jonnyBier, jonnyKitzelt, jonnyLeiterHolen, leiterRunterreichen, jonnyStoert, jonnySodbrennen }, // nur für Tests (Playwright)
+    test: { schneiden, zumSpuelen, hinsetzen, zielMarken, kuehlschrankOffen, werkzeugLiegt, sek: () => sekundenSeitStart(), waescheFertigTest, fristenVorbei, torbenLiegtTest, torbenFristVorbei, lauf, rausgehen, waldoFigur: waldo, pritsche, metall, grillen, motorhaube, gaesteFrei: () => gaeste().map((g) => g.id + ':' + g.frei()), dv, davidKommt, davidGeht, davidGassi, davidRohrzange, davidLoescher, davidTischgestell, davidRauchtMitJonny, get z() { return z; }, OFEN_SCHRITTE, ofenStand, schutzAn, armAnpassen, setzeWut(w) { z.wut = w; aktualisieren(); }, zeitVor(sek) { z.start -= sek * 1000; }, waescheUebernehmen, kaffeeKochen, hulaHoop, einkaufen, kiwiEssen, TU, torbenUnfall, torbenVerarzten, torbenVerbandAn, spanngurtEreignis, gurteHinwerfen, gurteAufrollen, dennisRolltGurte, feuerStart, leckStart, kloVerstopft, poempeln, siebRaus, tanzPause, musikUmschalten, handVoll: () => !!hand.item, dennisSiehts, werkstattLaut, dennisJagen, fahrten, nettSein, wutUndVorzeichen, ruhigeLage, bitsatzSortieren, waldoAkkuschrauber, akkuReparieren, tasseWegraeumen, dennisRaeumtTassen, sd, kumpelBesuch, jonnySpuelt, waldoSpuelt, kumpelSpuelt, dennisTelefoniert, flascheHochheben, flascheAbstellen, ventilAufdrehen, spuelen, anzeichnen, lackieren, hueftePlatt, mittagspause, kloPause, wz, waldoBesuch, kackePumpe, waldoPumpeZurueck, sofaStreit, jonnyRaus, jonnyRein, aufnehmen, pumpeWaschen, pumpeZurueckstellen, jz, jonnyBier, jonnyKitzelt, jonnyLeiterHolen, leiterRunterreichen, jonnyStoert, jonnySodbrennen }, // nur für Tests (Playwright)
     stationWaehlen,
     intro,
     aktualisieren,
     update(dt) {
+      fristenEinfrieren();
       aufgabenUpdate(dt);
       beobachten();
       spritzUpdate(dt);
@@ -4930,6 +4953,7 @@ export function baueSpiel({ welt, dennis, jonny, waldo, torben, kumpels, fz, seg
       pritsche.update(dt);
       metall.update(dt);
       grillen.update(dt);
+      motorhaube.update(dt);
       sitzUpdate();
       zielMarken.update(dt);
       wutUndVorzeichen(dt);
@@ -5074,10 +5098,10 @@ export function baueSpiel({ welt, dennis, jonny, waldo, torben, kumpels, fz, seg
       // N4: Feuer, Rohrbruch, Hüfte nur, wenn der Spieler in der Nähe ist (draußen weit weg kamen zu viele Ereignisse auf einmal)
       const ereignisPause = sekundenSeitStart() - (z.letztesEreignis ?? -999) > 90 && spielerNah();
       const dennisBereit = (dennis.modus === 'normal' && z.mittag !== 'gerade') || (z.ueberlappOk && (dennis.modus === 'liegen' || z.mittag === 'gerade'));
-      if (z.feuer === 'nie' && sekundenSeitStart() > z.feuerAb && (z.geschnitten || jz.da) && ereignisPause && !z.beschaeftigt && !z.aufKlo && !z.dennisFegt && dennisBereit && (ruhigeLage() || z.ueberlappOk) && !buehneBelegt()) feuerStart();
+      if (z.feuer === 'nie' && sekundenSeitStart() > z.feuerAb && (z.geschnitten || jz.da) && ereignisPause && !z.beschaeftigt && !z.aufKlo && !z.dennisFegt && dennisBereit && (ruhigeLage() || (z.ueberlappOk && !z.motorhaube)) && !buehneBelegt()) feuerStart();
       // Wasserrohrbruch (Frost): einmal pro Spiel, irgendwann
       if (!z.leckAb) z.leckAb = 160 + Math.random() * 140;
-      if (!z.leck && sekundenSeitStart() > z.leckAb && ereignisPause && !z.beschaeftigt && !z.aufKlo && z.feuer !== 'brennt' && !z.hula && dennisBereit && (ruhigeLage() || z.ueberlappOk) && !buehneBelegt()) leckStart();
+      if (!z.leck && sekundenSeitStart() > z.leckAb && ereignisPause && !z.beschaeftigt && !z.aufKlo && z.feuer !== 'brennt' && !z.hula && dennisBereit && (ruhigeLage() || (z.ueberlappOk && !z.motorhaube)) && !buehneBelegt()) leckStart();
       // Der Schlauch reicht nicht durch die ganze Werkstatt
       if (hand.item?.id === 'schlauch' && Math.hypot(kamera.position.x - 4.6, kamera.position.z - 1.8) > 5.2) {
         spritzStopp();
@@ -5085,11 +5109,11 @@ export function baueSpiel({ welt, dennis, jonny, waldo, torben, kumpels, fz, seg
         ui.hinweis(DENNIS.schlauch.zuKurz);
       }
       // Klo-Pause: einmal pro Spiel, nicht gleich am Anfang
-      if (z.klo === 'nie' && !z.aufKlo && sekundenSeitStart() > 100 && (ruhigeLage() || z.ueberlappOk) && !z.beschaeftigt && !z.dennisFegt && !z.dennisLoescht && z.mittag !== 'gerade' && dennis.modus === 'normal' && dennis.istDaheim() && !buehneBelegt() && Math.random() < dt * 0.03) {
+      if (z.klo === 'nie' && !z.aufKlo && sekundenSeitStart() > 100 && (ruhigeLage() || (z.ueberlappOk && !z.motorhaube)) && !z.beschaeftigt && !z.dennisFegt && !z.dennisLoescht && z.mittag !== 'gerade' && dennis.modus === 'normal' && dennis.istDaheim() && !buehneBelegt() && Math.random() < dt * 0.03) {
         kloPause();
       }
       // Mittagspause: Dennis kommt mit Brotdose rüber und isst eine Tomate (einmal pro Spiel)
-      if (z.mittag === 'nie' && !tuAktiv() && sekundenSeitStart() > 140 && (ruhigeLage() || z.ueberlappOk) && !z.beschaeftigt && !z.dennisFegt && !z.dennisLoescht && !z.aufKlo && dennis.modus === 'normal' && dennis.istDaheim() && !buehneBelegt() && Math.random() < dt * 0.03) {
+      if (z.mittag === 'nie' && !tuAktiv() && sekundenSeitStart() > 140 && (ruhigeLage() || (z.ueberlappOk && !z.motorhaube)) && !z.beschaeftigt && !z.dennisFegt && !z.dennisLoescht && !z.aufKlo && dennis.modus === 'normal' && dennis.istDaheim() && !buehneBelegt() && Math.random() < dt * 0.03) {
         // erst ein paar Mal auf die Uhr schauen, dann Mittagspause
         z.mittag = 'vorzeichen';
         z.vorzeichenBis = sekundenSeitStart() + 20;
@@ -5114,7 +5138,7 @@ export function baueSpiel({ welt, dennis, jonny, waldo, torben, kumpels, fz, seg
       }
       // Hüfte: einmal pro Spiel legt sich Dennis hin und jammert, bis man ihm aufhilft
       const sekunden = (performance.now() - z.start) / 1000;
-      if (z.huefte === 'nie' && sekunden > 75 && spielerNah() && (ruhigeLage() || z.ueberlappOk) && dennis.modus === 'normal' && !z.beschaeftigt && !z.dennisFegt && !z.dennisLoescht && dennis.istDaheim() && !buehneBelegt() && Math.random() < dt * 0.04) {
+      if (z.huefte === 'nie' && sekunden > 75 && spielerNah() && (ruhigeLage() || (z.ueberlappOk && !z.motorhaube)) && dennis.modus === 'normal' && !z.beschaeftigt && !z.dennisFegt && !z.dennisLoescht && dennis.istDaheim() && !buehneBelegt() && Math.random() < dt * 0.04) {
         // erst reibt er sich eine Weile die Hüfte: Wer jetzt nachfragt, kommt ihm zuvor
         z.huefte = 'vorzeichen';
         z.huefteVorBis = sekunden + 28;

@@ -1,0 +1,357 @@
+// Paket 10: Motorhaube für Dennis' Benz.
+// Relativ früh (nach dem Restgas-Ablassen, frühestens nach 2,5 Minuten) bringt ein Laster die neue Motorhaube auf einer
+// Palette vorne an den Briefkasten. Dennis will sie SOFORT dran haben: Arbeitspause am Ofen, solange es dauert
+// (z.motorhaube sperrt alle Ereignisse mit Zeitdruck, laufende Fristen stehen still, siehe spiel.js).
+// Ablauf: Dennis sagt den Code (284650#) für den Schlüsseltresor am Carport-Pfosten -> Tastenfeld (tresorSpiel) ->
+// Weidemann-Schlüssel -> mit dem Weidemann die Palette holen und an der grünen Markierung vor dem Benz absetzen ->
+// Dennis kommt raus, jammert (Rücken) und hat keine Ahnung -> Minispiel Motorhaube (haubeSpiel, 4 Schritte) ->
+// Probefahrt (Benz fährt raus und zurück, Motor) -> weiter am Ofen.
+import * as THREE from 'three';
+import { quader, setze, leinwandTextur } from './toon.js';
+import { DENNIS } from './texte.js';
+import { tresorSpiel, haubeSpiel } from './minispiele.js';
+import { dauer, anlasser, hupe } from './audio.js';
+import { LADER_HILFE } from './fahrten.js';
+
+export const MH_CODE = '284650';
+// Palette neben Dennis' Briefkasten (Feldweg-Ende an der Hauptstraße), Ziel schräg vor dem Benz (nicht im Weg der Probefahrt)
+export const MH_LIEFER = { x: 127.4, z: 13.7, ry: 0.15 };
+export const MH_ZIEL = { x: -11.3, z: 2.2 };
+const ZIEL_R = 1.5;
+const TRESOR = { x: -12.3 + 0.1, y: 1.38, z: 5.7 }; // vorn am Carport-Pfosten (Richtung Hof)
+const AB_SEK = 150; // frühestens nach 2,5 Minuten
+
+export function baueMotorhaube(c) {
+  const { welt, scene, fz, fahrten, hand, kamera, steuerung, ui, z, sag, dennis, dennisSagt, lob, sekunden, ruhigeLage, buehneBelegt,
+    zielMarken, andereEreignisse, handleisteZeigen, klonk, blip, warte } = c;
+  const A = (text, symbol, tun) => ({ text, symbol, tun });
+  const lader = fz.lader, fz2 = fahrten.zustand;
+  const cp = welt.carport, mh = cp.motorhaube, benz = cp.benz;
+  // phase: aus -> tresor (geliefert, Code gesagt) -> holen (Schlüssel da) -> anbauen (Palette am Benz) -> probefahrt -> fertig
+  const hz = { phase: 'aus', lauf: 0, falsch: 0, q: null, nachfrageAb: 0, spielt: false, hinweisAb: 0, dennisDa: false, probe: null };
+
+  // ---------- Palette mit der neuen Haube ----------
+  const pal = fz.palette();
+  pal.userData.sonder = true;
+  const lose = new THREE.Group();
+  {
+    const blech = mh.blech();
+    blech.position.set(-mh.mitte.x, -mh.mitte.y, -mh.mitte.z);
+    lose.add(blech);
+    // Kantenschutz aus Pappe an den Ecken, ein Spanngurt drüber, Lieferschein
+    for (const [x, zz] of [[-0.6, -0.62], [0.6, -0.62], [-0.6, 0.62], [0.6, 0.62]]) lose.add(setze(quader(0.1, 0.05, 0.1, 0xb08a52, { umriss: 0.002 }), x, 0.01, zz));
+    lose.add(setze(quader(1.3, 0.008, 0.05, 0xf2a21c, { umriss: false }), 0, 0.035, 0));
+    const zettel = new THREE.Mesh(new THREE.PlaneGeometry(0.3, 0.2), new THREE.MeshBasicMaterial({ side: THREE.DoubleSide, map: leinwandTextur(256, 170, (g, b, h) => {
+      g.fillStyle = '#f4f0e0'; g.fillRect(0, 0, b, h); g.strokeStyle = '#1d1d1f'; g.lineWidth = 6; g.strokeRect(4, 4, b - 8, h - 8);
+      g.textAlign = 'center'; g.fillStyle = '#1d1d1f';
+      g.font = 'bold 30px Arial'; g.fillText('MOTORHAUBE', b / 2, 52);
+      g.font = 'bold 22px Arial'; g.fillText('für Dennis', b / 2, 92);
+      g.font = '20px Arial'; g.fillText('Baureihe 123, weiß', b / 2, 128);
+    }) }));
+    zettel.rotation.x = -Math.PI / 2; zettel.position.set(0.25, 0.04, 0.3);
+    lose.add(zettel);
+  }
+  lose.position.y = 0.144 + 0.075;
+  pal.add(lose);
+  // alte Haube (nach dem Tausch auf der Palette): die kaputte Haube vom Benz kommt hierher
+  const altePlatz = new THREE.Group();
+  altePlatz.position.y = 0.144 + 0.075;
+  pal.add(altePlatz);
+  pal.userData.interaktiv = { id: 'motorhaubePalette', name: 'Palette mit Motorhaube', station: null };
+  welt.interaktiv?.push(pal);
+  function palWeg() {
+    if (lader.last?.includes(pal)) { for (const q of lader.last) scene.attach(q); lader.last = null; }
+    pal.visible = false;
+    pal.position.set(900, 0, 900); pal.rotation.set(0, 0, 0);
+    fz.palettenBox(pal);
+  }
+  function palAn(x, zz, ry) {
+    if (lader.last?.includes(pal)) { for (const q of lader.last) scene.attach(q); lader.last = null; }
+    pal.visible = true;
+    pal.position.set(x, 0, zz); pal.rotation.set(0, ry, 0);
+    fz.palettenSetzen();
+  }
+  palWeg();
+
+  // ---------- Schlüsseltresor am Carport-Pfosten ----------
+  const tresor = new THREE.Group();
+  {
+    tresor.add(quader(0.14, 0.2, 0.07, 0x2e3236, { umriss: 0.003 }));
+    // Tastenfeld 3x4 auf der Vorderseite (lokal +z)
+    for (let i = 0; i < 12; i++) tresor.add(setze(quader(0.024, 0.02, 0.008, i === 11 ? 0x3a8a3a : i === 9 ? 0x8a3a3a : 0xc9cdd2, { umriss: false }), -0.035 + (i % 3) * 0.035, 0.035 - Math.floor(i / 3) * 0.03, 0.038));
+    tresor.add(setze(quader(0.09, 0.025, 0.006, 0x9fb88a, { umriss: false }), 0, 0.075, 0.037)); // Anzeige
+    tresor.userData.led = setze(quader(0.012, 0.012, 0.006, 0xd23a2e, { umriss: false }), 0.05, 0.075, 0.037);
+    tresor.add(tresor.userData.led);
+    // Bügel um den Pfosten
+    tresor.add(setze(quader(0.18, 0.025, 0.012, 0x5a5d62, { umriss: false }), 0, 0.06, -0.04));
+  }
+  tresor.position.set(TRESOR.x + 0.06, TRESOR.y, TRESOR.z);
+  tresor.rotation.y = Math.PI / 2;
+  tresor.userData.interaktiv = { id: 'schluesseltresor', name: 'Schlüsseltresor', station: null };
+  scene.add(tresor);
+  welt.interaktiv?.push(tresor);
+
+  // ---------- grüne Markierung vor dem Benz (solange die Palette auf der Gabel ist) ----------
+  const _v = new THREE.Vector3();
+  zielMarken.regel('motorhaubeBenz', () => (hz.phase === 'holen' && lader.last?.includes(pal) ? _v.set(MH_ZIEL.x, 0, MH_ZIEL.z) : null), 6);
+
+  const hilfe = (extra) => { if (fz2.aktiv === lader) ui.fahrHilfe(extra ? `${LADER_HILFE} · ${extra}` : LADER_HILFE); };
+  const amZiel = () => pal.parent === scene && Math.hypot(pal.position.x - MH_ZIEL.x, pal.position.z - MH_ZIEL.z) < ZIEL_R;
+  const sperre = (an) => { z.motorhaube = an; ui.pauseZeigen(an, an ? 'Motorhaube für Dennis: Arbeitspause am Ofen' : ''); };
+
+  // ---------- Start: Laster war da, Dennis will die Haube sofort ----------
+  function kannStarten() {
+    return hz.phase === 'aus' && !z.vorbei && z.ventilAuf && sekunden() > AB_SEK && ruhigeLage() && !z.beschaeftigt && !buehneBelegt()
+      && !fz2.aktiv && !lader.fahrer && !lader.last && !andereEreignisse() && dennis.modus === 'normal' && dennis.wurzel.visible;
+  }
+  function start() {
+    if (hz.phase !== 'aus') return false;
+    const lauf = ++hz.lauf;
+    hz.phase = 'tresor'; hz.falsch = 0; hz.q = null;
+    sperre(true);
+    palAn(MH_LIEFER.x, MH_LIEFER.z, MH_LIEFER.ry);
+    lader.schluessel = false; // der Schlüssel hängt im Tresor
+    lader.gesperrt = true; // Torben fährt in der Zeit nicht damit rum
+    tresor.userData.led.material.color.set(0xd23a2e);
+    hupe('lader', 0.3); // der Laster hupt vorne an der Straße
+    dennisSagt(sag(DENNIS.motorhaube.da), false, { prio: 1 });
+    setTimeout(() => { if (lauf === hz.lauf) dennisSagt(sag(DENNIS.motorhaube.sofort), true, { prio: 1 }); }, 5200);
+    setTimeout(() => { if (lauf === hz.lauf && hz.phase === 'tresor') dennisSagt(sag(DENNIS.motorhaube.code), false, { prio: 1 }); }, 10500);
+    setTimeout(() => { if (lauf === hz.lauf && hz.phase === 'tresor') ui.hinweis('Schlüsseltresor vorne am Carport-Pfosten. Code: 284650#', 6000); }, 12000);
+    hz.nachfrageAb = sekunden() + 120;
+    return true;
+  }
+
+  // ---------- Tresor ----------
+  async function tresorOeffnen() {
+    if (hz.phase !== 'tresor' || hz.spielt) return;
+    if (hand.item) { ui.hinweis(`Erst die Hände frei machen (${hand.item.cfg.name}).`, 2400); return; }
+    hz.spielt = true; steuerung.sperre(true);
+    const e = await tresorSpiel({ code: MH_CODE });
+    nachTresor(e);
+  }
+  function nachTresor(e) {
+    steuerung.sperre(false); hz.spielt = false;
+    if (e.abgebrochen) return;
+    hz.falsch += e.falsch || 0;
+    if (hz.falsch >= 2) setTimeout(() => dennisSagt(sag(DENNIS.motorhaube.falscherCode), true, { prio: 0 }), 600);
+    hz.phase = 'holen';
+    lader.schluessel = true;
+    tresor.userData.led.material.color.set(0x3a8a3a);
+    klonk(0.25);
+    ui.hinweis('Weidemann-Schlüssel steckt. Palette mit der Haube vom Briefkasten holen und vor dem Benz absetzen (grün).', 5200);
+    setTimeout(() => dennisSagt(sag(DENNIS.motorhaube.schluessel), false, { prio: 1 }), 1400);
+    hz.nachfrageAb = sekunden() + 150;
+  }
+
+  // ---------- Palette abgestellt: Dennis kommt raus ----------
+  async function abgestellt() {
+    hz.phase = 'anbauen';
+    const lauf = hz.lauf;
+    hilfe('');
+    klonk(0.3);
+    ui.hinweis('Haube ist am Benz. Jetzt den Benz anklicken: Motorhaube tauschen.', 4500);
+    dennisSagt(sag(DENNIS.motorhaube.abgestellt), false, { prio: 1 });
+    hz.nachfrageAb = sekunden() + 90;
+    // Dennis geht raus zum Benz (Rücken!)
+    z.beschaeftigt = true; hz.dennisDa = true;
+    dennis.setzeModus('normal');
+    await Promise.race([dennis.gehZu(-11.6, 3.4, 1.0), warte(16000)]);
+    if (lauf !== hz.lauf) return;
+    dennis.schaue?.(benz.localToWorld(mh.mitte.clone()));
+    dennis.geste('huefte', 4);
+    setTimeout(() => { if (lauf === hz.lauf && hz.phase === 'anbauen') dennisSagt(sag(DENNIS.motorhaube.ruecken), false, { prio: 0 }); }, 4500);
+  }
+
+  // ---------- Minispiel Motorhaube ----------
+  function haubeZustand(stufe) {
+    // 0 = alles kaputt, 1 = Platte raus, 2 = alte Haube ab (auf der Palette), 3 = neue drauf
+    mh.platte.visible = stufe < 1;
+    if (stufe < 2) { if (mh.kaputt.parent !== benz) { benz.add(mh.kaputt); mh.kaputt.position.set(0, 0, 0); mh.kaputt.rotation.set(0, 0, 0); } }
+    else if (mh.kaputt.parent !== altePlatz) { altePlatz.add(mh.kaputt); mh.kaputt.position.set(-mh.mitte.x, -mh.mitte.y + 0.12, -mh.mitte.z); }
+    lose.visible = stufe < 3;
+    mh.neu.visible = stufe >= 3;
+  }
+  async function anbauen() {
+    if (hz.phase !== 'anbauen' || hz.spielt) return;
+    if (hand.item) { ui.hinweis(`Erst die Hände frei machen (${hand.item.cfg.name}).`, 2400); return; }
+    hz.spielt = true; steuerung.sperre(true);
+    dennisSagt(sag(DENNIS.motorhaube.ahnungslos), false, { prio: 1 });
+    const e = await haubeSpiel({ beiSchritt: (i) => { haubeZustand(i + 1); if (i === 1) setTimeout(() => dennisSagt(sag(DENNIS.motorhaube.ruecken), false, { prio: 0 }), 300); } });
+    nachAnbauen(e);
+  }
+  function nachAnbauen(e) {
+    steuerung.sperre(false); hz.spielt = false;
+    if (e.abgebrochen) { haubeZustand(0); return; }
+    haubeZustand(3);
+    hz.q = e.q ?? 1;
+    // kein harter Fehler: schlecht = Dennis brummelt nur
+    if (hz.q >= 0.7) lob(sag(DENNIS.motorhaube.fertigGut), 8);
+    else dennisSagt(sag(DENNIS.motorhaube.fertigNaja), false, { prio: 1 });
+    setTimeout(() => probefahrt(), 4500);
+  }
+
+  // ---------- Probefahrt: Benz fährt aus dem Anbau, biegt über den Hof Richtung Wiese ab und setzt wieder zurück ----------
+  const BENZ_START = { x: benz.position.x, z: benz.position.z, ry: benz.rotation.y };
+  // Weg in Weltkoordinaten (vor dem Anbau frei, an der Werkstattwand und den Hof-Paletten vorbei)
+  const WEG = new THREE.CatmullRomCurve3([[-15.3, 4.41], [-12.5, 4.41], [-10.2, 4.9], [-8.6, 7.2], [-7.8, 10.5], [-7.3, 14.0]].map(([x, zz]) => new THREE.Vector3(x, 0, zz)));
+  const WEG_LANG = WEG.getLength();
+  let motor = null;
+  function probefahrt() {
+    if (hz.phase !== 'anbauen') return;
+    hz.phase = 'probefahrt';
+    dennisSagt(sag(DENNIS.motorhaube.probefahrt), false, { prio: 1 });
+    // Dennis steigt ein
+    setTimeout(() => {
+      if (hz.phase !== 'probefahrt') return;
+      dennis.sichtbar(false);
+      anlasser(0.5);
+      setTimeout(() => { if (hz.phase === 'probefahrt') { motor = dauer('benz', 0.6); hz.probe = { t: 0 }; } }, 1100);
+    }, 3800);
+  }
+  // Benz an Stelle u (0…1) des Wegs, Front in Wegrichtung (fährt hin vorwärts, zurück rückwärts)
+  const _p = new THREE.Vector3(), _t = new THREE.Vector3();
+  function benzAuf(u) {
+    WEG.getPointAt(u, _p); WEG.getTangentAt(u, _t);
+    const anbau = benz.parent;
+    anbau.updateWorldMatrix(true, false);
+    const lokal = anbau.worldToLocal(_p.clone());
+    benz.position.set(lokal.x, benz.position.y, lokal.z);
+    // im Anbau steht der Benz um 180° gedreht, seine Front zeigt in der Welt nach +x (Winkel pi/2)
+    benz.rotation.y = BENZ_START.ry + (Math.atan2(_t.x, _t.z) - Math.PI / 2);
+  }
+  // Fahrprofil: raus (9 s), stehen und hupen (3 s), rückwärts zurück (11 s)
+  const HIN = 9, PAUSE = 3, ZURUECK = 11;
+  function probeSchritt(dt) {
+    const p = hz.probe;
+    p.t += dt;
+    const glatt = (u) => u * u * (3 - 2 * u);
+    let u = 0, gas = 0.2;
+    if (p.t < HIN) { u = glatt(p.t / HIN); gas = 0.3 + Math.sin(p.t / HIN * Math.PI) * 0.65; }
+    else if (p.t < HIN + PAUSE) { u = 1; gas = 0.08; if (!p.gehupt) { p.gehupt = true; hupe('jeep', 0.35); } }
+    else if (p.t < HIN + PAUSE + ZURUECK) { u = 1 - glatt((p.t - HIN - PAUSE) / ZURUECK); gas = 0.25 + Math.sin((p.t - HIN - PAUSE) / ZURUECK * Math.PI) * 0.35; }
+    else { ende(); return; }
+    benzAuf(u);
+    if (motor) {
+      motor.staerke(gas);
+      const w = benz.getWorldPosition(_v);
+      motor.pegel(0.55 * Math.max(0.1, 1 - Math.hypot(w.x - kamera.position.x, w.z - kamera.position.z) / 40));
+    }
+  }
+  function ende() {
+    hz.probe = null;
+    benz.position.set(BENZ_START.x, benz.position.y, BENZ_START.z); benz.rotation.y = BENZ_START.ry;
+    if (motor) { motor.stopp(); motor = null; }
+    hz.phase = 'fertig';
+    dennis.sichtbar(true);
+    dennis.platziere?.(-11.6, 0, 3.4);
+    dennisSagt(sag(DENNIS.motorhaube.zurueck), false, { prio: 1 });
+    z.beschaeftigt = false; hz.dennisDa = false;
+    lader.gesperrt = false;
+    sperre(false);
+    setTimeout(() => dennis.heim(), 3000);
+  }
+
+  // ---------- jedes Bild ----------
+  function update(dt) {
+    if (hz.probe) probeSchritt(Math.min(dt, 0.1));
+    if (z.vorbei) return;
+    if (kannStarten()) { start(); return; }
+    if (hz.phase === 'holen') {
+      const drauf = !!lader.last?.includes(pal);
+      if (amZiel() && !drauf) { abgestellt(); return; }
+      if (hz.warDrauf && !drauf) ui.hinweis('Nicht hier absetzen: vor dem Benz an der grünen Markierung.', 3200);
+      hz.warDrauf = drauf;
+      if (fz2.aktiv === lader) {
+        const d = Math.round(Math.hypot((lader.last?.includes(pal) ? MH_ZIEL.x : pal.position.x) - lader.x, (lader.last?.includes(pal) ? MH_ZIEL.z : pal.position.z) - lader.z));
+        hilfe(lader.last?.includes(pal) ? `Haube zum Benz (grün, ${d} m), dort absetzen (F)` : `Palette mit Motorhaube: ${d} m (vorne am Briefkasten)`);
+      }
+    }
+    const t = sekunden();
+    if ((hz.phase === 'tresor' || hz.phase === 'holen' || hz.phase === 'anbauen') && !hz.spielt && t > hz.nachfrageAb && !buehneBelegt() && dennis.wurzel.visible) {
+      hz.nachfrageAb = t + 120 + Math.random() * 40;
+      const M = DENNIS.motorhaube;
+      dennisSagt(sag(hz.phase === 'tresor' ? M.codeNochmal : hz.phase === 'holen' ? M.wo : M.ruecken), false, { prio: 0 });
+      if (hz.phase === 'anbauen') dennis.geste('huefte', 4);
+    }
+  }
+
+  // ---------- Menü (Klick) ----------
+  function menue(id) {
+    if (id === 'schluesseltresor') {
+      if (hz.phase === 'tresor') return ['Schlüsseltresor', 'Kleiner Tresor mit Tastenfeld. Da drin hängt der Weidemann-Schlüssel. Code von Dennis: 284650#', [A('Code eintippen', 'hand', tresorOeffnen)]];
+      return ['Schlüsseltresor', hz.phase === 'aus' ? 'Kleiner Tresor mit Tastenfeld, zu. Was da drin ist, weiß nur Dennis.' : 'Offen. Der Schlüssel steckt im Weidemann.', []];
+    }
+    if (id === 'motorhaubePalette') {
+      if (hz.phase === 'tresor' || hz.phase === 'holen') return ['Palette mit Motorhaube', 'Die neue Haube für den Benz. Viel zu sperrig zum Tragen: mit dem Weidemann holen (Gabel unter die Palette, R hoch).', []];
+      if (hz.phase === 'anbauen') return ['Palette mit Motorhaube', 'Steht am Benz. Den Benz anklicken: Motorhaube tauschen.', [A('Motorhaube tauschen', 'hand', anbauen)]];
+      return ['Palette', hz.phase === 'aus' ? 'Eine Palette.' : 'Da liegt jetzt die alte, verbeulte Haube drauf.', []];
+    }
+    if (id === 'benz') {
+      if (hz.phase === 'anbauen') return ['Mercedes 123', 'Die Gehwegplatte steckt noch in der Haube. Neue Haube steht daneben.', [A('Motorhaube tauschen', 'hand', anbauen)]];
+      if (hz.phase === 'tresor' || hz.phase === 'holen') return ['Mercedes 123', 'Gehwegplatte in der Motorhaube. Die neue Haube steht noch vorne am Briefkasten.', []];
+      if (hz.phase === 'probefahrt') return ['Mercedes 123', 'Dennis macht eine Probefahrt.', []];
+    }
+    return null;
+  }
+
+  // ---------- Test (Testmenü) ----------
+  function zuruecksetzen() {
+    hz.lauf++;
+    if (hz.probe) { hz.probe = null; benz.position.set(BENZ_START.x, benz.position.y, BENZ_START.z); benz.rotation.y = BENZ_START.ry; }
+    if (motor) { motor.stopp(); motor = null; }
+    if (hz.dennisDa || !dennis.wurzel.visible) { dennis.sichtbar(true); z.beschaeftigt = false; dennis.heim(); }
+    haubeZustand(0);
+    palWeg();
+    lader.schluessel = true; lader.gesperrt = false;
+    tresor.userData.led.material.color.set(0xd23a2e);
+    Object.assign(hz, { phase: 'aus', falsch: 0, q: null, spielt: false, dennisDa: false });
+    sperre(false);
+    hilfe('');
+  }
+  function testStart() {
+    if (fz2.aktiv) fahrten.test.aussteigen();
+    zuruecksetzen();
+    z.ventilAuf = true;
+    start();
+  }
+  // Schlüssel schon da, Spieler sitzt im Weidemann vor der Palette am Briefkasten
+  function testHolen() {
+    testStart();
+    nachTresor({ abgebrochen: false, falsch: 0 });
+    if (hand.item) { hand.weg(); handleisteZeigen(); }
+    const ry = MH_LIEFER.ry;
+    Object.assign(lader, { x: MH_LIEFER.x - Math.sin(ry) * 2.4, z: MH_LIEFER.z - Math.cos(ry) * 2.4, psi: ry, knick: 0, v: 0, phi: 0 });
+    fz.anwenden(lader, 0);
+    fahrten.test.einsteigen(lader);
+  }
+  // Palette auf der Gabel, kurz vor dem Benz
+  function testAmBenz() {
+    testHolen();
+    Object.assign(lader, { x: MH_ZIEL.x + 4.5, z: MH_ZIEL.z, psi: -Math.PI / 2, knick: 0, v: 0, phi: 0 });
+    fz.anwenden(lader, 0);
+    lader.g.updateMatrixWorld(true);
+    // Palette genau über die Zinken stellen und Gabel heben (nimmt sie auf)
+    const zm = lader.gabel.localToWorld(welt.draussen.fahrzeuge.lader.zinke.clone());
+    palAn(zm.x, zm.z, -Math.PI / 2);
+    for (let i = 0; i < 40 && !lader.last; i++) fz.gabel(0.05, 1);
+    for (let i = 0; i < 6; i++) fz.gabel(0.05, 1);
+  }
+  // Palette steht schon am Benz, Dennis draußen
+  function testAnbauen() {
+    if (fz2.aktiv) fahrten.test.aussteigen();
+    zuruecksetzen();
+    hz.phase = 'holen'; sperre(true); lader.schluessel = true;
+    palAn(MH_ZIEL.x, MH_ZIEL.z, -Math.PI / 2);
+    abgestellt();
+  }
+  function testProbefahrt() {
+    testAnbauen();
+    haubeZustand(3);
+    hz.q = 1;
+    probefahrt();
+  }
+
+  return { hz, update, menue, start, pal, tresor, get aktiv() { return hz.phase !== 'aus' && hz.phase !== 'fertig'; },
+    test: { benzAuf, zuruecksetzen, testStart, testHolen, testAmBenz, testAnbauen, testProbefahrt, tresorOeffnen, anbauen, nachTresor, nachAnbauen, haubeZustand, probefahrt, amZiel } };
+}
