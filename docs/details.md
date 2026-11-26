@@ -482,14 +482,18 @@ Verschoben aus CLAUDE.md (unverändert, nach Themen sortiert). Nur den passenden
   Figuren dürfen weiter kommen, gehen und reden.
 - Ablauf: Laster hupt, Palette mit neuer Haube (eigene Palette, userData.sonder, zählt nicht bei den 12 Hof-Paletten) steht
   neben dem Briefkasten (127,4 / 13,7). Dennis sagt den Code 284650#. Weidemann hat solange keinen Schlüssel (lader.schluessel
-  = false). Schlüsseltresor vorn am Carport-Pfosten (-12,2 / 5,7) anklicken = Tastenfeld (Maus oder Tastatur, Enter = #,
+  = false). Schlüsseltresor am großen Carport (vom Hof aus gesehen der Pfosten hinten links, -18,0 / 9,1, Tastenfeld nach vorn) anklicken = Tastenfeld (Maus oder Tastatur, Enter = #,
   falsch = nochmal, ab dem 2. Fehler steht der Code darunter). Danach Palette holen; grüne Markierung schräg vor dem Benz
   (-11,3 / 2,2), solange die Palette auf der Gabel ist. Dort absetzen: Dennis geht raus (Rücken, Hüft-Geste), Benz oder
   Palette anklicken = „Motorhaube tauschen“.
 - Minispiel 4 Schritte: Platte wackeln und rausziehen (zu früh ziehen = Kratzer), 4 Schrauben raus und alte Haube zur Seite
   ziehen, neue Haube an die gelben Ecken ziehen und 4 Schrauben im grünen Bereich loslassen (drüber = überdreht), polieren.
   q = 1 - 0,12 je Kratzer - 2,2 × Versatz - 0,1 je überdrehte Schraube (mind. 0,2). Ab 0,7 Lob (Wut -8), sonst nur Spruch.
-  3D: carport.js hat jetzt `motorhaube: { kaputt, platte, neu, blech(), mitte }`; Platte weg, alte Haube liegt danach auf der Palette.
+  3D: carport.js hat jetzt `motorhaube: { kaputt, platte, neu, blech(), mitte }`; Platte weg, die alte Haube lehnt danach am
+  Schrottplatz hinter der Werkstatt (-7,2 / -4,55). Haube auf der Palette: Sicken, Kante, Chromleiste, Scharniere, Stern, schräg auf
+  einem Kantholz. Minispiel-Benz: W123-Front (breite Scheinwerfer, Chromgrill mit Stern, Stoßstange, Kennzeichen SE XY 238H).
+- Paletten auf der Gabel (fahrzeuge.js, gilt für alle): beim Aufnehmen wird die Palette so weit nach vorn geschoben, dass ihre
+  Hinterkante vor dem Gabelträger sitzt (vorher steckte sie bis 20 cm im Hubgerüst). userData.ueberstand für längere Ladung.
 - Probefahrt: Dennis steigt ein (unsichtbar), Anlasser, Benz fährt auf einer Kurve aus dem Anbau über den Hof Richtung Wiese
   (9 s), hupt, setzt rückwärts zurück (11 s), Diesel-Geräusch nach Entfernung. Danach Sperre aus, Dennis geht rein.
 - Testmenü: T134 Ereignis starten, T135 Tresor direkt, T136 im Weidemann an der Palette, T137 Palette auf der Gabel vor dem

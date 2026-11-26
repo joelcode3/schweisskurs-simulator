@@ -4417,11 +4417,19 @@ export function tresorSpiel({ code = '284650' } = {}) {
           // Tür schwenkt auf: dahinter der Haken mit dem Weidemann-Schlüssel
           rundRechteck(ctx, gx + ts * 0.25, gy + ts * 0.25, gb - ts * 0.5, gh - ts * 0.5, ts * 0.2); ctx.fillStyle = '#16181a'; ctx.fill();
           ctx.strokeStyle = '#8a8f96'; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(kx, gy + ts * 1.4, ts * 0.25, Math.PI, 0); ctx.stroke();
-          ctx.fillStyle = '#c9a24a'; ctx.strokeStyle = '#111'; ctx.lineWidth = 3;
-          ctx.beginPath(); ctx.arc(kx, gy + ts * 2.1, ts * 0.32, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-          ctx.fillRect(kx - ts * 0.08, gy + ts * 2.35, ts * 0.16, ts * 1.2); ctx.strokeRect(kx - ts * 0.08, gy + ts * 2.35, ts * 0.16, ts * 1.2);
-          ctx.fillStyle = '#d8342c'; ctx.fillRect(kx - ts * 0.45, gy + ts * 1.75, ts * 0.9, ts * 0.12);
-          textMitte(ctx, 'WEIDEMANN', kx, gy + ts * 4.2, Math.round(ts * 0.3), '#ffc81e');
+          // Schlüsselring am Haken, schwarzer Kunststoffgriff, silberner Bart mit Zacken
+          ctx.strokeStyle = '#c9cdd2'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(kx, gy + ts * 1.62, ts * 0.17, 0, Math.PI * 2); ctx.stroke();
+          ctx.fillStyle = '#1b1c1e'; ctx.strokeStyle = '#000'; ctx.lineWidth = 3;
+          rundRechteck(ctx, kx - ts * 0.3, gy + ts * 1.78, ts * 0.6, ts * 0.62, ts * 0.18); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#16181a'; ctx.beginPath(); ctx.arc(kx, gy + ts * 1.92, ts * 0.06, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = '#3a3c40'; ctx.lineWidth = 2; for (const dy of [0.2, 0.28, 0.36]) { ctx.beginPath(); ctx.moveTo(kx - ts * 0.18, gy + ts * (1.92 + dy)); ctx.lineTo(kx + ts * 0.18, gy + ts * (1.92 + dy)); ctx.stroke(); }
+          const by = gy + ts * 2.4, bl = ts * 1.05;
+          ctx.fillStyle = '#c4c9cf'; ctx.strokeStyle = '#111'; ctx.lineWidth = 2.5;
+          ctx.beginPath(); ctx.moveTo(kx - ts * 0.09, by); ctx.lineTo(kx + ts * 0.09, by);
+          for (let i = 0; i < 4; i++) { const y0 = by + bl * (0.25 + i * 0.17); ctx.lineTo(kx + ts * 0.09, y0); ctx.lineTo(kx + ts * 0.16, y0 + bl * 0.06); ctx.lineTo(kx + ts * 0.09, y0 + bl * 0.12); }
+          ctx.lineTo(kx + ts * 0.09, by + bl); ctx.lineTo(kx - ts * 0.02, by + bl + ts * 0.08); ctx.lineTo(kx - ts * 0.09, by + bl); ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.strokeStyle = '#8a8f96'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(kx - ts * 0.02, by + 4); ctx.lineTo(kx - ts * 0.02, by + bl - 4); ctx.stroke();
+          textMitte(ctx, 'WEIDEMANN', kx, gy + ts * 4.4, Math.round(ts * 0.3), '#ffc81e');
           ctx.save(); ctx.translate(gx, gy); ctx.scale(1 - offen * 0.85, 1);
           rundRechteck(ctx, 0, 0, gb, gh, ts * 0.3); ctx.fillStyle = '#3a3f44'; ctx.fill(); ctx.lineWidth = 5; ctx.strokeStyle = '#111'; ctx.stroke();
           ctx.restore();
@@ -4487,7 +4495,7 @@ export function haubeSpiel({ beiSchritt = () => {} } = {}) {
     obenText();
   }
   const { api, versprechen } = spielRahmen('Motorhaube tauschen', TEXTE[0], {
-    beiGroesse(m) { f = flaeche(m); H = f.h * 0.78; W = H * 0.92; cx = f.x + f.b / 2 - W * 0.3; cy = f.y + f.h / 2; },
+    beiGroesse(m) { f = flaeche(m); H = f.h * 0.72; W = H * 0.92; cx = f.x + f.b / 2 - W * 0.3; cy = f.y + f.h * 0.44; },
     events: {
       pointerdown(e) {
         unten = true; maus = zeigerPos(api.canvas, e); letzte = { ...maus }; api.canvas.setPointerCapture?.(e.pointerId);
@@ -4570,13 +4578,62 @@ export function haubeSpiel({ beiSchritt = () => {} } = {}) {
     zeichnen() {
       const { ctx, m } = api;
       ctx.fillStyle = '#5b6b4e'; ctx.fillRect(0, 0, m.b, m.h);
-      // Auto von oben: Kotflügel, Scheibe oben, Grill unten
-      ctx.fillStyle = '#e9e7e0'; ctx.strokeStyle = '#111'; ctx.lineWidth = 4;
-      rundRechteck(ctx, cx - W * 0.68, cy - H * 0.62, W * 1.36, H * 1.32, W * 0.12); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = '#6d8aa8'; rundRechteck(ctx, cx - W * 0.52, cy - H * 0.86, W * 1.04, H * 0.3, W * 0.06); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = '#c9cdd2'; rundRechteck(ctx, cx - W * 0.34, cy + H * 0.53, W * 0.68, H * 0.11, 6); ctx.fill(); ctx.stroke();
-      for (let i = 0; i < 9; i++) { ctx.strokeStyle = '#555'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(cx - W * 0.3 + i * W * 0.075, cy + H * 0.55); ctx.lineTo(cx - W * 0.3 + i * W * 0.075, cy + H * 0.62); ctx.stroke(); }
-      for (const s of [-1, 1]) { ctx.fillStyle = '#f2e6a0'; ctx.strokeStyle = '#111'; ctx.lineWidth = 3; rundRechteck(ctx, cx + s * W * 0.5 - W * 0.09, cy + H * 0.5, W * 0.18, H * 0.12, 5); ctx.fill(); ctx.stroke(); }
+      // Mercedes 123 von oben, leicht von vorn: Kotflügel mit Radhäusern, Frontscheibe mit Wischern, Spiegel,
+      // vorn Chromgrill mit Stern, breite Scheinwerfer, Blinker, Stoßstange mit Gummileiste, Kennzeichen
+      const BW = W * 0.74, y0 = cy - H * 0.5, y1 = cy + H * 0.5;
+      ctx.lineJoin = 'round';
+      for (const sx of [-1, 1]) for (const ry of [cy + H * 0.22]) { ctx.fillStyle = '#1d1d1f'; rundRechteck(ctx, cx + sx * BW - W * 0.06, ry - H * 0.17, W * 0.12, H * 0.34, 8); ctx.fill(); }
+      // Karosserie
+      ctx.fillStyle = '#ece8dc'; ctx.strokeStyle = '#111'; ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(cx - BW * 0.86, y0 - H * 0.36);
+      ctx.lineTo(cx + BW * 0.86, y0 - H * 0.36);
+      ctx.quadraticCurveTo(cx + BW, y0 - H * 0.3, cx + BW, y0 - H * 0.05);
+      ctx.lineTo(cx + BW, y1 + H * 0.02);
+      ctx.quadraticCurveTo(cx + BW, y1 + H * 0.1, cx + BW * 0.9, y1 + H * 0.1);
+      ctx.lineTo(cx - BW * 0.9, y1 + H * 0.1);
+      ctx.quadraticCurveTo(cx - BW, y1 + H * 0.1, cx - BW, y1 + H * 0.02);
+      ctx.lineTo(cx - BW, y0 - H * 0.05);
+      ctx.quadraticCurveTo(cx - BW, y0 - H * 0.3, cx - BW * 0.86, y0 - H * 0.36);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+      // Kotflügel-Schatten und Sicke entlang der Seiten
+      ctx.fillStyle = 'rgba(0,0,0,0.07)';
+      for (const sx of [-1, 1]) { ctx.beginPath(); ctx.moveTo(cx + sx * W * 0.52, y0); ctx.lineTo(cx + sx * BW * 0.98, y0 + H * 0.02); ctx.lineTo(cx + sx * BW * 0.98, y1); ctx.lineTo(cx + sx * W * 0.52, y1); ctx.closePath(); ctx.fill(); }
+      ctx.strokeStyle = 'rgba(0,0,0,0.25)'; ctx.lineWidth = 2;
+      for (const sx of [-1, 1]) { ctx.beginPath(); ctx.moveTo(cx + sx * BW * 0.9, y0 + H * 0.05); ctx.lineTo(cx + sx * BW * 0.9, y1 - H * 0.02); ctx.stroke(); }
+      // Spiegel
+      for (const sx of [-1, 1]) { ctx.fillStyle = '#2a2c30'; ctx.strokeStyle = '#111'; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(cx + sx * (BW + W * 0.05), y0 - H * 0.12, W * 0.06, H * 0.035, sx * 0.3, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }
+      // Frontscheibe (Trapez, Spiegelung), Wischer
+      const sg = ctx.createLinearGradient(0, y0 - H * 0.34, 0, y0 - H * 0.03);
+      sg.addColorStop(0, '#4d6a88'); sg.addColorStop(1, '#8fb0cc');
+      ctx.fillStyle = sg; ctx.strokeStyle = '#111'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(cx - W * 0.42, y0 - H * 0.34); ctx.lineTo(cx + W * 0.42, y0 - H * 0.34); ctx.lineTo(cx + W * 0.56, y0 - H * 0.04); ctx.lineTo(cx - W * 0.56, y0 - H * 0.04); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = 'rgba(255,255,255,0.45)'; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(cx - W * 0.25, y0 - H * 0.06); ctx.lineTo(cx - W * 0.08, y0 - H * 0.32); ctx.stroke();
+      ctx.strokeStyle = '#1d1d1f'; ctx.lineWidth = 3;
+      for (const sx of [-0.32, 0.12]) { ctx.beginPath(); ctx.moveTo(cx + sx * W, y0 - H * 0.045); ctx.lineTo(cx + (sx - 0.3) * W, y0 - H * 0.1); ctx.stroke(); }
+      // Front: Scheinwerfer (breit, mit Rippen), Blinker außen, Chromgrill mit Stern, Stoßstange, Kennzeichen
+      const fy = y1 + H * 0.005, fh = H * 0.085;
+      for (const sx of [-1, 1]) {
+        const lx = cx + sx * W * 0.38 - W * 0.17;
+        ctx.fillStyle = '#d8dce2'; ctx.strokeStyle = '#111'; ctx.lineWidth = 2.5; rundRechteck(ctx, lx - 3, fy - 3, W * 0.34 + 6, fh + 6, 5); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#f6f3e6'; rundRechteck(ctx, lx, fy, W * 0.34, fh, 4); ctx.fill();
+        ctx.strokeStyle = 'rgba(120,120,110,0.55)'; ctx.lineWidth = 1.5;
+        for (let i = 1; i < 6; i++) { ctx.beginPath(); ctx.moveTo(lx + i * W * 0.34 / 6, fy + 2); ctx.lineTo(lx + i * W * 0.34 / 6, fy + fh - 2); ctx.stroke(); }
+        ctx.beginPath(); ctx.moveTo(lx + 2, fy + fh / 2); ctx.lineTo(lx + W * 0.34 - 2, fy + fh / 2); ctx.stroke();
+        ctx.fillStyle = '#f0901e'; ctx.strokeStyle = '#111'; ctx.lineWidth = 2; rundRechteck(ctx, cx + sx * (W * 0.38 + W * 0.17 + 4) - (sx < 0 ? W * 0.08 : 0), fy, W * 0.08, fh, 4); ctx.fill(); ctx.stroke();
+      }
+      ctx.fillStyle = '#d8dce2'; ctx.strokeStyle = '#111'; ctx.lineWidth = 3; rundRechteck(ctx, cx - W * 0.16, fy - H * 0.02, W * 0.32, fh + H * 0.03, 6); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#2a2c30'; ctx.fillRect(cx - W * 0.13, fy, W * 0.26, fh - 2);
+      ctx.strokeStyle = '#b8bcc2'; ctx.lineWidth = 3; for (let i = 0; i <= 6; i++) { const x = cx - W * 0.12 + i * W * 0.04; ctx.beginPath(); ctx.moveTo(x, fy + 1); ctx.lineTo(x, fy + fh - 3); ctx.stroke(); }
+      // Stern auf dem Grill
+      { const sx0 = cx, sy0 = fy - H * 0.035, sr = H * 0.028; ctx.strokeStyle = '#111'; ctx.fillStyle = '#e8ebef'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(sx0, sy0, sr, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.lineWidth = 2; for (const w of [-Math.PI / 2, Math.PI / 6, Math.PI * 5 / 6]) { ctx.beginPath(); ctx.moveTo(sx0, sy0); ctx.lineTo(sx0 + Math.cos(w) * sr, sy0 + Math.sin(w) * sr); ctx.stroke(); } }
+      const sty = fy + fh + 6;
+      ctx.fillStyle = '#d8dce2'; ctx.strokeStyle = '#111'; ctx.lineWidth = 3; rundRechteck(ctx, cx - BW * 0.98, sty, BW * 1.96, H * 0.06, 8); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#1d1d1f'; ctx.fillRect(cx - BW * 0.95, sty + H * 0.022, BW * 1.9, H * 0.018);
+      ctx.fillStyle = '#f4f4f0'; ctx.strokeStyle = '#111'; ctx.lineWidth = 2; rundRechteck(ctx, cx - W * 0.2, sty + H * 0.065, W * 0.4, H * 0.06, 3); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#1f4fa8'; ctx.fillRect(cx - W * 0.2 + 2, sty + H * 0.065 + 2, W * 0.035, H * 0.06 - 4);
+      ctx.font = `bold ${Math.round(H * 0.04)}px Arial`; ctx.textAlign = 'center'; ctx.fillStyle = '#1d1d1f'; ctx.fillText('SE XY 238H', cx + W * 0.02, sty + H * 0.11);
       // Motorraum (sichtbar, wenn die Haube ab ist)
       const r0 = haube();
       ctx.fillStyle = '#1d1d1f'; ctx.fillRect(r0.x, r0.y, r0.b, r0.h);
@@ -4660,7 +4717,6 @@ export function haubeSpiel({ beiSchritt = () => {} } = {}) {
           }
         }
       }
-      textMitte(ctx, `Schritt ${Math.min(4, schritt + 1)} von 4`, cx, cy - H * 0.86 - 14, 18, '#ffc81e');
       if (meldungBis > zeit) textMitte(ctx, meldung, m.b / 2, f.y + f.h + 64, 20, meldung.includes('Kratzt') || meldung.includes('Überdreht') || meldung.includes('schief') ? '#ffb0a0' : '#c8f0b0');
       if (api.istFertig) textMitte(ctx, 'Fertig! Die neue Haube ist drauf.', m.b / 2, f.y + f.h + 40, 24, '#8be07a');
     },

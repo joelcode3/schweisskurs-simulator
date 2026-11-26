@@ -331,7 +331,7 @@ export function baueFahrzeuge(scene, welt) {
   }
 
   // ---------- Gabel heben/senken, Paletten aufnehmen und absetzen ----------
-  const _v = new THREE.Vector3();
+  const _v = new THREE.Vector3(), _vz = new THREE.Vector3(), _vx = new THREE.Vector3();
   function zinkenMitte() { return lader.gabel.localToWorld(_v.copy(T.lader.zinke)).clone(); }
   function gabel(dt, richtung) {
     if (!richtung) return null;
@@ -395,6 +395,15 @@ export function baueFahrzeuge(scene, welt) {
           // der ganze Stapel darüber kommt mit (beliebig hoch, auch schief gestapelte), nichts bleibt in der Luft hängen
           lader.last = stapelUeber(p);
           for (const q of lader.last) { lader.gabel.attach(q); Object.assign(q.userData.hindernis, AUS); }
+          // Paket 10: Palette ganz auf die Zinken schieben, aber nicht in den Gabelträger (Zinken ab z 0,13; Rückwand bei ca. 0,16):
+          // die hintere Kante sitzt vor dem Träger, sonst verschwindet sie halb im Hubgerüst
+          let schieben = 0;
+          for (const q of lader.last) {
+            const lz = _vz.set(0, 0, 1).applyQuaternion(q.quaternion).z, lx = _vx.set(1, 0, 0).applyQuaternion(q.quaternion).z;
+            const halb = 0.6 * Math.abs(lz) + 0.4 * Math.abs(lx) + (q.userData.ueberstand || 0);
+            schieben = Math.max(schieben, 0.19 + halb - q.position.z);
+          }
+          if (schieben > 0) for (const q of lader.last) q.position.z += schieben;
           palettenSetzen();
           ereignis = lader.last.length > 1 ? 'aufgenommenMehrere' : 'aufgenommen';
           break;

@@ -7,7 +7,7 @@
 // Dennis kommt raus, jammert (Rücken) und hat keine Ahnung -> Minispiel Motorhaube (haubeSpiel, 4 Schritte) ->
 // Probefahrt (Benz fährt raus und zurück, Motor) -> weiter am Ofen.
 import * as THREE from 'three';
-import { quader, setze, leinwandTextur } from './toon.js';
+import { quader, setze, zylinder, teil, leinwandTextur } from './toon.js';
 import { DENNIS } from './texte.js';
 import { tresorSpiel, haubeSpiel } from './minispiele.js';
 import { dauer, anlasser, hupe } from './audio.js';
@@ -18,7 +18,7 @@ export const MH_CODE = '284650';
 export const MH_LIEFER = { x: 127.4, z: 13.7, ry: 0.15 };
 export const MH_ZIEL = { x: -11.3, z: 2.2 };
 const ZIEL_R = 1.5;
-const TRESOR = { x: -12.3 + 0.1, y: 1.38, z: 5.7 }; // vorn am Carport-Pfosten (Richtung Hof)
+const TRESOR = { x: -18.1 + 0.1, y: 1.38, z: 9.1 }; // großes Carport, von vorn (Hof) gesehen der Pfosten hinten links, Tastenfeld nach vorn
 const AB_SEK = 150; // frühestens nach 2,5 Minuten
 
 export function baueMotorhaube(c) {
@@ -33,11 +33,38 @@ export function baueMotorhaube(c) {
   // ---------- Palette mit der neuen Haube ----------
   const pal = fz.palette();
   pal.userData.sonder = true;
+  pal.userData.ueberstand = 0.06; // die Haube ist etwas länger als die Palette
   const lose = new THREE.Group();
   {
-    const blech = mh.blech();
+    // neue Haube wie am Benz (Blech, Sicken, Kante), dazu Dämmmatte unten, Scharniere hinten und der Stern vorn
+    const blech = mh.neu.clone();
+    blech.visible = true;
     blech.position.set(-mh.mitte.x, -mh.mitte.y, -mh.mitte.z);
     lose.add(blech);
+    lose.add(setze(quader(1.1, 0.012, 1.1, 0x3a3c40, { umriss: false }), 0, -0.012, -0.02)); // Dämmmatte
+    // Blechkante rundum (dunkle Unterkante = sichtbare Dicke und Umriss), Chromleiste vorn, kräftige Sicken
+    const KANTE = 0x9a978f;
+    lose.add(setze(quader(1.27, 0.035, 0.025, KANTE, { umriss: 0.002 }), 0, -0.05, 0.635));
+    lose.add(setze(quader(1.27, 0.03, 0.025, KANTE, { umriss: 0.002 }), 0, -0.01, -0.64));
+    for (const sx of [-1, 1]) lose.add(setze(quader(0.025, 0.03, 1.26, KANTE, { umriss: 0.002 }), sx * 0.625, -0.02, 0));
+    lose.add(setze(quader(1.0, 0.018, 0.022, 0xd8dce2, { umriss: 0.001 }), 0, -0.03, 0.648));
+    for (const x of [-0.3, 0.3]) lose.add(setze(quader(0.03, 0.012, 1.0, 0xc4c1b8, { umriss: 0.001 }), x, 0.022, -0.04));
+    for (const x of [-0.42, 0.42]) {
+      lose.add(setze(quader(0.05, 0.03, 0.12, 0x2a2c30, { umriss: 0.001 }), x, -0.01, -0.6)); // Scharnier
+      lose.add(setze(zylinder(0.012, 0.012, 0.07, 0x8a8f96, { umriss: false }, 8), x, -0.01, -0.66, 0, 0, Math.PI / 2));
+    }
+    // Mercedes-Stern: Ring mit drei Speichen auf einem kleinen Sockel, vorn mittig
+    const stern = new THREE.Group();
+    const CHROM = 0xd8dce2;
+    stern.add(teil(new THREE.TorusGeometry(0.075, 0.009, 8, 32), CHROM, { umriss: 0.002 }));
+    for (const w of [Math.PI / 2, Math.PI / 2 + Math.PI * 2 / 3, Math.PI / 2 + Math.PI * 4 / 3]) {
+      const sp = setze(quader(0.016, 0.075, 0.01, CHROM, { umriss: 0.001 }), Math.cos(w) * 0.0375, Math.sin(w) * 0.0375, 0);
+      sp.rotation.z = w - Math.PI / 2;
+      stern.add(sp);
+    }
+    stern.add(setze(zylinder(0.03, 0.042, 0.035, CHROM, { umriss: 0.002 }, 14), 0, -0.1, 0));
+    stern.position.set(0, 0.115, 0.52);
+    lose.add(stern);
     // Kantenschutz aus Pappe an den Ecken, ein Spanngurt drüber, Lieferschein
     for (const [x, zz] of [[-0.6, -0.62], [0.6, -0.62], [-0.6, 0.62], [0.6, 0.62]]) lose.add(setze(quader(0.1, 0.05, 0.1, 0xb08a52, { umriss: 0.002 }), x, 0.01, zz));
     lose.add(setze(quader(1.3, 0.008, 0.05, 0xf2a21c, { umriss: false }), 0, 0.035, 0));
@@ -51,12 +78,16 @@ export function baueMotorhaube(c) {
     zettel.rotation.x = -Math.PI / 2; zettel.position.set(0.25, 0.04, 0.3);
     lose.add(zettel);
   }
-  lose.position.y = 0.144 + 0.075;
+  // liegt vorn auf einem Kantholz etwas höher (schräg), damit man die Form sieht
+  lose.position.y = 0.144 + 0.11;
+  lose.rotation.x = -0.07;
+  lose.add(setze(quader(0.9, 0.08, 0.1, 0xb08a52, { umriss: 0.002 }), 0, -0.07, 0.5));
   pal.add(lose);
-  // alte Haube (nach dem Tausch auf der Palette): die kaputte Haube vom Benz kommt hierher
+  // alte Haube (nach dem Abschrauben): kommt auf den Schrottplatz hinter der Werkstatt, schräg an den Haufen gelehnt
   const altePlatz = new THREE.Group();
-  altePlatz.position.y = 0.144 + 0.075;
-  pal.add(altePlatz);
+  altePlatz.position.set(-7.2, 0.6, -4.55);
+  altePlatz.rotation.set(-1.1, Math.PI + 0.25, 0.04, 'YXZ'); // steil an den Haufen gelehnt, Delle zur Werkstatt
+  scene.add(altePlatz);
   pal.userData.interaktiv = { id: 'motorhaubePalette', name: 'Palette mit Motorhaube', station: null };
   welt.interaktiv?.push(pal);
   function palWeg() {
@@ -168,7 +199,7 @@ export function baueMotorhaube(c) {
     // 0 = alles kaputt, 1 = Platte raus, 2 = alte Haube ab (auf der Palette), 3 = neue drauf
     mh.platte.visible = stufe < 1;
     if (stufe < 2) { if (mh.kaputt.parent !== benz) { benz.add(mh.kaputt); mh.kaputt.position.set(0, 0, 0); mh.kaputt.rotation.set(0, 0, 0); } }
-    else if (mh.kaputt.parent !== altePlatz) { altePlatz.add(mh.kaputt); mh.kaputt.position.set(-mh.mitte.x, -mh.mitte.y + 0.12, -mh.mitte.z); }
+    else if (mh.kaputt.parent !== altePlatz) { altePlatz.add(mh.kaputt); mh.kaputt.position.set(-mh.mitte.x, -mh.mitte.y, -mh.mitte.z); }
     lose.visible = stufe < 3;
     mh.neu.visible = stufe >= 3;
   }
@@ -285,7 +316,7 @@ export function baueMotorhaube(c) {
     if (id === 'motorhaubePalette') {
       if (hz.phase === 'tresor' || hz.phase === 'holen') return ['Palette mit Motorhaube', 'Die neue Haube für den Benz. Viel zu sperrig zum Tragen: mit dem Weidemann holen (Gabel unter die Palette, R hoch).', []];
       if (hz.phase === 'anbauen') return ['Palette mit Motorhaube', 'Steht am Benz. Den Benz anklicken: Motorhaube tauschen.', [A('Motorhaube tauschen', 'hand', anbauen)]];
-      return ['Palette', hz.phase === 'aus' ? 'Eine Palette.' : 'Da liegt jetzt die alte, verbeulte Haube drauf.', []];
+      return ['Palette', hz.phase === 'aus' ? 'Eine Palette.' : 'Leer. Die alte Haube liegt auf dem Schrottplatz.', []];
     }
     if (id === 'benz') {
       if (hz.phase === 'anbauen') return ['Mercedes 123', 'Die Gehwegplatte steckt noch in der Haube. Neue Haube steht daneben.', [A('Motorhaube tauschen', 'hand', anbauen)]];
