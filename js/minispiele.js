@@ -4662,7 +4662,7 @@ export function haubeSpiel({ beiSchritt = () => {} } = {}) {
       }
       textMitte(ctx, `Schritt ${Math.min(4, schritt + 1)} von 4`, cx, cy - H * 0.86 - 14, 18, '#ffc81e');
       if (meldungBis > zeit) textMitte(ctx, meldung, m.b / 2, f.y + f.h + 64, 20, meldung.includes('Kratzt') || meldung.includes('Überdreht') || meldung.includes('schief') ? '#ffb0a0' : '#c8f0b0');
-      if (api.istFertig) textMitte(ctx, 'Fertig! Die neue Haube ist drauf.', m.b / 2, f.y + 26, 24, '#8be07a');
+      if (api.istFertig) textMitte(ctx, 'Fertig! Die neue Haube ist drauf.', m.b / 2, f.y + f.h + 40, 24, '#8be07a');
     },
   });
   return versprechen;
