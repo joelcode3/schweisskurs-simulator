@@ -491,7 +491,8 @@ Verschoben aus CLAUDE.md (unverändert, nach Themen sortiert). Nur den passenden
   q = 1 - 0,12 je Kratzer - 2,2 × Versatz - 0,1 je überdrehte Schraube (mind. 0,2). Ab 0,7 Lob (Wut -8), sonst nur Spruch.
   3D: carport.js hat jetzt `motorhaube: { kaputt, platte, neu, blech(), mitte }`; Platte weg, die alte Haube lehnt danach am
   Schrottplatz hinter der Werkstatt (-7,2 / -4,55). Haube auf der Palette: Sicken, Kante, Chromleiste, Scharniere, Stern, schräg auf
-  einem Kantholz. Minispiel-Benz: W123-Front (breite Scheinwerfer, Chromgrill mit Stern, Stoßstange, Kennzeichen SE XY 238H).
+  einem Kantholz, Eckkappen und Kantenwinkel aus Wellpappe, zwei Spanngurte (folgen der Wölbung, Ratsche, Haken unter dem
+  Palettenbrett). Tresor hellgrau. Minispiel-Benz nach Fotos (Haube nach vorn breiter, Längssicken, Lüftungsgitter, Grill mit Querlamellen). Minispiel-Benz: W123-Front (breite Scheinwerfer, Chromgrill mit Stern, Stoßstange, Kennzeichen SE XY 238H).
 - Paletten auf der Gabel (fahrzeuge.js, gilt für alle): beim Aufnehmen wird die Palette so weit nach vorn geschoben, dass ihre
   Hinterkante vor dem Gabelträger sitzt (vorher steckte sie bis 20 cm im Hubgerüst). userData.ueberstand für längere Ladung.
 - Probefahrt: Dennis steigt ein (unsichtbar), Anlasser, Benz fährt auf einer Kurve aus dem Anbau über den Hof Richtung Wiese

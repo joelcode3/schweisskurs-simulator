@@ -65,9 +65,65 @@ export function baueMotorhaube(c) {
     stern.add(setze(zylinder(0.03, 0.042, 0.035, CHROM, { umriss: 0.002 }, 14), 0, -0.1, 0));
     stern.position.set(0, 0.115, 0.52);
     lose.add(stern);
-    // Kantenschutz aus Pappe an den Ecken, ein Spanngurt drüber, Lieferschein
-    for (const [x, zz] of [[-0.6, -0.62], [0.6, -0.62], [-0.6, 0.62], [0.6, 0.62]]) lose.add(setze(quader(0.1, 0.05, 0.1, 0xb08a52, { umriss: 0.002 }), x, 0.01, zz));
-    lose.add(setze(quader(1.3, 0.008, 0.05, 0xf2a21c, { umriss: false }), 0, 0.035, 0));
+    // Kantenschutz aus Wellpappe: Eckkappen an allen vier Ecken (L-förmig, mit Lasche nach unten) und Kantenwinkel,
+    // wo die Gurte über die Blechkante laufen
+    const PAPPE = 0xc49a5c, PAPPE_D = 0x9a7440;
+    const hoehe = (x) => 0.025 * (1 - (x / 0.62) ** 2) + 0.004; // Oberseite der Haube (Wölbung)
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+      const ecke = new THREE.Group();
+      const yo = hoehe(0.56) + 0.004;
+      ecke.add(setze(quader(0.17, 0.007, 0.06, PAPPE, { umriss: 0.0015 }), -0.055, yo, -0.0));     // Schenkel quer (oben)
+      ecke.add(setze(quader(0.06, 0.007, 0.17, PAPPE, { umriss: 0.0015 }), 0.0, yo, -0.055));      // Schenkel längs (oben)
+      ecke.add(setze(quader(0.17, 0.07, 0.007, PAPPE, { umriss: 0.0015 }), -0.055, yo - 0.035, 0.03)); // Lasche vorn runter
+      ecke.add(setze(quader(0.007, 0.07, 0.17, PAPPE, { umriss: 0.0015 }), 0.03, yo - 0.035, -0.055)); // Lasche seitlich runter
+      for (const d of [-0.11, -0.07, -0.03]) ecke.add(setze(quader(0.004, 0.0015, 0.06, PAPPE_D, { umriss: false }), d, yo + 0.004, 0)); // Wellen
+      ecke.add(setze(quader(0.05, 0.0015, 0.05, 0x2a2c30, { umriss: false }), -0.01, yo + 0.004, -0.01)); // aufgedruckter Pfeil (dunkel)
+      ecke.position.set(sx * 0.6, 0, sz * 0.62);
+      ecke.scale.set(sx, 1, sz);
+      lose.add(ecke);
+    }
+    // Spanngurte: zwei Gurte quer über die Haube, folgen der Wölbung, über Kantenwinkel an der Blechkante, runter und unter
+    // das obere Palettenbrett; rechts je eine Ratsche, links und rechts Haken
+    const gurtTex = leinwandTextur(64, 256, (g, b, h) => {
+      g.fillStyle = '#f2a21c'; g.fillRect(0, 0, b, h);
+      g.fillStyle = '#c9800e'; g.fillRect(0, 0, 5, h); g.fillRect(b - 5, 0, 5, h);
+      g.strokeStyle = 'rgba(120,70,0,0.25)'; g.lineWidth = 1;
+      for (let y = 0; y < h; y += 4) { g.beginPath(); g.moveTo(5, y); g.lineTo(b - 5, y + 2); g.stroke(); }
+      g.fillStyle = 'rgba(255,255,255,0.35)'; for (let y = 20; y < h; y += 60) g.fillRect(b / 2 - 2, y, 4, 26);
+    });
+    gurtTex.wrapT = THREE.RepeatWrapping;
+    const gurtMat = new THREE.MeshLambertMaterial({ map: gurtTex, side: THREE.DoubleSide });
+    for (const gz of [-0.33, 0.33]) {
+      // Kantenwinkel an der Blechkante unter dem Gurt
+      for (const sx of [-1, 1]) {
+        lose.add(setze(quader(0.06, 0.007, 0.12, PAPPE, { umriss: 0.0015 }), sx * 0.6, hoehe(0.6) + 0.006, gz));
+        lose.add(setze(quader(0.007, 0.075, 0.12, PAPPE, { umriss: 0.0015 }), sx * 0.637, hoehe(0.6) - 0.03, gz));
+      }
+      const pkt = [[-0.36, -0.125], [-0.43, -0.112], [-0.56, -0.085], [-0.645, -0.045], [-0.648, 0.0], [-0.6, 0.03], [-0.45, 0.024],
+        [-0.2, 0.034], [0, 0.036], [0.2, 0.034], [0.45, 0.024], [0.6, 0.03], [0.648, 0.0], [0.645, -0.045], [0.56, -0.085], [0.43, -0.112], [0.36, -0.125]]
+        .map(([x, y]) => new THREE.Vector3(x, y, gz));
+      const kurve = new THREE.CatmullRomCurve3(pkt, false, 'catmullrom', 0.3);
+      const n = 60, BR = 0.045, P = [], UV = [], I = [];
+      for (let i = 0; i <= n; i++) {
+        const q = kurve.getPointAt(i / n), dreh = Math.sin(i / n * Math.PI * 3) * 0.004; // leicht verdreht/wellig
+        P.push(q.x, q.y + dreh, q.z - BR / 2, q.x, q.y - dreh, q.z + BR / 2);
+        UV.push(0, i / n * 6, 1, i / n * 6);
+        if (i < n) I.push(i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 1, i * 2 + 3, i * 2 + 2);
+      }
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
+      geo.setAttribute('uv', new THREE.Float32BufferAttribute(UV, 2));
+      geo.setIndex(I); geo.computeVertexNormals();
+      lose.add(new THREE.Mesh(geo, gurtMat));
+      // Ratsche rechts am schrägen Stück, Haken an beiden Enden (unter dem Palettenbrett)
+      const ratsche = new THREE.Group();
+      ratsche.add(setze(quader(0.11, 0.028, 0.06, 0x8a8f96, { umriss: 0.002 }), 0, 0, 0));
+      ratsche.add(setze(zylinder(0.016, 0.016, 0.07, 0x6a6e74, { umriss: 0.001 }, 10), -0.03, 0.01, 0, Math.PI / 2, 0, 0));
+      ratsche.add(setze(quader(0.09, 0.012, 0.05, 0x1d1d1f, { umriss: 0.001 }), 0.04, 0.022, 0)); // Griff
+      ratsche.position.set(0.6, -0.065, gz); ratsche.rotation.z = -1.0;
+      lose.add(ratsche);
+      for (const sx of [-1, 1]) lose.add(setze(quader(0.03, 0.04, 0.035, 0xb8bcc2, { umriss: 0.0015 }), sx * 0.355, -0.13, gz));
+    }
     const zettel = new THREE.Mesh(new THREE.PlaneGeometry(0.3, 0.2), new THREE.MeshBasicMaterial({ side: THREE.DoubleSide, map: leinwandTextur(256, 170, (g, b, h) => {
       g.fillStyle = '#f4f0e0'; g.fillRect(0, 0, b, h); g.strokeStyle = '#1d1d1f'; g.lineWidth = 6; g.strokeRect(4, 4, b - 8, h - 8);
       g.textAlign = 'center'; g.fillStyle = '#1d1d1f';
@@ -75,7 +131,7 @@ export function baueMotorhaube(c) {
       g.font = 'bold 22px Arial'; g.fillText('für Dennis', b / 2, 92);
       g.font = '20px Arial'; g.fillText('Baureihe 123, weiß', b / 2, 128);
     }) }));
-    zettel.rotation.x = -Math.PI / 2; zettel.position.set(0.25, 0.04, 0.3);
+    zettel.rotation.x = -Math.PI / 2; zettel.position.set(0.22, 0.033, 0.0);
     lose.add(zettel);
   }
   // liegt vorn auf einem Kantholz etwas höher (schräg), damit man die Form sieht
@@ -107,9 +163,9 @@ export function baueMotorhaube(c) {
   // ---------- Schlüsseltresor am Carport-Pfosten ----------
   const tresor = new THREE.Group();
   {
-    tresor.add(quader(0.14, 0.2, 0.07, 0x2e3236, { umriss: 0.003 }));
+    tresor.add(quader(0.14, 0.2, 0.07, 0xc4c8cc, { umriss: 0.003 })); // hellgrau
     // Tastenfeld 3x4 auf der Vorderseite (lokal +z)
-    for (let i = 0; i < 12; i++) tresor.add(setze(quader(0.024, 0.02, 0.008, i === 11 ? 0x3a8a3a : i === 9 ? 0x8a3a3a : 0xc9cdd2, { umriss: false }), -0.035 + (i % 3) * 0.035, 0.035 - Math.floor(i / 3) * 0.03, 0.038));
+    for (let i = 0; i < 12; i++) tresor.add(setze(quader(0.024, 0.02, 0.008, i === 11 ? 0x3a8a3a : i === 9 ? 0x8a3a3a : 0x5a5e64, { umriss: false }), -0.035 + (i % 3) * 0.035, 0.035 - Math.floor(i / 3) * 0.03, 0.038));
     tresor.add(setze(quader(0.09, 0.025, 0.006, 0x9fb88a, { umriss: false }), 0, 0.075, 0.037)); // Anzeige
     tresor.userData.led = setze(quader(0.012, 0.012, 0.006, 0xd23a2e, { umriss: false }), 0.05, 0.075, 0.037);
     tresor.add(tresor.userData.led);
@@ -148,7 +204,7 @@ export function baueMotorhaube(c) {
     dennisSagt(sag(DENNIS.motorhaube.da), false, { prio: 1 });
     setTimeout(() => { if (lauf === hz.lauf) dennisSagt(sag(DENNIS.motorhaube.sofort), true, { prio: 1 }); }, 5200);
     setTimeout(() => { if (lauf === hz.lauf && hz.phase === 'tresor') dennisSagt(sag(DENNIS.motorhaube.code), false, { prio: 1 }); }, 10500);
-    setTimeout(() => { if (lauf === hz.lauf && hz.phase === 'tresor') ui.hinweis('Schlüsseltresor vorne am Carport-Pfosten. Code: 284650#', 6000); }, 12000);
+    setTimeout(() => { if (lauf === hz.lauf && hz.phase === 'tresor') ui.hinweis('Schlüsseltresor am großen Carport, hinterer Pfosten links (beim Wohnwagen). Code: 284650#', 6000); }, 12000);
     hz.nachfrageAb = sekunden() + 120;
     return true;
   }
