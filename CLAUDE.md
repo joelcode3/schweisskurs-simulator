@@ -88,10 +88,9 @@
   nur DENNIS und löst verschachtelte Listen wie telefon nicht auf).
 - KI-Stimmklon ist in dieser Umgebung nicht möglich (huggingface.co gesperrt). Stimmproben nie ins Repo (öffentlich).
 
-## Stand der Pull Requests (25.11.2026)
-- Alles bis #93 gemergt (P1–P9: #84 Puls/Tasse, #85 Wurf/Müll, #86 Wohnwagen/Carport, #87 Pumpe/Spüle/Markierungen,
-  #88 Druckluftpistole, #89 Bedienung, #90 Aufräumen/Trödeln, #91 Optik, #92 Spülen; #93 Stand-Eintrag). Offen: #94 P10 Motorhaube.
-- Versionsnummer zuletzt `v=20261125-13` (#94). Testmenü bis T141 (P10), nächste freie T142. Bug 6 (finaler Ausraster) ist aufgeschoben.
+## Stand der Pull Requests (2.12.2026)
+- Alles bis #94 gemergt (P1–P9: #84–#92, #93 Stand-Eintrag, #94 P10 Motorhaube). Offen: #95 P11 Segway/Jonnys Hände.
+- Versionsnummer zuletzt `v=20261125-14` (#95). Testmenü bis T142 (P11), nächste freie T143. Bug 6 (finaler Ausraster) ist aufgeschoben.
 - Nächste freie Satz-Nummern (aus stimme/zuordnung.csv): dennis572, jonny63, waldo48, torben37, kumpel13, david24, joel16, jonas11.
 - Projektchat-Session: `session_0136ircrJASSBiWT1k1mcErc` (seit 25.11., Projektchat Nr. 5, Sonnet).
 - Offene Fäden und Ungetestetes: `docs/details.md`, Abschnitt „Offene Fäden und Ungetestetes“ (zuerst lesen, wenn ein neuer Chat startet).
