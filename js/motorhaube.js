@@ -1,5 +1,5 @@
 // Paket 10: Motorhaube für Dennis' Benz.
-// Relativ früh (zufällig zwischen 45 s und 2,5 Minuten, unabhängig vom Ofen) bringt ein Laster die neue Motorhaube auf einer
+// Nach dem Ventil (frühestens nach 3 Minuten, spätestens bevor geflext wird) bringt ein Laster die neue Motorhaube auf einer
 // Palette vorne an den Briefkasten. Dennis will sie SOFORT dran haben: Arbeitspause am Ofen, solange es dauert
 // (z.motorhaube sperrt alle Ereignisse mit Zeitdruck, laufende Fristen stehen still, siehe spiel.js).
 // Ablauf: Dennis sagt den Code (284650#) für den Schlüsseltresor am Carport-Pfosten -> Tastenfeld (tresorSpiel) ->
@@ -19,8 +19,10 @@ export const MH_LIEFER = { x: 127.4, z: 13.7, ry: 0.15 };
 export const MH_ZIEL = { x: -11.3, z: 2.2 };
 const ZIEL_R = 1.5;
 const TRESOR = { x: -18.1 + 0.1, y: 1.38, z: 9.1 }; // großes Carport, von vorn (Hof) gesehen der Pfosten hinten links, Tastenfeld nach vorn
-// Start zufällig und eher früh (zwischen 45 s und 2,5 Minuten), unabhängig vom Ofen: erst danach ist der Weidemann frei
-const AB_MIN = 45, AB_SPANNE = 105;
+// Start (Joel 2.12.): erst nach dem Ventil, frühestens nach 3 Minuten, zufällig bis ca. 7 Minuten. Vorrang hat: spätestens vor
+// dem Flexen (will der Spieler flexen und die Haube war noch nicht dran, startet sie sofort, auch vor den 3 Minuten).
+// Erst danach ist der Weidemann frei.
+const AB_MIN = 180, AB_SPANNE = 240;
 
 export function baueMotorhaube(c) {
   const { welt, scene, fz, fahrten, hand, kamera, steuerung, ui, z, sag, dennis, dennisSagt, lob, sekunden, ruhigeLage, buehneBelegt,
@@ -191,7 +193,7 @@ export function baueMotorhaube(c) {
 
   // ---------- Start: Laster war da, Dennis will die Haube sofort ----------
   function kannStarten() {
-    return hz.phase === 'aus' && !z.vorbei && sekunden() > hz.ab && ruhigeLage() && !z.beschaeftigt && !buehneBelegt()
+    return hz.phase === 'aus' && !z.vorbei && z.ventilAuf && sekunden() > hz.ab && ruhigeLage() && !z.beschaeftigt && !buehneBelegt()
       && !fz2.aktiv && !lader.fahrer && !lader.last && !andereEreignisse() && dennis.modus === 'normal' && dennis.wurzel.visible;
   }
   function start() {
@@ -209,6 +211,19 @@ export function baueMotorhaube(c) {
     setTimeout(() => { if (lauf === hz.lauf && hz.phase === 'tresor') dennisSagt(sag(DENNIS.motorhaube.code), false, { prio: 1 }); }, 10500);
     setTimeout(() => { if (lauf === hz.lauf && hz.phase === 'tresor') ui.hinweis('Schlüsseltresor am großen Carport, hinterer Pfosten links (beim Wohnwagen). Code: 284650#', 6000); }, 12000);
     hz.nachfrageAb = sekunden() + 120;
+    return true;
+  }
+
+  // Spieler will flexen: vorher muss die Haube dran sein (Vorrang vor der Wartezeit). true = Flexen nicht starten
+  function vorDemFlexen() {
+    if (hz.phase === 'fertig' || z.vorbei) return false;
+    if (hz.phase === 'aus') {
+      if (fz2.aktiv) return false;
+      start();
+      ui.hinweis('Stopp! Bevor geflext wird, will Dennis erst seine neue Motorhaube dran haben.', 4500);
+      return true;
+    }
+    ui.hinweis('Erst die Motorhaube für Dennis, dann wird geflext.', 3000);
     return true;
   }
 
@@ -441,6 +456,6 @@ export function baueMotorhaube(c) {
     probefahrt();
   }
 
-  return { hz, update, menue, start, pal, tresor, get aktiv() { return hz.phase !== 'aus' && hz.phase !== 'fertig'; },
+  return { hz, update, menue, start, vorDemFlexen, pal, tresor, get aktiv() { return hz.phase !== 'aus' && hz.phase !== 'fertig'; },
     test: { benzAuf, zuruecksetzen, testStart, testHolen, testAmBenz, testAnbauen, testProbefahrt, tresorOeffnen, anbauen, nachTresor, nachAnbauen, haubeZustand, probefahrt, amZiel } };
 }

@@ -471,7 +471,9 @@ Verschoben aus CLAUDE.md (unverändert, nach Themen sortiert). Nur den passenden
 ## Motorhaube für den Benz (Paket 10)
 - js/motorhaube.js (`baueMotorhaube`, aus spiel.js), Minispiele `tresorSpiel` und `haubeSpiel` in minispiele.js, Sätze
   DENNIS.motorhaube (dennis555–571), Motorgeräusch `dauer('benz')` und `anlasser()` in audio.js.
-- Start: einmal pro Spiel, zufällig zwischen 45 s und 2,5 Minuten (unabhängig vom Ofen), nur in ruhiger Lage,
+- Start: einmal pro Spiel, erst nach dem Ventil (z.ventilAuf), frühestens nach 3 Minuten, zufällig bis ca. 7 Minuten, nur in ruhiger Lage.
+  Vorrang: spätestens vor dem Flexen (will der Spieler die Tür ausschneiden, startet die Motorhaube sofort, auch vor den 3 Minuten;
+  solange sie läuft, wird nicht geflext). Sonst,
   Spieler nicht im Fahrzeug, Weidemann frei, kein anderes Ereignis mit Spieler-Aktion (Metall, Pritsche, Grill mit Würsten,
   Torben-Unfall, Spanngurte, Kühlschrank offen, Feuer, Rohrbruch, Jonny an der Leiter, Waldo oder David da).
 - Sperre z.motorhaube (vom Start bis nach der Probefahrt), Banner „Motorhaube für Dennis: Arbeitspause am Ofen“:

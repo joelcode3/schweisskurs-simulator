@@ -653,6 +653,7 @@ export function baueSpiel({ welt, dennis, jonny, waldo, torben, kumpels, fz, seg
     if (z.geschnitten) { ui.hinweis('Die Tür ist schon raus.'); return; }
     if (!z.angezeichnet) { ui.hinweis('Erst anzeichnen, sonst wird das krumm.'); return; }
     if (hand.item?.id !== 'flex') { ui.hinweis('Nimm die Flex in die Hand.'); return; }
+    if (motorhaube.vorDemFlexen()) return; // Paket 10: Motorhaube kommt spätestens vor dem Flexen
     if (!z.gespuelt) return fehler('gasflasche');
     if (!z.ppe.brille) return fehler('brille');
     if (!z.ppe.handschuhe) return fehler('handschuhe');
