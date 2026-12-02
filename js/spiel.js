@@ -2064,47 +2064,41 @@ export function baueSpiel({ welt, dennis, jonny, waldo, torben, kumpels, fz, seg
   const SEGWAY_PARK = { x: -1.9, z: 6.4 };
   // Waldo ist in der Werkstatt (sichtbar und nicht draußen auf der Terrasse)
   const waldoDa = () => waldo.da && !wz.draussenOrt;
-  // Waldo kommt: sitzt er noch auf Dennis' Terrasse, von dort; sonst zu Fuß von hinter der Werkstatt oder mit dem grünen Segway
+  // Paket 11 (B4): Waldo fuhr nur bis x 33 den Feldweg hoch und wurde dort mitten im Blick unsichtbar (und tauchte beim
+  // Kommen dort aus dem Nichts auf). Jetzt (Joel 2.12.): er kommt mit dem Segway von der Hauptstraße den ganzen Feldweg
+  // runter, stellt ihn vor dem Tor ab und lässt ihn dauerhaft stehen; weg geht er zu Fuß. Den stehenden Segway fahren ab
+  // und zu Jonny, Waldo und Torben eine Runde (fahrten.js, wie der Jeep) und der Spieler.
+  const SEG_ENDE = FELDWEG[FELDWEG.length - 1];
+  async function segwayFahrt(punkte) { for (const p of punkte) await Promise.race([segway.fahreZu(p.x, p.z, p.v || 3.2), warte(20000)]); }
+  // Waldo kommt: sitzt er noch auf Dennis' Terrasse, von dort; sonst zu Fuß von hinter der Werkstatt oder (solange der
+  // Segway noch nicht hier steht) mit dem grünen Segway
   async function waldoKommt(tempo = 1.1, zuFuss = false) {
     if (wz.draussenOrt === 'terrasse') { await reinkommen(waldo, 'terrasse', tempo); wz.draussenOrt = null; return; }
     wz.draussenOrt = null;
-    if (!zuFuss && Math.random() < 0.45) {
-      // mit dem Segway den Feldweg hoch, vor der Werkstatt parken
+    if (!zuFuss && !segway.gruppe.visible && Math.random() < 0.45) {
       wz.segway = true;
-      segway.setze(FELDWEG[7].x, FELDWEG[7].z, -Math.PI / 2);
+      segway.setze(SEG_ENDE.x, SEG_ENDE.z, -Math.PI / 2);
       segway.sichtbar(true);
       segway.anker.add(waldo.wurzel);
       waldo.wurzel.position.set(0, 0, 0);
       waldo.wurzel.rotation.set(0, 0, 0);
       waldo.haltung('fahren');
       waldo.sichtbar(true);
-      for (const p of [...FELDWEG.slice(0, 7).reverse(), { x: 2.0, z: 9.6 }, SEGWAY_PARK]) await Promise.race([segway.fahreZu(p.x, p.z, 3.2), warte(15000)]);
+      // den ganzen Feldweg runter, dann von Osten auf den Parkplatz vor dem Tor (Front Richtung -x)
+      await segwayFahrt([...FELDWEG.slice(0, -1).reverse().map((p, i, l) => ({ ...p, v: i < l.length - 4 ? 4.5 : 3.2 })), { x: 5.8, z: 8.0 }, { x: 4.6, z: 6.0, v: 2.4 }, { x: 1.0, z: 6.0, v: 2.4 }, { ...SEGWAY_PARK, v: 1.6 }]); // um den geparkten Jeep herum
       dennis.wurzel.parent.attach(waldo.wurzel);
       waldo.wurzel.position.y = 0;
       waldo.wurzel.rotation.set(0, waldo.wurzel.rotation.y, 0);
+      segway.setze(SEGWAY_PARK.x, SEGWAY_PARK.z, -Math.PI / 2); // steht jetzt dauerhaft hier
       waldo.haltung('handy');
       await lauf(waldo, [DRAUSSEN.tuerAussen, DRAUSSEN.tuerInnen], tempo);
       return;
     }
     await reinkommen(waldo, 'hinten', tempo);
   }
-  // Waldo geht: mit dem Segway weg (wenn er damit kam), sonst irgendwohin, auch mal auf Dennis' Terrasse
+  // Waldo geht zu Fuß irgendwohin, auch mal auf Dennis' Terrasse (der Segway bleibt stehen)
   async function waldoWeg(tempo = 1.1) {
-    if (wz.segway) {
-      wz.segway = false;
-      await lauf(waldo, [DRAUSSEN.tuerInnen, DRAUSSEN.tuerAussen], tempo);
-      const S = segway.gruppe.position;
-      await Promise.race([waldo.gehZu(S.x, S.z, tempo), warte(6000)]);
-      segway.anker.add(waldo.wurzel);
-      waldo.wurzel.position.set(0, 0, 0);
-      waldo.wurzel.rotation.set(0, 0, 0);
-      waldo.haltung('fahren');
-      for (const p of [{ x: 2.0, z: 9.6 }, ...FELDWEG.slice(0, 8)]) await Promise.race([segway.fahreZu(p.x, p.z, 3.2), warte(15000)]);
-      segway.sichtbar(false);
-      dennis.wurzel.parent.attach(waldo.wurzel);
-      waldo.sichtbar(false);
-      return;
-    }
+    wz.segway = false;
     wz.draussenOrt = zufallsZiel();
     await rausgehen(waldo, wz.draussenOrt, tempo);
   }
@@ -4938,7 +4932,7 @@ export function baueSpiel({ welt, dennis, jonny, waldo, torben, kumpels, fz, seg
   return {
     zustand: z,
     klick,
-    test: { schneiden, zumSpuelen, hinsetzen, zielMarken, kuehlschrankOffen, werkzeugLiegt, sek: () => sekundenSeitStart(), waescheFertigTest, fristenVorbei, torbenLiegtTest, torbenFristVorbei, lauf, rausgehen, waldoFigur: waldo, pritsche, metall, grillen, motorhaube, gaesteFrei: () => gaeste().map((g) => g.id + ':' + g.frei()), dv, davidKommt, davidGeht, davidGassi, davidRohrzange, davidLoescher, davidTischgestell, davidRauchtMitJonny, get z() { return z; }, OFEN_SCHRITTE, ofenStand, schutzAn, armAnpassen, setzeWut(w) { z.wut = w; aktualisieren(); }, zeitVor(sek) { z.start -= sek * 1000; }, waescheUebernehmen, kaffeeKochen, hulaHoop, einkaufen, kiwiEssen, TU, torbenUnfall, torbenVerarzten, torbenVerbandAn, spanngurtEreignis, gurteHinwerfen, gurteAufrollen, dennisRolltGurte, feuerStart, leckStart, kloVerstopft, poempeln, siebRaus, tanzPause, musikUmschalten, handVoll: () => !!hand.item, dennisSiehts, werkstattLaut, dennisJagen, fahrten, nettSein, wutUndVorzeichen, ruhigeLage, bitsatzSortieren, waldoAkkuschrauber, akkuReparieren, tasseWegraeumen, dennisRaeumtTassen, sd, kumpelBesuch, jonnySpuelt, waldoSpuelt, kumpelSpuelt, dennisTelefoniert, flascheHochheben, flascheAbstellen, ventilAufdrehen, spuelen, anzeichnen, lackieren, hueftePlatt, mittagspause, kloPause, wz, waldoBesuch, kackePumpe, waldoPumpeZurueck, sofaStreit, jonnyRaus, jonnyRein, aufnehmen, pumpeWaschen, pumpeZurueckstellen, jz, jonnyBier, jonnyKitzelt, jonnyLeiterHolen, leiterRunterreichen, jonnyStoert, jonnySodbrennen }, // nur für Tests (Playwright)
+    test: { schneiden, zumSpuelen, hinsetzen, zielMarken, kuehlschrankOffen, werkzeugLiegt, sek: () => sekundenSeitStart(), waescheFertigTest, fristenVorbei, torbenLiegtTest, torbenFristVorbei, lauf, rausgehen, waldoFigur: waldo, pritsche, metall, grillen, motorhaube, gaesteFrei: () => gaeste().map((g) => g.id + ':' + g.frei()), dv, davidKommt, davidGeht, davidGassi, davidRohrzange, davidLoescher, davidTischgestell, davidRauchtMitJonny, get z() { return z; }, OFEN_SCHRITTE, ofenStand, schutzAn, armAnpassen, setzeWut(w) { z.wut = w; aktualisieren(); }, zeitVor(sek) { z.start -= sek * 1000; }, waescheUebernehmen, kaffeeKochen, hulaHoop, einkaufen, kiwiEssen, TU, torbenUnfall, torbenVerarzten, torbenVerbandAn, spanngurtEreignis, gurteHinwerfen, gurteAufrollen, dennisRolltGurte, feuerStart, leckStart, kloVerstopft, poempeln, siebRaus, tanzPause, musikUmschalten, handVoll: () => !!hand.item, dennisSiehts, werkstattLaut, dennisJagen, fahrten, nettSein, wutUndVorzeichen, ruhigeLage, bitsatzSortieren, waldoAkkuschrauber, akkuReparieren, tasseWegraeumen, dennisRaeumtTassen, sd, kumpelBesuch, jonnySpuelt, waldoSpuelt, kumpelSpuelt, dennisTelefoniert, flascheHochheben, flascheAbstellen, ventilAufdrehen, spuelen, anzeichnen, lackieren, hueftePlatt, mittagspause, kloPause, wz, waldoBesuch, waldoGeht, kackePumpe, waldoPumpeZurueck, sofaStreit, jonnyRaus, jonnyRein, aufnehmen, pumpeWaschen, pumpeZurueckstellen, jz, jonnyBier, jonnyKitzelt, jonnyLeiterHolen, leiterRunterreichen, jonnyStoert, jonnySodbrennen }, // nur für Tests (Playwright)
     stationWaehlen,
     intro,
     aktualisieren,

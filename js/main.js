@@ -44,6 +44,7 @@ const torben = baueTorben(scene);
 const kumpels = baueKumpels(scene);
 const segway = baueSegway(scene);
 const fz = baueFahrzeuge(scene, welt);
+fz.segwayAnmelden(segway); // Paket 11: Waldos Segway kann der Spieler selbst fahren
 
 // Wege der Figuren: draußen um Jeep und Hoflader herum, unterwegs anderen Figuren und dem Spieler ausweichen
 setzeInnen(() => welt.hindernisse);

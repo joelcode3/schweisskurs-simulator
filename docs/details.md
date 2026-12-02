@@ -502,6 +502,29 @@ Verschoben aus CLAUDE.md (unverändert, nach Themen sortiert). Nur den passenden
 - Testmenü: T134 Ereignis starten, T135 Tresor direkt, T136 im Weidemann an der Palette, T137 Palette auf der Gabel vor dem
   Benz, T138 Palette am Benz, T139 Minispiel direkt, T140 Probefahrt, T141 zurücksetzen.
 
+## Waldos Segway und Jonnys Hände (Paket 11)
+- B4 (Waldo verschwand auf dem Segway): Ursache: beim Wegfahren fuhr er nur bis FELDWEG[7] (x 33, ca. 25 m vom Hof) und
+  wurde dort unsichtbar geschaltet, mitten im Blick; beim Kommen tauchte er dort auf. Jetzt (Joel 2.12.): Waldo kommt mit dem
+  Segway von der Hauptstraße (FELDWEG-Ende, x 131) den ganzen Feldweg runter, um den geparkten Jeep herum auf den Parkplatz vor
+  dem Tor (SEGWAY_PARK, Front -x) und lässt ihn DAUERHAFT stehen; weg geht er zu Fuß. Steht der Segway schon da, kommt er zu Fuß.
+- Figuren fahren den stehenden Segway (fahrten.js, wie der Jeep: figurFaehrt, gleiche Schleifen): Torben (wenn er da ist alle
+  30–60 s eine Fahrt, davon ca. 25 % Segway), Jonny oder Waldo (alle 2–3,5 min eine Fahrt, davon ca. 30 % Segway); nur wenn der
+  Segway frei am Parkplatz steht (parkt). Runde RUNDE_SEGWAY im Uhrzeigersinn um den Jeep, zurück an der Werkstattfront,
+  einparken wie beim Jeep. Auf dem Segway wird gestanden (Jonny/Torben: lenker(), Hände an den Griffen; Waldo: haltung fahren).
+  Dennis meckert bei Segway-Fahrten nicht (wie beim gedrosselten Jeep). David und die Platzhalter-Kumpels fahren (noch) nicht:
+  für sie gibt es keine Fahrlogik.
+- Spieler fährt den Segway (fahrzeuge.js, art 'segway', angemeldet mit fz.segwayAnmelden in main.js): Klick = „Aufsteigen und
+  fahren“ oder E daneben; W/S vor/zurück (sanft, max. 3,2 m/s, rückwärts 1), A/D drehen (auch auf der Stelle), Leertaste
+  klingeln, E absteigen (nach hinten). Neigung (segway.neigen): Beschleunigen nach vorn, Bremsen nach hinten, Kurve zur
+  Innenseite, weich nachgezogen; gilt auch, wenn Waldo fährt (Waldo kippt mit). In der Ich-Sicht kippt/rollt der Blick mit
+  (steuerung.js fahrNeig). Zusammenstöße wie Jeep (Wände, Container, Carport, Paletten, Figuren = stoppt). Figuren-Fahrten
+  (Jeep/Lader) bleiben nicht am geparkten Segway hängen (fahren hindurch, wie vorher).
+- B3 Jonnys Hände: jonny.js nutzt jetzt baueHand aus torbenteile.js (wie Torben/David: Ballen, Knöchel, 3 Fingerglieder,
+  Nägel, Sehnen; Adern bei Jonny dezent), Ring rechts am Ringfinger. Arme verschränkt: Finger um den Oberarm (krumm 0,55).
+  Leiter: Arm neu ausgerichtet (LEITER_L mit Handgelenk h), Faust um den Holm (krumm 0,95). Gilt auch für die
+  Platzhalter-Kumpels ohne eigenen Armbau.
+- Testmenü: T142 Segway fahren (steht vor dem Tor, direkt aufsteigen). Test-Hilfe: segway.zeitraffer.
+
 ## Carport, Wohnwagen, Benz
 - Dennis' Wohnwagen (js/carport.js, `baueCarport`): links auf der Wiese neben der Betonfläche unter einer Eiche ein großes Carport
   (Holz, Wellplatten-Dach) mit Wohnwagen (Deichsel zur Werkstatt hin), kleiner Holzterrasse OHNE Geländer (kleines altes
@@ -1146,6 +1169,13 @@ Verschoben aus CLAUDE.md (unverändert, nach Themen sortiert). Nur den passenden
   Minispiele komplett mit der Maus, Probefahrt-Weg von oben, Ende der Probefahrt (Sperre aus). NICHT getestet: die echte
   Fahrt vom Briefkasten zum Benz von Hand (ca. 140 m), Probefahrt und Diesel-Ton in Echtzeit/nach Gehör, Figuren oder Spieler
   im Weg des fahrenden Benz (keine Kollision), Spieler sitzt beim Start gerade im Minispiel am Ofen.
+- Paket 11 Segway/Hände (2.12.): getestet: Waldo kommt von der Hauptstraße, parkt um den Jeep herum vor dem Tor und geht
+  zu Fuß (Segway bleibt); Jonny fährt eine Runde (Spur ohne Halt, zurück auf den Parkplatz, Neigung vor/zurück per Bild);
+  Spieler fährt mit Tasten (Gas, Bremsen, Kurve, Absteigen), Neigungswerte gemessen; Jonnys Hände/Leitergriff/Lenker per Bild.
+  NICHT getestet: Fahrgefühl und Neigung in Echtzeit (Testbrowser sehr langsam), Torben und Waldo als Segway-Fahrer (nur Jonny
+  durchgespielt), Zusammenstöße mit Figuren beim Segway-Fahren des Spielers, kein Geräusch beim Segway. Spieler läuft zu Fuß
+  durch den geparkten Segway (kein Hindernis, wie gewünscht für die Wege). Stellt der Spieler den Segway woanders ab, bleibt er
+  dort stehen und keine Figur fährt ihn (nur vom Parkplatz).
 - Test-Tricks: Waldos/Jonnys Timer stören Tests (`wz.beschaeftigt = true; wz.naechsterBesuch = 1e9`); kleine Teile in der Ferne
   erscheinen erst nach ca. 9 s (`fernUpdate`); `setPointerCapture` unter Pointer-Lock in try/catch; JS-Syntax prüfen mit
   `node --input-type=module --check < datei.js`.
