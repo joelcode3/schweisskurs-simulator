@@ -148,7 +148,7 @@ const FINGER = [ // Zeigefinger (neben dem Daumen) bis kleiner Finger: x, Radius
   { x: -0.032, r: 0.0122, l: [0.024, 0.016, 0.015] },
 ];
 
-export function baueHand(seite, haut, detail = false) {
+export function baueHand(seite, haut, detail = false, opt = {}) {
   const hand = new THREE.Group();
   const U = { umriss: 0.0022 };
   const kugelS = (rx, ry, rz, x, y, z) => { const m = teil(new THREE.SphereGeometry(1, 16, 12), haut, U); m.scale.set(rx, ry, rz); m.position.set(x, y, z); return m; };
@@ -164,7 +164,7 @@ export function baueHand(seite, haut, detail = false) {
   // Adern auf dem Handrücken
   for (const [x0, x1] of [[0.03, 0.016], [0.0, 0.006], [-0.028, -0.012]]) {
     const k = new THREE.CatmullRomCurve3([[x0 * seite, -0.088, -0.0225], [x0 * 0.7 * seite, -0.06, -0.0262], [x1 * seite, -0.022, -0.0245]].map(([x, y, z]) => new THREE.Vector3(x, y, z)));
-    flach.add(new THREE.Mesh(new THREE.TubeGeometry(k, 10, 0.0021, 4, false), toon(0x8f9cb2)));
+    flach.add(new THREE.Mesh(new THREE.TubeGeometry(k, 10, 0.0021, 4, false), toon(opt.adern ?? 0x8f9cb2)));
   }
   if (detail) {
     // Sehnen auf dem Handrücken zu jedem Finger, Knöchel etwas betont

@@ -502,6 +502,26 @@ Verschoben aus CLAUDE.md (unverändert, nach Themen sortiert). Nur den passenden
 - Testmenü: T134 Ereignis starten, T135 Tresor direkt, T136 im Weidemann an der Palette, T137 Palette auf der Gabel vor dem
   Benz, T138 Palette am Benz, T139 Minispiel direkt, T140 Probefahrt, T141 zurücksetzen.
 
+## Waldos Segway und Jonnys Hände (Paket 11)
+- B4 (Waldo verschwand auf dem Segway): Ursache: beim Wegfahren fuhr er nur bis FELDWEG[7] (x 33, ca. 25 m vom Hof) und
+  wurde dort unsichtbar geschaltet, mitten im Blick; beim Kommen tauchte er dort auf. Jetzt: Kommen von der Hauptstraße
+  (FELDWEG-Ende, x 131) den ganzen Feldweg runter (4,5 m/s, am Hof 3,2), Gehen den ganzen Weg hoch; unsichtbar erst, wenn
+  der Spieler mindestens 45 m weg ist (höchstens 1 min warten).
+- Segway parkt beim Besuch vor dem Tor (SEGWAY_PARK, kein Hindernis für Wege). Steht der Segway beim Kommen noch irgendwo
+  (geparkt oder der Spieler fährt ihn), kommt Waldo zu Fuß. Beim Gehen holt er ihn, wo er steht (auch wenn der Spieler ihn
+  woanders abgestellt hat), und fährt damit weg; fährt der Spieler gerade, geht Waldo zu Fuß und der Segway bleibt.
+- Spieler fährt den Segway (fahrzeuge.js, art 'segway', angemeldet mit fz.segwayAnmelden in main.js): Klick = „Aufsteigen und
+  fahren“ oder E daneben; W/S vor/zurück (sanft, max. 3,2 m/s, rückwärts 1), A/D drehen (auch auf der Stelle), Leertaste
+  klingeln, E absteigen (nach hinten). Neigung (segway.neigen): Beschleunigen nach vorn, Bremsen nach hinten, Kurve zur
+  Innenseite, weich nachgezogen; gilt auch, wenn Waldo fährt (Waldo kippt mit). In der Ich-Sicht kippt/rollt der Blick mit
+  (steuerung.js fahrNeig). Zusammenstöße wie Jeep (Wände, Container, Carport, Paletten, Figuren = stoppt). Figuren-Fahrten
+  (Jeep/Lader) bleiben nicht am geparkten Segway hängen (fahren hindurch, wie vorher).
+- B3 Jonnys Hände: jonny.js nutzt jetzt baueHand aus torbenteile.js (wie Torben/David: Ballen, Knöchel, 3 Fingerglieder,
+  Nägel, Sehnen; Adern bei Jonny dezent), Ring rechts am Ringfinger. Arme verschränkt: Finger um den Oberarm (krumm 0,55).
+  Leiter: Arm neu ausgerichtet (LEITER_L mit Handgelenk h), Faust um den Holm (krumm 0,95). Gilt auch für die
+  Platzhalter-Kumpels ohne eigenen Armbau.
+- Testmenü: T142 Segway fahren (steht vor dem Tor, direkt aufsteigen). Test-Hilfe: segway.zeitraffer.
+
 ## Carport, Wohnwagen, Benz
 - Dennis' Wohnwagen (js/carport.js, `baueCarport`): links auf der Wiese neben der Betonfläche unter einer Eiche ein großes Carport
   (Holz, Wellplatten-Dach) mit Wohnwagen (Deichsel zur Werkstatt hin), kleiner Holzterrasse OHNE Geländer (kleines altes
@@ -1146,6 +1166,12 @@ Verschoben aus CLAUDE.md (unverändert, nach Themen sortiert). Nur den passenden
   Minispiele komplett mit der Maus, Probefahrt-Weg von oben, Ende der Probefahrt (Sperre aus). NICHT getestet: die echte
   Fahrt vom Briefkasten zum Benz von Hand (ca. 140 m), Probefahrt und Diesel-Ton in Echtzeit/nach Gehör, Figuren oder Spieler
   im Weg des fahrenden Benz (keine Kollision), Spieler sitzt beim Start gerade im Minispiel am Ofen.
+- Paket 11 Segway/Hände (2.12.): getestet: Waldo kommt von der Hauptstraße und parkt, geht und holt den Segway, fährt bis
+  x 131 und verschwindet erst dort; Spieler auf dem Segway = Waldo geht zu Fuß; Fahren mit Tasten (Gas, Bremsen, Kurve,
+  Absteigen), Neigungswerte gemessen, Jonnys Hände/Leitergriff per Bild. NICHT getestet: Fahrgefühl und Neigung in Echtzeit
+  (Testbrowser sehr langsam), Zusammenstöße mit Figuren beim Segway-Fahren, Waldo holt den Segway von weit weg (läuft
+  dann auch weit; vom Abstellort fährt er gerade Linien ohne Wegfindung, kann durch Dinge fahren), kein Motorgeräusch
+  beim Segway. Spieler läuft zu Fuß durch den geparkten Segway (kein Hindernis, wie gewünscht für die Wege).
 - Test-Tricks: Waldos/Jonnys Timer stören Tests (`wz.beschaeftigt = true; wz.naechsterBesuch = 1e9`); kleine Teile in der Ferne
   erscheinen erst nach ca. 9 s (`fernUpdate`); `setPointerCapture` unter Pointer-Lock in try/catch; JS-Syntax prüfen mit
   `node --input-type=module --check < datei.js`.

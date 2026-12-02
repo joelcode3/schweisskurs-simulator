@@ -161,6 +161,7 @@ export function baueFahrzeuge(scene, welt) {
   const palHindernisse = () => new Set(paletten.map((q) => q.userData.hindernis));
   function boxenVon(f, x, z, psi, knick = 0) {
     const b = (w, cz, hx, hz) => ({ x: x + Math.sin(w) * cz, z: z + Math.cos(w) * cz, psi: w, hx, hz });
+    if (f.art === 'segway') return [b(psi, 0, 0.42, 0.28)];
     return f.art === 'jeep' ? [b(psi, -0.03, 0.6, 1.03)] : [b(psi, -0.865, 0.66, 0.8), b(psi + knick, 0.66, 0.66, 0.52)];
   }
   // Überlappung zweier gedrehter Kästen (Trennachsen): 0 = berühren sich nicht, sonst wie tief sie ineinander stecken
@@ -180,6 +181,7 @@ export function baueFahrzeuge(scene, welt) {
     let t = 0, wer = null;
     for (const g of alle) {
       if (g === f || g === ohneFz || !g.g.visible || g.aufGabel) continue;
+      if (g.art === 'segway' && f.fahrer !== 'spieler') continue; // Figuren-Fahrten bleiben nicht am geparkten Segway hängen
       for (const a of boxen) for (const b of boxenVon(g, g.x, g.z, g.psi, g.knick || 0)) {
         const d = obbTiefe(a, b);
         if (d > t) { t = d; wer = g; }
@@ -196,7 +198,7 @@ export function baueFahrzeuge(scene, welt) {
     }
     // Paletten: Jeep gar nicht, Hoflader nur über eine einzelne
     const hoch = Math.round(stuetzHoehe(x, z, ohne ? paletten.filter((q) => ohne.has(q.userData.hindernis)) : null) / PAL_H);
-    if (f.art === 'jeep' ? hoch >= 1 : hoch >= 2) { treffer = 'palette'; return false; }
+    if (f.art !== 'lader' ? hoch >= 1 : hoch >= 2) { treffer = 'palette'; return false; }
     for (const p of spieler) if (Math.hypot(x - p.x, z - p.z) < 0.45) { treffer = 'figur'; return false; }
     return true;
   }
@@ -208,7 +210,7 @@ export function baueFahrzeuge(scene, welt) {
       const c = Math.cos(w), sn = Math.sin(w);
       return punktFrei(x + lx * c + lz * sn, z - lx * sn + lz * c, f, spieler, ohne, fzH, palH);
     };
-    if (f.art === 'jeep') { if (!f.punkte.every(([lx, lz]) => ok(lx, lz, psi))) return false; }
+    if (f.art !== 'lader') { if (!f.punkte.every(([lx, lz]) => ok(lx, lz, psi))) return false; }
     else if (!f.hinten.every(([lx, lz]) => ok(lx, lz, psi)) || !f.vorne.every(([lx, lz]) => ok(lx, lz, psi + knick))) return false;
     if (befreien) return true;
     // andere Fahrzeuge: nie (tiefer) hinein; steckt man schon drin (z. B. nach einer Figuren-Fahrt), nur heraus
@@ -224,7 +226,7 @@ export function baueFahrzeuge(scene, welt) {
   // die zählen für den nächsten Schritt nicht, damit man immer wieder herausfahren kann
   function steckt(f, ohne) {
     const set = new Set(ohne || []);
-    const pts = f.art === 'jeep' ? f.punkte.map(([a, b]) => [a, b, f.psi]) : [...f.hinten.map(([a, b]) => [a, b, f.psi]), ...f.vorne.map(([a, b]) => [a, b, f.psi + f.knick])];
+    const pts = f.art !== 'lader' ? f.punkte.map(([a, b]) => [a, b, f.psi]) : [...f.hinten.map(([a, b]) => [a, b, f.psi]), ...f.vorne.map(([a, b]) => [a, b, f.psi + f.knick])];
     for (const [lx, lz, w] of pts) {
       const c = Math.cos(w), sn = Math.sin(w);
       const px = f.x + lx * c + lz * sn, pz = f.z - lx * sn + lz * c;
@@ -238,31 +240,32 @@ export function baueFahrzeuge(scene, welt) {
   function anwenden(f, dWeg) {
     if (f.aufGabel) return;
     // auf dem Gelände: Höhe und Neigung (vorne/hinten, links/rechts) aus dem Boden unter den Rädern
-    const lang = f.art === 'jeep' ? 0.8 : 1.0, breit = 0.5;
+    const lang = f.art === 'jeep' ? 0.8 : f.art === 'segway' ? 0.2 : 1.0, breit = f.art === 'segway' ? 0.32 : 0.5;
     const sn = Math.sin(f.psi), cs = Math.cos(f.psi);
     // der Hoflader fährt über einzelne Paletten: die Räder stehen dann oben drauf
     const boden = (x, z) => gelaendeHoehe(x, z) + (f.art === 'lader' ? stuetzHoehe(x, z) : 0);
     const hv = boden(f.x + sn * lang, f.z + cs * lang), hh = boden(f.x - sn * lang, f.z - cs * lang);
     const hl = boden(f.x + cs * breit, f.z - sn * breit), hr = boden(f.x - cs * breit, f.z + sn * breit);
     f.g.position.set(f.x, (hv + hh + hl + hr) / 4, f.z);
-    f.g.rotation.set(-Math.atan2(hv - hh, 2 * lang), f.psi, Math.atan2(hl - hr, 2 * breit), 'YXZ');
+    // Segway (Paket 11): dazu die Neigung beim Beschleunigen/Bremsen (vor) und in Kurven (seite)
+    f.g.rotation.set(-Math.atan2(hv - hh, 2 * lang) + (f.vor || 0), f.psi, Math.atan2(hl - hr, 2 * breit) + (f.seite || 0), 'YXZ');
     for (const rad of f.raeder) rad.rotation.x += dWeg / f.radR;
     if (f.art === 'jeep') for (const l of T.jeep.lenkung) l.rotation.y = f.lenk;
-    else {
+    else if (f.art === 'lader') {
       f.vorneG.rotation.y = f.knick;
       f.hub.rotation.x = -f.phi;
       f.gabel.rotation.x = f.phi;
       T.lader.hydraulik();
     }
     // Hindernis = Rechteck um das ganze Fahrzeug (für Fußgänger und die anderen Fahrzeuge)
-    const pts = f.art === 'jeep' ? f.punkte.map(([a, b]) => [a, b, f.psi]) : [...f.hinten.map(([a, b]) => [a, b, f.psi]), ...f.vorne.map(([a, b]) => [a, b, f.psi + f.knick])];
+    const pts = f.art !== 'lader' ? f.punkte.map(([a, b]) => [a, b, f.psi]) : [...f.hinten.map(([a, b]) => [a, b, f.psi]), ...f.vorne.map(([a, b]) => [a, b, f.psi + f.knick])];
     let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
     for (const [lx, lz, w] of pts) {
       const c = Math.cos(w), s = Math.sin(w);
       const px = f.x + lx * c + lz * s, pz = f.z - lx * s + lz * c;
       x0 = Math.min(x0, px); x1 = Math.max(x1, px); z0 = Math.min(z0, pz); z1 = Math.max(z1, pz);
     }
-    if (f.g.visible) Object.assign(f.hindernis, { xMin: x0 + 0.05, xMax: x1 - 0.05, zMin: z0 + 0.05, zMax: z1 - 0.05, boxen: f.art === 'jeep'
+    if (f.g.visible) Object.assign(f.hindernis, { xMin: x0 + 0.05, xMax: x1 - 0.05, zMin: z0 + 0.05, zMax: z1 - 0.05, boxen: f.art === 'segway' ? [box(f, f.psi, 0, 0.42, 0.28)] : f.art === 'jeep'
       ? [box(f, f.psi, -0.03, 0.6, 1.03)]
       : [box(f, f.psi, -0.865, 0.66, 0.8), box(f, f.psi + f.knick, 0.66, 0.66, 0.52)] });
   }
@@ -273,17 +276,32 @@ export function baueFahrzeuge(scene, welt) {
   function schritt(f, dt, gas, lenkSoll, vMax, spieler, frei_ = false) {
     befreien = frei_;
     // entdrosselt zieht der Jeep in gut 1,5 s auf Höchstgeschwindigkeit
-    const beschl = f.art === 'jeep' ? (f.gedrosselt ? 2.5 : 7.5) : 2.2;
+    const beschl = f.art === 'jeep' ? (f.gedrosselt ? 2.5 : 7.5) : f.art === 'segway' ? 1.3 : 2.2;
     const sollV = gas * vMax;
     const dv = sollV - f.v;
     // Bremsen (Gegengas) packt kräftig zu: Jeep 12 m/s², Hoflader 8 m/s²
     const bremst = Math.sign(sollV) !== Math.sign(f.v) && Math.abs(f.v) > 0.05;
-    const bremsKraft = f.art === 'jeep' ? 12 : 8;
+    const bremsKraft = f.art === 'jeep' ? 12 : f.art === 'segway' ? 2.8 : 8;
+    const vVorher = f.v;
     f.v += THREE.MathUtils.clamp(dv, -(bremst ? bremsKraft : beschl) * dt, (bremst ? bremsKraft : beschl) * dt);
     if (!gas && Math.abs(f.v) < 0.05) f.v = 0;
     const psiAlt = f.psi;
     let rums = false;
-    if (f.art === 'jeep') {
+    if (f.art === 'segway') {
+      // Segway (Paket 11): dreht auf der Stelle (zwei Räder), im Stand flinker als in voller Fahrt; weich, kein Rutschen
+      const w = lenkSoll * (1.7 - 0.25 * Math.abs(f.v));
+      f.lenk += (w - f.lenk) * Math.min(1, dt * 6);
+      const weg = f.v * dt;
+      const psi = f.psi + f.lenk * dt;
+      const d = richt(f.psi + f.lenk * dt / 2);
+      const x = f.x + d.x * weg, z = f.z + d.z * weg;
+      if (frei(f, x, z, psi, 0, spieler, steckt(f))) { f.x = x; f.z = z; f.psi = psi; }
+      else if (frei(f, f.x, f.z, psi, 0, spieler, steckt(f))) { rums = Math.abs(f.v) > 0.8; f.v = 0; f.psi = psi; }
+      else { rums = Math.abs(f.v) > 0.8; f.v = 0; }
+      const n = f.seg.neigen((f.v - vVorher) / Math.max(dt, 1e-3), f.v, f.lenk, dt);
+      f.vor = n.vor; f.seite = n.seite;
+      anwenden(f, f.v ? weg : 0);
+    } else if (f.art === 'jeep') {
       const soll = lenkSoll * f.maxLenk;
       f.lenk += THREE.MathUtils.clamp(soll - f.lenk, -2.5 * dt, 2.5 * dt);
       const weg = f.v * dt;
@@ -562,7 +580,18 @@ export function baueFahrzeuge(scene, welt) {
     // Jeep entdrosseln (Torben)
     entdrosseln() { jeep.gedrosselt = false; },
     // entdrosselt auf der Hauptstraße (Ringstraße) geht noch mehr: 17 m/s
-    vMax(f) { return f.art === 'jeep' ? (f.gedrosselt ? 1.4 : aufRing(f.x, f.z) ? 17 : 11) : f.schleppt ? 2.2 : 4.2; },
+    // Paket 11: Waldos Segway als drittes Fahrzeug (nur für den Spieler; Waldo fährt ihn über segway.fahreZu)
+    segwayAnmelden(seg) {
+      const s = { art: 'segway', name: 'Segway', g: seg.gruppe, seg, hindernis: { ...AUS }, x: seg.gruppe.position.x, z: seg.gruppe.position.z, psi: seg.gruppe.rotation.y,
+        v: 0, lenk: 0, vor: 0, seite: 0, sitz: new THREE.Vector3(0, 0.21, -0.1), auge: new THREE.Vector3(0, 1.82, -0.12),
+        punkte: [[-0.42, 0.26], [0.42, 0.26], [-0.42, -0.26], [0.42, -0.26], [0, 0.28], [0, -0.28]],
+        raeder: seg.raeder, radR: 0.2, fahrer: null, park: { x: 0, z: 0, psi: 0 } };
+      seg.fz = s;
+      alle.push(s);
+      return s;
+    },
+    get segway() { return alle.find((f) => f.art === 'segway') || null; },
+    vMax(f) { return f.art === 'segway' ? (f.v < 0 ? 1.0 : 3.2) : f.art === 'jeep' ? (f.gedrosselt ? 1.4 : aufRing(f.x, f.z) ? 17 : 11) : f.schleppt ? 2.2 : 4.2; },
     zeitraffer: 1, // nur für Tests
     update(dt) {
       dt *= this.zeitraffer;

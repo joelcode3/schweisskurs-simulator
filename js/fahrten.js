@@ -34,6 +34,8 @@ const WEG = { jeep: [{ x: 4.4, z: 7.5 }, { x: 6.0, z: 8.9 }, ...WEG_RAUS], lader
 const ZURUECK = { jeep: [...WEG_REIN.slice(1), { x: 4.0, z: 11.3 }, { x: -0.6, z: 11.0 }], lader: [...WEG_REIN.slice(1), { x: 8.4, z: 8.6 }, { x: 8.9, z: 4.0 }, ...LADER_REIN] };
 // Fahrhilfe im Hoflader (pritsche.js hängt eigene Tasten an)
 export const LADER_HILFE = 'W/S fahren · A/D knicken · R/F Gabel hoch/runter · Leertaste hupen · E aussteigen';
+// Paket 11: Waldos Segway (lehnt sich beim Gasgeben nach vorn, beim Bremsen nach hinten)
+export const SEGWAY_HILFE = 'W/S vor/zurück (sanft) · A/D drehen · Leertaste klingeln · E absteigen';
 // Fahrstile
 const STIL = {
   jonny: { jeep: { v: 1.3, wackeln: 0.15 }, lader: { v: 2.0, wackeln: 0.1 } },
@@ -64,6 +66,7 @@ export function baueFahrten(c) {
   }
   function einsteigen(f) {
     if (f.fahrer) return ui.hinweis('Da sitzt gerade jemand drin.');
+    if (f.art === 'segway' && (f.seg.mitWaldo || f.seg.faehrtAllein)) return ui.hinweis('Da steht gerade Waldo drauf.');
     if (hand.item && fz2.vorEinsteigen && fz2.vorEinsteigen(f)) { /* Ding wurde aufs Fahrzeug gelegt */ }
     if (hand.item) return ui.hinweis('Erst die Hände frei machen, dann einsteigen.');
     f.fahrer = 'spieler';
@@ -72,8 +75,9 @@ export function baueFahrten(c) {
     steuerung.fahrModus({ steuern: (tasten, dt, neu) => steuern(f, tasten, dt, neu) }, f.art === 'lader' ? f.psi : f.psi);
     ui.fahrHilfe(f.art === 'lader'
       ? LADER_HILFE
+      : f.art === 'segway' ? SEGWAY_HILFE
       : `W/S fahren · A/D lenken · Leertaste hupen · E aussteigen${f.gedrosselt ? ' · (gedrosselt: nur Schritttempo)' : ''}`);
-    blip(f.art === 'lader' ? 120 : 520, 0.25, 0.12);
+    blip(f.art === 'lader' ? 120 : f.art === 'segway' ? 880 : 520, f.art === 'segway' ? 0.12 : 0.25, 0.12);
     if (f.art === 'lader' && !fz2.palettenTipp) { fz2.palettenTipp = true; setTimeout(() => ui.hinweis('Tipp: Herumliegende Paletten einsammeln und hinterm Haus im Carport beim Schild „Paletten“ stapeln. Dennis freut sich.', 6000), 1500); }
     // über die Fahrweise meckert Dennis erst, wenn der Jeep entdrosselt ist (Schritttempo ist ihm egal); Hoflader immer
     if (sekunden() > fz2.meckerAb && !(f.art === 'jeep' && f.gedrosselt)) {
@@ -88,8 +92,10 @@ export function baueFahrten(c) {
     // neben dem Fahrersitz aussteigen (links), sonst rechts, sonst hinten/vorne – immer mit Abstand zum Fahrzeug selbst
     // (auch zu dessen Hindernis-Kasten), damit man danach nicht festhängt
     f.g.updateMatrixWorld(true);
-    const seite = f.art === 'lader' ? 1.25 : 1.0;
-    const kandidaten = [[seite, f.sitz.z], [-seite, f.sitz.z], [seite + 0.5, f.sitz.z], [-seite - 0.5, f.sitz.z], [0, f.art === 'lader' ? -2.4 : -1.6], [0, f.art === 'lader' ? 2.8 : 1.6], [seite, f.sitz.z - 1], [-seite, f.sitz.z + 1]];
+    const seite = f.art === 'lader' ? 1.25 : f.art === 'segway' ? 0.75 : 1.0;
+    const hinten = f.art === 'lader' ? -2.4 : f.art === 'segway' ? -0.8 : -1.6, vorn = f.art === 'lader' ? 2.8 : f.art === 'segway' ? 0.9 : 1.6;
+    const kandidaten = [[seite, f.sitz.z], [-seite, f.sitz.z], [seite + 0.5, f.sitz.z], [-seite - 0.5, f.sitz.z], [0, hinten], [0, vorn], [seite, f.sitz.z - 1], [-seite, f.sitz.z + 1]];
+    if (f.art === 'segway') kandidaten.unshift([0, hinten]); // Segway: nach hinten absteigen, sonst seitlich wie bisher
     for (const [lx, lz] of kandidaten) {
       const p = f.g.localToWorld(new THREE.Vector3(lx, 0, lz));
       const imWeg = welt.hindernisse.some((h) => !h.niedrig && inHindernis(h, p.x, p.z, 0.32));
@@ -204,9 +210,9 @@ export function baueFahrten(c) {
     if (Math.abs(f.v) > 0.4 && sekunden() > fz2.meckerAb && !(f.art === 'jeep' && f.gedrosselt)) { fz2.meckerAb = sekunden() + 35 + Math.random() * 15; dennisSagt(sag(DENNIS.fahrenSpieler), true, { prio: 0 }); }
     // E2b (pritsche.js): Anhänger nachziehen, Tasten für Bergen/Abschleppen/Abstellen
     if (fz2.nachSchritt) fz2.nachSchritt(f, neu, pose, dt);
-    if (neu.has(' ')) hupe(f.art);
+    if (neu.has(' ')) { if (f.art === 'segway') { blip(1760, 0.06, 0.12); setTimeout(() => blip(1760, 0.06, 0.12), 110); } else hupe(f.art); }
     if (neu.has('e') && performance.now() - (fz2.eingestiegen || 0) > 400) setTimeout(aussteigen, 0);
-    return { dpsi, auge: f.g.localToWorld(f.auge.clone()) };
+    return { dpsi, auge: f.g.localToWorld(f.auge.clone()), neigung: f.art === 'segway' ? { vor: f.vor || 0, seite: f.seite || 0 } : null };
   }
 
   // ---------- Grill (Feuerschale mit Dreibein) umgefahren ----------
@@ -574,6 +580,13 @@ export function baueFahrten(c) {
         return ['Mini-Jeep', f.gedrosselt ? 'Rosa Elektro-Jeep in Kindergröße. Gedrosselt: fährt nur Schritttempo. Torben wüsste, wie man das ändert.' : 'Rosa Elektro-Jeep. Entdrosselt. Der geht jetzt richtig ab.',
           [A('Einsteigen und fahren', 'hand', () => einsteigen(f))]];
       }
+      case 'segway': {
+        const f = fz.segway;
+        if (!f) return null;
+        if (f.seg.mitWaldo || f.seg.faehrtAllein) return ['Waldos Segway', 'Da steht Waldo drauf.', []];
+        if (f.fahrer === 'spieler') return ['Waldos Segway', 'Du stehst drauf.', [A('Absteigen', 'hand', aussteigen)]];
+        return ['Waldos Segway', 'Grüner Segway von Waldo. Geparkt. Waldo ist gerade nicht drauf.', [A('Aufsteigen und fahren', 'hand', () => einsteigen(f))]];
+      }
       case 'weidemann': {
         const f = fz.lader;
         if (f.fahrer && f.fahrer !== 'spieler') return ['Hoflader', 'Da sitzt gerade jemand drin.', []];
@@ -636,12 +649,13 @@ export function baueFahrten(c) {
   function einsteigenInDerNaehe() {
     const p = kamera.position;
     let best = null, bestD = Infinity;
-    for (const f of [fz.jeep, fz.lader]) {
+    for (const f of [fz.jeep, fz.lader, fz.segway].filter(Boolean)) {
       if (!f.g.visible || f.fahrer || f.aufGabel) continue;
+      if (f.art === 'segway' && (f.seg.mitWaldo || f.seg.faehrtAllein)) continue;
       // Abstand zum Fahrzeug selbst (Rechteck drumherum), nicht zum Bezugspunkt: auch hinten am Lader klappt E
       const h = f.hindernis;
       const dx = Math.max(h.xMin - p.x, 0, p.x - h.xMax), dz = Math.max(h.zMin - p.z, 0, p.z - h.zMax);
-      const d = Math.hypot(dx, dz);
+      const d = f.art === 'segway' ? Math.max(0, Math.hypot(f.g.position.x - p.x, f.g.position.z - p.z) - 0.45) : Math.hypot(dx, dz);
       if (d < 1.3 && d < bestD) { best = f; bestD = d; }
     }
     if (!best) return false;

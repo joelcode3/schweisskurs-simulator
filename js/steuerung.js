@@ -32,9 +32,12 @@ export function baueSteuerung(kamera, canvas, welt, beiKlick, beiHover) {
     const d = new THREE.Vector3().subVectors(ziel, von);
     return { gier: Math.atan2(-d.x, -d.z), nick: Math.atan2(d.y, Math.hypot(d.x, d.z)) };
   }
+  // Paket 11: Neigung des Fahrzeugs (Segway) auf den Blick übertragen: vor/zurück kippt den Blick, seitlich rollt er
+  const fahrNeig = { nick: 0, roll: 0 };
   function anwenden() {
-    const r = richtungAus(gier, nick);
+    const r = richtungAus(gier, nick + fahrNeig.nick);
     kamera.lookAt(kamera.position.clone().add(r));
+    if (fahrNeig.roll) kamera.rotateZ(fahrNeig.roll);
   }
   function kurz(a, b) {
     let d = b - a;
@@ -288,7 +291,7 @@ export function baueSteuerung(kamera, canvas, welt, beiKlick, beiHover) {
       fahrer = ctrl;
       if (ctrl && fahrt) { const r = fahrt.res; fahrt = null; r(); }
       if (ctrl && blickPsi !== undefined) { gier = blickPsi + Math.PI; nick = -0.12; }
-      if (!ctrl) kamera.position.y = AUGENHOEHE;
+      if (!ctrl) { kamera.position.y = AUGENHOEHE; fahrNeig.nick = 0; fahrNeig.roll = 0; }
     },
     get faehrt() { return !!fahrer; },
     // Paket 6: hinsetzen (pos = Augenpunkt im Sitzen, blick = wohin man schaut); beimAufstehen wird bei WASD gerufen
@@ -323,6 +326,8 @@ export function baueSteuerung(kamera, canvas, welt, beiKlick, beiHover) {
         const r = fahrer.steuern(gesperrt ? new Set() : tasten, dt, gesperrt ? new Set() : neu);
         gier += r.dpsi;
         kamera.position.copy(r.auge);
+        fahrNeig.nick = r.neigung ? -r.neigung.vor * 0.9 : 0;
+        fahrNeig.roll = r.neigung ? -r.neigung.seite * 0.8 : 0; // Segway kippt nach links (seite < 0) = Kopf nach links
         geht = false;
       } else if (sitz) {
         // Paket 6: sitzen. Kamera bleibt auf Sitzhöhe; WASD oder Leertaste = aufstehen

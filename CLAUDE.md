@@ -42,7 +42,7 @@
 - Nebenaufgaben und Ereignisse (Wäsche, Feuer, Bitsatz, Akkuschrauber). → „Nebenaufgaben und Ereignisse“
 - Arbeitsablauf, Minispiele, Notenformel. → „Arbeitsablauf, Minispiele, Note“
 - Hand-System, Umschauen/Steuerung. → „Hand-System und Steuerung“
-- Figuren: Jonny, Waldo, Torben, Platzhalter-Kumpels. → je eigener Abschnitt
+- Figuren: Jonny, Waldo, Torben, Platzhalter-Kumpels. → je eigener Abschnitt; Waldos Segway (auch selbst fahren) und Jonnys Hände → „Waldos Segway und Jonnys Hände (Paket 11)“
 - Motorhaube für den Benz (Paket 10). → „Motorhaube für den Benz (Paket 10)“
 - Draußen: Hof, Platz hinten (Carport mit Buchten, Schrottplatz, Hintertür), Pritsche abschleppen (E2b), Metall-Lieferung (E3), Mettenden grillen (E4), Carport/Wohnwagen/Benz, Fahrzeuge, Landschaft, Pakete A/B. → gleichnamige Abschnitte
 - Clips (Zuordnung der Videos) und Offene Themen. → „Clips“, „Offene Themen“
@@ -56,7 +56,7 @@
 
 ## Dateien
 - `index.html`, `css/style.css`
-- `js/main.js` Einstieg · `js/world.js` Werkstatt + Gasflasche · `js/draussen.js` Hof · `js/carport.js` Wohnwagen/Benz · `js/fahrzeuge.js` + `js/fahrten.js` Fahren · `js/landschaft.js` Landschaft · `js/platzhinten.js` Platz hinter der Werkstatt (Schotter, Carport, Schrott) · `js/pritsche.js` E2b Pritsche abschleppen (Joel) · `js/schlupf.js` Schlupf/Abschleppseil (Baustein, auch E3) · `js/metall.js` E3 Metall-Lieferung (Jonas) · `js/grillen.js` E4 Mettenden grillen · `js/motorhaube.js` P10 Motorhaube für den Benz (Tresor, Weidemann, Probefahrt) · `js/jonny.js` Jonny · `js/waldo.js` Waldo · `js/torben.js` Torben · `js/kumpels.js` Platzhalter-Kumpels · `js/torbenteile.js` Torben-Teile · `js/david.js` + `js/davidteile.js` David und Hund Coco · `js/dennis.js` 3D-Dennis · `js/wege.js` Wegfindung der Figuren (Türen, um Werkstatt/Bad herum; in jedem gehZu)
+- `js/main.js` Einstieg · `js/world.js` Werkstatt + Gasflasche · `js/draussen.js` Hof · `js/carport.js` Wohnwagen/Benz · `js/fahrzeuge.js` + `js/fahrten.js` Fahren · `js/landschaft.js` Landschaft · `js/platzhinten.js` Platz hinter der Werkstatt (Schotter, Carport, Schrott) · `js/pritsche.js` E2b Pritsche abschleppen (Joel) · `js/schlupf.js` Schlupf/Abschleppseil (Baustein, auch E3) · `js/metall.js` E3 Metall-Lieferung (Jonas) · `js/grillen.js` E4 Mettenden grillen · `js/motorhaube.js` P10 Motorhaube für den Benz (Tresor, Weidemann, Probefahrt) · `js/jonny.js` Jonny · `js/waldo.js` Waldo · `js/torben.js` Torben · `js/kumpels.js` Platzhalter-Kumpels · `js/segway.js` Waldos Segway (Neigung, Spieler fährt über fahrzeuge.js) · `js/torbenteile.js` Torben-Teile · `js/david.js` + `js/davidteile.js` David und Hund Coco · `js/dennis.js` 3D-Dennis · `js/wege.js` Wegfindung der Figuren (Türen, um Werkstatt/Bad herum; in jedem gehZu)
 - `js/steuerung.js` Kamera/Gehen/Klicks · `js/spiel.js` Ablauf, Fehler, Texte, Note
 - `js/minispiele.js` Schneiden, Schweißen, Schlacke · `js/clips.js` Dennis-Auftritte + Archiv
 - `js/testmenue.js` Testmenü (`?test`) · `js/hand.js` Dinge in der Hand (Haltung, Ablegen, Werfen mit Physik) · `js/ui.js` HUD/Dialoge · `js/audio.js` Geräusche (live erzeugt) · `js/gesicht.js` Comic-Gesicht + Icons

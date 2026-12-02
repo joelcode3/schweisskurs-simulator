@@ -316,6 +316,17 @@ export function baueTestMenue({ spiel, welt, kamera, steuerung, fahrten, fz }) {
   knopf('T140', 'Probefahrt (neue Haube drauf, Benz fährt raus und zurück)', () => { raus(); mh.test.testProbefahrt(); });
   knopf('T141', 'Motorhaube zurücksetzen (alte Haube mit Platte wieder dran)', () => { raus(); mh.test.zuruecksetzen(); });
 
+  ueberschrift('P11 Waldos Segway');
+  // Segway steht geparkt vor dem Tor (wie nach Waldos Besuch), Spieler steigt direkt auf
+  knopf('T142', 'Segway fahren (steht vor dem Tor, direkt aufsteigen)', () => {
+    const W = window.__werkstatt, seg = W.segway, f = W.fz.segway;
+    if (!f || seg.mitWaldo || seg.faehrtAllein) { ui.hinweis('Waldo ist gerade mit dem Segway unterwegs.'); return; }
+    if (fahrten?.faehrt) fahrten.test.aussteigen();
+    if (t.handVoll()) { ui.hinweis('Erst die Hand frei machen.'); return; }
+    seg.setze(-1.9, 6.4, Math.PI / 2); seg.sichtbar(true);
+    fahrten.test.einsteigen(f);
+  });
+
   ueberschrift('Orte (hinspringen)');
   // Paket E2a: direkt hinter die Werkstatt (vor die Hintertür, Blick auf Schrottplatz und Carport)
   const springen = (pos, blick) => () => { if (steuerung) steuerung.setze([pos[0], kamera.position.y, pos[1]], [blick[0], 1.2, blick[1]]); };

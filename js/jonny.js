@@ -5,7 +5,7 @@
 import * as THREE from 'three';
 import { wegNach, ausweichen } from './wege.js';
 import { toon, teil, quader, zylinder, kugel, setze, leinwandTextur, bierflasche } from './toon.js';
-import { torbenErweitern, torbenShirtTextur, torbenArm } from './torbenteile.js';
+import { torbenErweitern, torbenShirtTextur, torbenArm, baueHand } from './torbenteile.js';
 
 const HAUT = 0xeebda0;
 const HAAR = 0x5a3a22;
@@ -351,57 +351,11 @@ export function baueJonny(scene, opts = {}) {
     ellbogen.position.y = -0.27;
     ellbogen.add(teil(new THREE.SphereGeometry(0.052 * AD, 10, 8), 0, { material: armHaut }));
     ellbogen.add(setze(teil(new THREE.CapsuleGeometry(0.05 * AD, 0.16, 4, 10), 0, { material: armHaut }), 0, -0.11, 0));
-    const hand = new THREE.Group();
-    // Hand: runder, kräftiger Handballen, dicke Knöchel, große Finger mit zwei Gliedern und Nägeln, Daumen (gut erkennbar)
-    const flaeche = teil(new THREE.SphereGeometry(0.058, 14, 10), F.HAUT, { umriss: 0.003 });
-    flaeche.scale.set(1.0, 0.95, 0.46);
-    flaeche.position.set(0, -0.03, 0.002);
-    hand.add(flaeche);
-    // Übergang vom Handgelenk (sonst sitzt der Ballen wie ein Klotz am Arm)
-    hand.add(setze(teil(new THREE.CapsuleGeometry(0.036, 0.02, 4, 10), F.HAUT, { umriss: 0.0025 }), 0, 0.012, 0));
-    // offene Finger (beim Bierhalten ausgeblendet, dann hält eine Faust die Flasche)
-    const finger = new THREE.Group();
-    hand.add(finger);
-    for (let f = 0; f < 4; f++) {
-      const x = (-0.037 + f * 0.0245) * seite;
-      const lang = [0.05, 0.06, 0.056, 0.043][f] * FK; // kräftige, lange Finger (große Hände; Torben: kurze Wurstfinger)
-      const neig = [0.06, 0.02, -0.02, -0.07][f] * seite; // leicht gespreizt
-      const g = new THREE.Group();
-      g.position.set(x, -0.075, 0.006);
-      g.rotation.set(0.3, 0, neig); // locker eingekrümmt, nicht steif gestreckt
-      finger.add(g);
-      g.add(teil(new THREE.SphereGeometry(0.0175, 10, 8), 0xe2ab8c, { umriss: 0.0015 })); // Knöchel
-      const glied1 = teil(new THREE.CapsuleGeometry(0.0168, lang, 4, 10), F.HAUT, { umriss: 0.0025 });
-      glied1.position.set(0, -lang / 2 - 0.006, 0);
-      g.add(glied1);
-      // zweites Glied leicht eingekrümmt, mit Nagel an der Kuppe
-      const k = new THREE.Group();
-      k.position.set(0, -lang - 0.012, 0);
-      k.rotation.x = 0.75;
-      g.add(k);
-      const glied2 = teil(new THREE.CapsuleGeometry(0.0158, lang * 0.7, 4, 10), F.HAUT, { umriss: 0.0025 });
-      glied2.position.y = -lang * 0.35 - 0.004;
-      k.add(glied2);
-      const nagel = teil(new THREE.SphereGeometry(0.0105, 8, 6), 0xf4d8c8, { umriss: 0.001 });
-      nagel.scale.set(1, 1.2, 0.35);
-      nagel.position.set(0, -lang * 0.7 - 0.004, -0.013);
-      k.add(nagel);
-    }
-    const daumen1 = teil(new THREE.CapsuleGeometry(0.019, 0.045, 4, 10), F.HAUT, { umriss: 0.0025 });
-    daumen1.position.set(0.056 * seite, -0.038, 0.018);
-    daumen1.rotation.set(0.3, 0, -0.75 * seite);
-    finger.add(daumen1);
-    const daumen2 = teil(new THREE.CapsuleGeometry(0.0175, 0.034, 4, 10), F.HAUT, { umriss: 0.0025 });
-    daumen2.position.set(0.082 * seite, -0.078, 0.028);
-    daumen2.rotation.set(0.5, 0, -0.3 * seite);
-    finger.add(daumen2);
-    const dNagel = teil(new THREE.SphereGeometry(0.0085, 8, 6), 0xf4d8c8, { umriss: 0.001 });
-    dNagel.scale.set(1, 1.2, 0.35);
-    dNagel.position.set(0.089 * seite, -0.096, 0.042);
-    dNagel.rotation.set(0.5, 0, -0.3 * seite);
-    finger.add(dNagel);
-    // goldener Ring rechts
-    if (seite > 0) hand.add(setze(teil(new THREE.TorusGeometry(0.016, 0.0045, 6, 14), F.GOLD, { umriss: false }), 0.012, -0.112, 0.006, Math.PI / 2, 0, 0));
+    // Paket 11 (B3): Hand wie bei Torben/David (torbenteile.js): Handteller mit Daumen- und Kleinfingerballen, Knöchel,
+    // Finger mit drei Gliedern und Nägeln, Sehnen und Adern; kann sich zur Faust schließen (hand.userData.krumm)
+    const { hand, finger } = baueHand(seite, F.HAUT, true, { adern: 0xc9957f }); // Adern dezent (nicht so blau wie bei Torben)
+    // goldener Ring rechts am Ringfinger (sitzt am ersten Glied, geht beim Greifen mit)
+    if (seite > 0) finger.children[2].children[0].add(setze(teil(new THREE.TorusGeometry(0.0165, 0.0042, 6, 14), F.GOLD, { umriss: false }), 0, -0.011, 0, Math.PI / 2, 0, 0));
     hand.position.y = -0.25;
     hand.scale.setScalar(HG);
     ellbogen.add(hand);
@@ -422,9 +376,12 @@ export function baueJonny(scene, opts = {}) {
     // Handgelenke abgeknickt: die Finger greifen um den anderen Oberarm statt quer vor der Brust zu stehen
     links.hand.rotation.set(0.35, 0, -0.85);
     rechts.hand.rotation.set(0.35, 0, 0.85);
+    greifen(links, 0.55); greifen(rechts, 0.55); // Finger legen sich um den Oberarm
   }
+  // 0 = Hand offen, 1 = Faust (nur Hände mit Fingergelenken, siehe torbenteile.baueHand)
+  function greifen(a, k) { a.hand.userData.krumm?.(k); }
   // für alle anderen Haltungen (Kitzeln, Rauchen, Bier) Handgelenke wieder gerade
-  function haendeGerade() { links.hand.rotation.set(0, 0, 0); rechts.hand.rotation.set(0, 0, 0); }
+  function haendeGerade() { links.hand.rotation.set(0, 0, 0); rechts.hand.rotation.set(0, 0, 0); greifen(links, 0.25); greifen(rechts, 0.25); }
   armeVerschraenkt();
   // Kippe in der rechten Hand (nur beim Rauchen)
   const kippe = new THREE.Group();
@@ -615,7 +572,8 @@ export function baueJonny(scene, opts = {}) {
   let trinkt = false;
   let sitzHoehe = null; // null = steht, sonst Sitzhöhe über dem Boden (z. B. im Fahrzeug)
   // der Arm auf der Leiterseite (links = x -0,27, die Leiter liegt bei x -0,2) hält sie fest (per Suche eingepasst)
-  const LEITER_L = { s: [-1.1, 0.3, -0.3], e: [-1.8, 0, 0] };
+  // Paket 11: Arm so, dass die Faust den Holm umschließt (Holm läuft durch die geschlossene Hand, Hand quer zum Holm)
+  const LEITER_L = { s: [-0.753, -0.207, -0.838], e: [-2.169, 0, 0], h: [0.381, 0.683, -0.721] };
   const api = {
     wurzel,
     get position() { return wurzel.position; },
@@ -672,6 +630,8 @@ export function baueJonny(scene, opts = {}) {
         links.ellbogen.rotation.set(...LEITER_L.e);
         rechts.schulter.rotation.set(0.05, 0, 0.12);
         rechts.ellbogen.rotation.set(-0.15, 0, 0);
+        links.hand.rotation.set(...LEITER_L.h);
+        greifen(links, 0.95); // Faust um den Holm
       } else ruhe();
     },
     kitzeln(an) {
