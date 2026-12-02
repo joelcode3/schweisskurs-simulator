@@ -91,6 +91,7 @@
 ## Stand der Pull Requests (25.11.2026)
 - Alles bis #83 gemergt. Offen: #84 P1 Puls/Tasse, #85 P2 Wurf/Müll, #86 P3 Wohnwagen/Carport, #87 P4 Pumpe/Spüle/Markierungen,
   #88 P5 Druckluftpistole, #89 P6 Bedienung, #90 P7 Aufräumen/Trödeln, #91 P8 Optik (erst #87), #92 P9 Spülen (Bug 13).
+  #94 P10 Motorhaube (v=20261125-10).
 - Versionsnummer je PR `v=20261125-1` … `-9` (beim Mergen jeweils hochzählen). Testmenü bis T141 (P10), nächste freie T142.
 - Nächste freie Satz-Nummern (aus stimme/zuordnung.csv): dennis572, jonny63, waldo48, torben37, kumpel13, david24, joel16, jonas11.
 - Projektchat-Session: `session_0136ircrJASSBiWT1k1mcErc` (seit 25.11., Projektchat Nr. 5, Sonnet).
