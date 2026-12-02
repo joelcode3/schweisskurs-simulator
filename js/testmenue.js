@@ -3,7 +3,8 @@
 // Für normale Spieler unsichtbar. Neue Minispiele und Ereignisse bekommen hier IMMER einen eigenen Knopf.
 import * as M from './minispiele.js';
 import * as ui from './ui.js';
-import { TORBEN } from './texte.js';
+import { TORBEN, alleSaetze } from './texte.js';
+import { stimmeAbspielen } from './audio.js';
 const sag = (liste) => (Array.isArray(liste) ? liste[Math.floor(Math.random() * liste.length)] : liste);
 
 export function testMenueAktiv() {
@@ -315,6 +316,18 @@ export function baueTestMenue({ spiel, welt, kamera, steuerung, fahrten, fz }) {
   knopf('T139', 'Minispiel Motorhaube tauschen (direkt, 4 Schritte)', mini(() => M.haubeSpiel()), { laeuft: titelEnthaelt('Motorhaube tauschen') });
   knopf('T140', 'Probefahrt (neue Haube drauf, Benz fährt raus und zurück)', () => { raus(); mh.test.testProbefahrt(); });
   knopf('T141', 'Motorhaube zurücksetzen (alte Haube mit Platte wieder dran)', () => { raus(); mh.test.zuruecksetzen(); });
+
+  ueberschrift('P12 Aufnahmen');
+  // alle Dennis-Sätze mit Aufnahme der Reihe nach abspielen (Text und Kurzname als Hinweis)
+  let aufnahmeNr = 0;
+  knopf('T143', 'Dennis-Aufnahmen durchhören (nächste)', async () => {
+    const st = await (await fetch('stimme/stimme.json')).json();
+    const liste = alleSaetze().filter((x) => st.saetze[x.id]);
+    if (!liste.length) { ui.hinweis('Noch keine Aufnahmen.'); return; }
+    const satz = liste[aufnahmeNr++ % liste.length];
+    ui.hinweis(`${aufnahmeNr}/${liste.length} · ${satz.id}: ${satz.text}`, 6000);
+    await stimmeAbspielen(`stimme/${st.saetze[satz.id]}`);
+  });
 
   ueberschrift('P11 Waldos Segway');
   // Segway steht geparkt vor dem Tor (wie nach Waldos Besuch), Spieler steigt direkt auf

@@ -1178,6 +1178,10 @@ Verschoben aus CLAUDE.md (unverändert, nach Themen sortiert). Nur den passenden
   durchgespielt), Zusammenstöße mit Figuren beim Segway-Fahren des Spielers, kein Geräusch beim Segway. Spieler läuft zu Fuß
   durch den geparkten Segway (kein Hindernis, wie gewünscht für die Wege). Stellt der Spieler den Segway woanders ab, bleibt er
   dort stehen und keine Figur fährt ihn (nur vom Parkplatz).
+- Paket 12 Aufnahmen (2.12.): 131 neue Dennis-Aufnahmen aus Joels erster ZIP (dennis1–195, nicht alle Nummern) eingebaut,
+  135 von 561 Dennis-Sätzen haben jetzt eine Aufnahme. Getestet: Laden aller Dateien, Abspielen, Pegel (Mund) schlägt aus.
+  Offen: Abspielen für Jonny/Waldo/Torben/Kumpels/David/Joel/Jonas ist noch NICHT gebaut (spiel.js sucht nur Dennis-Sätze);
+  kommt, sobald deren Aufnahmen da sind. Ablauf für weitere ZIPs: stimme/LIESMICH.md. Testmenü T143 spielt alle der Reihe nach.
 - Test-Tricks: Waldos/Jonnys Timer stören Tests (`wz.beschaeftigt = true; wz.naechsterBesuch = 1e9`); kleine Teile in der Ferne
   erscheinen erst nach ca. 9 s (`fernUpdate`); `setPointerCapture` unter Pointer-Lock in try/catch; JS-Syntax prüfen mit
   `node --input-type=module --check < datei.js`.
