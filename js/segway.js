@@ -34,6 +34,7 @@ export function baueSegway(scene) {
   // Waldo steht drauf (Füße hinten auf dem Trittbrett, hinter der Lenksäule)
   const anker = new THREE.Group();
   anker.position.set(0, 0.21, -0.1);
+  anker.userData.fahrzeugAnker = true; // wer hier steht, läuft nicht los
   g.add(anker);
   g.visible = false;
   g.userData.interaktiv = { id: 'segway', name: 'Waldos Segway', station: null };
@@ -46,7 +47,7 @@ export function baueSegway(scene) {
     anker,
     raeder,
     fz: null, // Fahrzeug-Objekt in fahrzeuge.js (nach dem Anmelden)
-    get mitWaldo() { return anker.children.length > 0; },
+    get mitWaldo() { return anker.children.length > 0; }, // jemand (Waldo oder eine andere Figur) steht drauf
     get faehrtAllein() { return !!ziel; },
     sichtbar(an) { g.visible = an; },
     setze(x, z, dreh = 0) { g.position.set(x, 0, z); g.rotation.set(0, dreh, 0); vAlt = 0; vor = 0; seite = 0; api.abgleichen(); },
@@ -59,7 +60,7 @@ export function baueSegway(scene) {
     },
     zeitraffer: 1, // nur für Tests
     update(dt) {
-      if (api.fz?.fahrer === 'spieler') return;
+      if (api.fz?.fahrer) return; // Spieler oder eine Figur fährt über fahrzeuge.js (Neigung kommt dann von dort)
       dt *= api.zeitraffer;
       if (!(dt > 0)) return;
       let v = 0, dreh = 0;

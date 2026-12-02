@@ -504,12 +504,15 @@ Verschoben aus CLAUDE.md (unverändert, nach Themen sortiert). Nur den passenden
 
 ## Waldos Segway und Jonnys Hände (Paket 11)
 - B4 (Waldo verschwand auf dem Segway): Ursache: beim Wegfahren fuhr er nur bis FELDWEG[7] (x 33, ca. 25 m vom Hof) und
-  wurde dort unsichtbar geschaltet, mitten im Blick; beim Kommen tauchte er dort auf. Jetzt: Kommen von der Hauptstraße
-  (FELDWEG-Ende, x 131) den ganzen Feldweg runter (4,5 m/s, am Hof 3,2), Gehen den ganzen Weg hoch; unsichtbar erst, wenn
-  der Spieler mindestens 45 m weg ist (höchstens 1 min warten).
-- Segway parkt beim Besuch vor dem Tor (SEGWAY_PARK, kein Hindernis für Wege). Steht der Segway beim Kommen noch irgendwo
-  (geparkt oder der Spieler fährt ihn), kommt Waldo zu Fuß. Beim Gehen holt er ihn, wo er steht (auch wenn der Spieler ihn
-  woanders abgestellt hat), und fährt damit weg; fährt der Spieler gerade, geht Waldo zu Fuß und der Segway bleibt.
+  wurde dort unsichtbar geschaltet, mitten im Blick; beim Kommen tauchte er dort auf. Jetzt (Joel 2.12.): Waldo kommt mit dem
+  Segway von der Hauptstraße (FELDWEG-Ende, x 131) den ganzen Feldweg runter, um den geparkten Jeep herum auf den Parkplatz vor
+  dem Tor (SEGWAY_PARK, Front -x) und lässt ihn DAUERHAFT stehen; weg geht er zu Fuß. Steht der Segway schon da, kommt er zu Fuß.
+- Figuren fahren den stehenden Segway (fahrten.js, wie der Jeep: figurFaehrt, gleiche Schleifen): Torben (wenn er da ist alle
+  30–60 s eine Fahrt, davon ca. 25 % Segway), Jonny oder Waldo (alle 2–3,5 min eine Fahrt, davon ca. 30 % Segway); nur wenn der
+  Segway frei am Parkplatz steht (parkt). Runde RUNDE_SEGWAY im Uhrzeigersinn um den Jeep, zurück an der Werkstattfront,
+  einparken wie beim Jeep. Auf dem Segway wird gestanden (Jonny/Torben: lenker(), Hände an den Griffen; Waldo: haltung fahren).
+  Dennis meckert bei Segway-Fahrten nicht (wie beim gedrosselten Jeep). David und die Platzhalter-Kumpels fahren (noch) nicht:
+  für sie gibt es keine Fahrlogik.
 - Spieler fährt den Segway (fahrzeuge.js, art 'segway', angemeldet mit fz.segwayAnmelden in main.js): Klick = „Aufsteigen und
   fahren“ oder E daneben; W/S vor/zurück (sanft, max. 3,2 m/s, rückwärts 1), A/D drehen (auch auf der Stelle), Leertaste
   klingeln, E absteigen (nach hinten). Neigung (segway.neigen): Beschleunigen nach vorn, Bremsen nach hinten, Kurve zur

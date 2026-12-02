@@ -634,6 +634,13 @@ export function baueJonny(scene, opts = {}) {
         greifen(links, 0.95); // Faust um den Holm
       } else ruhe();
     },
+    // Paket 11: auf dem Segway stehen, beide Hände am Lenker
+    lenker(an) {
+      if (an) {
+        haendeGerade();
+        for (const [a, s] of [[links, -1], [rechts, 1]]) { a.schulter.rotation.set(-0.36, 0, s * 0.1); a.ellbogen.rotation.set(-0.12, 0, 0); greifen(a, 0.85); }
+      } else ruhe();
+    },
     kitzeln(an) {
       kitzelt = an;
       if (an) haendeGerade(); else ruhe();

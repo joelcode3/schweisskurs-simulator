@@ -501,17 +501,20 @@ export function baueFahrzeuge(scene, welt) {
         if (wartet > 12) { f.v = 0; return false; }
       } else wartet = 0;
       if (stoss > 0) { stoss -= dt; soll = 0; }
-      v += THREE.MathUtils.clamp(soll - v, -6 * dt, (f.art === 'jeep' ? 4 : 2.2) * dt);
+      const vAlt = v, psiAlt = f.psi;
+      v += THREE.MathUtils.clamp(soll - v, f.art === 'segway' ? -2.6 * dt : -6 * dt, (f.art === 'jeep' ? 4 : f.art === 'segway' ? 1.6 : 2.2) * dt);
       const weg = v * dt;
       s = Math.min(L, s + weg);
       // Pose aus der Bahn: Jeep = Punkt + Fahrtrichtung, Lader = Gelenk auf der Bahn, Hinter- und Vorderwagen folgen ihr
       const p = punkt(s);
       const wackel = (stil.wackeln || 0) * Math.sin(zeit * 2.3) * 0.12;
-      if (f.art === 'jeep') {
+      if (f.art !== 'lader') {
         const psi = richtung(Math.max(0, s - 0.3), s + 0.3);
         const psi2 = richtung(s + 0.3, s + 1.0);
-        f.lenk = THREE.MathUtils.clamp(winkelDiff(psi, psi2) * 1.6, -f.maxLenk, f.maxLenk);
+        if (f.art === 'jeep') f.lenk = THREE.MathUtils.clamp(winkelDiff(psi, psi2) * 1.6, -f.maxLenk, f.maxLenk);
         f.psi = psi + wackel;
+        // Segway (Paket 11): Figur und Lenksäule neigen sich wie beim Spieler (vor beim Anfahren, zurück beim Bremsen)
+        if (f.art === 'segway' && dt > 0) { const n = f.seg.neigen((v - vAlt) / dt, v, winkelDiff(psiAlt, f.psi) / dt, dt); f.vor = n.vor; f.seite = n.seite; }
       } else {
         const hinten = richtung(Math.max(0, s - f.Lr), s);
         const vorne = richtung(s, s + f.Lf);
@@ -544,6 +547,7 @@ export function baueFahrzeuge(scene, welt) {
       f.psi = start.psi + winkelDiff(start.psi, f.park.psi) * e;
       if (f.art === 'lader') f.knick = start.knick * (1 - e);
       f.v = 0;
+      if (f.art === 'segway') { f.vor *= 0.9; f.seite *= 0.9; }
       anwenden(f, 0);
     }
   }
@@ -585,7 +589,9 @@ export function baueFahrzeuge(scene, welt) {
       const s = { art: 'segway', name: 'Segway', g: seg.gruppe, seg, hindernis: { ...AUS }, x: seg.gruppe.position.x, z: seg.gruppe.position.z, psi: seg.gruppe.rotation.y,
         v: 0, lenk: 0, vor: 0, seite: 0, sitz: new THREE.Vector3(0, 0.21, -0.1), auge: new THREE.Vector3(0, 1.82, -0.12),
         punkte: [[-0.42, 0.26], [0.42, 0.26], [-0.42, -0.26], [0.42, -0.26], [0, 0.28], [0, -0.28]],
-        raeder: seg.raeder, radR: 0.2, fahrer: null, park: { x: 0, z: 0, psi: 0 } };
+        raeder: seg.raeder, radR: 0.2, fahrer: null, anker: seg.anker,
+        // Parkplatz vor dem Tor links (Waldo stellt ihn dort ab), Front Richtung Grill (-x)
+        park: { x: -1.9, z: 6.4, psi: -Math.PI / 2 } };
       seg.fz = s;
       alle.push(s);
       return s;

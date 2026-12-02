@@ -2065,61 +2065,40 @@ export function baueSpiel({ welt, dennis, jonny, waldo, torben, kumpels, fz, seg
   // Waldo ist in der Werkstatt (sichtbar und nicht draußen auf der Terrasse)
   const waldoDa = () => waldo.da && !wz.draussenOrt;
   // Paket 11 (B4): Waldo fuhr nur bis x 33 den Feldweg hoch und wurde dort mitten im Blick unsichtbar (und tauchte beim
-  // Kommen dort aus dem Nichts auf). Jetzt kommt und fährt er über den ganzen Feldweg bis zur Hauptstraße und verschwindet
-  // erst, wenn er weit genug weg ist. Steht der Segway irgendwo geparkt (auch vom Spieler abgestellt), holt Waldo ihn beim Gehen.
+  // Kommen dort aus dem Nichts auf). Jetzt (Joel 2.12.): er kommt mit dem Segway von der Hauptstraße den ganzen Feldweg
+  // runter, stellt ihn vor dem Tor ab und lässt ihn dauerhaft stehen; weg geht er zu Fuß. Den stehenden Segway fahren ab
+  // und zu Jonny, Waldo und Torben eine Runde (fahrten.js, wie der Jeep) und der Spieler.
   const SEG_ENDE = FELDWEG[FELDWEG.length - 1];
-  const segwayParkt = () => segway.gruppe.visible && !segway.mitWaldo && !segway.faehrtAllein && fz.segway?.fahrer !== 'spieler';
-  const spielerAufSegway = () => fz.segway?.fahrer === 'spieler';
   async function segwayFahrt(punkte) { for (const p of punkte) await Promise.race([segway.fahreZu(p.x, p.z, p.v || 3.2), warte(20000)]); }
-  function aufSegway() {
-    segway.anker.add(waldo.wurzel);
-    waldo.wurzel.position.set(0, 0, 0);
-    waldo.wurzel.rotation.set(0, 0, 0);
-    waldo.haltung('fahren');
-    waldo.sichtbar(true);
-  }
-  // Waldo kommt: sitzt er noch auf Dennis' Terrasse, von dort; sonst zu Fuß von hinter der Werkstatt oder mit dem grünen Segway
+  // Waldo kommt: sitzt er noch auf Dennis' Terrasse, von dort; sonst zu Fuß von hinter der Werkstatt oder (solange der
+  // Segway noch nicht hier steht) mit dem grünen Segway
   async function waldoKommt(tempo = 1.1, zuFuss = false) {
     if (wz.draussenOrt === 'terrasse') { await reinkommen(waldo, 'terrasse', tempo); wz.draussenOrt = null; return; }
     wz.draussenOrt = null;
-    // steht der Segway noch hier (geparkt oder der Spieler fährt ihn), kommt Waldo zu Fuß
     if (!zuFuss && !segway.gruppe.visible && Math.random() < 0.45) {
-      // mit dem Segway von der Hauptstraße den ganzen Feldweg runter, vor der Werkstatt parken
       wz.segway = true;
       segway.setze(SEG_ENDE.x, SEG_ENDE.z, -Math.PI / 2);
       segway.sichtbar(true);
-      aufSegway();
-      await segwayFahrt([...FELDWEG.slice(0, -1).reverse().map((p, i, l) => ({ ...p, v: i < l.length - 4 ? 4.5 : 3.2 })), { x: 2.0, z: 9.6 }, { ...SEGWAY_PARK, v: 2.4 }]);
+      segway.anker.add(waldo.wurzel);
+      waldo.wurzel.position.set(0, 0, 0);
+      waldo.wurzel.rotation.set(0, 0, 0);
+      waldo.haltung('fahren');
+      waldo.sichtbar(true);
+      // den ganzen Feldweg runter, dann von Osten auf den Parkplatz vor dem Tor (Front Richtung -x)
+      await segwayFahrt([...FELDWEG.slice(0, -1).reverse().map((p, i, l) => ({ ...p, v: i < l.length - 4 ? 4.5 : 3.2 })), { x: 5.8, z: 8.0 }, { x: 4.6, z: 6.0, v: 2.4 }, { x: 1.0, z: 6.0, v: 2.4 }, { ...SEGWAY_PARK, v: 1.6 }]); // um den geparkten Jeep herum
       dennis.wurzel.parent.attach(waldo.wurzel);
       waldo.wurzel.position.y = 0;
       waldo.wurzel.rotation.set(0, waldo.wurzel.rotation.y, 0);
+      segway.setze(SEGWAY_PARK.x, SEGWAY_PARK.z, -Math.PI / 2); // steht jetzt dauerhaft hier
       waldo.haltung('handy');
       await lauf(waldo, [DRAUSSEN.tuerAussen, DRAUSSEN.tuerInnen], tempo);
       return;
     }
     await reinkommen(waldo, 'hinten', tempo);
   }
-  // Waldo geht: steht sein Segway hier (und der Spieler fährt ihn nicht gerade), damit weg; sonst irgendwohin, auch mal auf
-  // Dennis' Terrasse
+  // Waldo geht zu Fuß irgendwohin, auch mal auf Dennis' Terrasse (der Segway bleibt stehen)
   async function waldoWeg(tempo = 1.1) {
     wz.segway = false;
-    if (segwayParkt()) {
-      await lauf(waldo, [DRAUSSEN.tuerInnen, DRAUSSEN.tuerAussen], tempo);
-      const S = segway.gruppe.position;
-      await Promise.race([waldo.gehZu(S.x, S.z, tempo), warte(20000)]);
-      if (segwayParkt()) {
-        aufSegway();
-        // vom Parkplatz (oder wo der Spieler ihn abgestellt hat) zum Feldweg und den ganzen Weg hoch bis zur Hauptstraße
-        await segwayFahrt([{ x: 2.0, z: 9.6 }, ...FELDWEG.map((p, i) => ({ ...p, v: i < 3 ? 3.2 : 4.5 }))]);
-        // erst verschwinden, wenn der Spieler weit genug weg ist (höchstens eine Minute warten)
-        for (let i = 0; i < 60 && Math.hypot(kamera.position.x - segway.gruppe.position.x, kamera.position.z - segway.gruppe.position.z) < 45; i++) await warte(1000);
-        segway.sichtbar(false);
-        dennis.wurzel.parent.attach(waldo.wurzel);
-        waldo.sichtbar(false);
-        return;
-      }
-      // in der Zwischenzeit ist der Spieler draufgestiegen: Waldo geht zu Fuß
-    }
     wz.draussenOrt = zufallsZiel();
     await rausgehen(waldo, wz.draussenOrt, tempo);
   }
