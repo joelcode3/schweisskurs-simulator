@@ -86,11 +86,13 @@
   Zeile Z, jonny./waldo./torben. = Schlüssel aus JONNY/WALDO/TORBEN (Torben-Dateien: torben1 …). Nicht enthalten (Hinweistexte): kloOhneAufsicht, schlauch.zuKurz.
   Wenn die Dateien kommen: Abspielen über die Zuordnung auflösen, Jonny/Waldo genauso wie Dennis (alleSaetze() sammelt bisher
   nur DENNIS und löst verschachtelte Listen wie telefon nicht auf).
+- Stand Aufnahmen (2.12., Paket 12): 135 von 561 Dennis-Sätzen (erste ZIP, dennis1–195 teilweise); andere Figuren noch keine
+  (deren Abspielen ist noch nicht gebaut). Einpflegen siehe stimme/LIESMICH.md, Durchhören im Testmenü T143.
 - KI-Stimmklon ist in dieser Umgebung nicht möglich (huggingface.co gesperrt). Stimmproben nie ins Repo (öffentlich).
 
 ## Stand der Pull Requests (2.12.2026)
 - Alles bis #95 gemergt (P1–P9: #84–#92, #93 Stand-Eintrag, #94 P10 Motorhaube, #95 P11 Segway/Jonnys Hände). Offen: #96 Hotfix Motorhaube (Klick).
-- Versionsnummer zuletzt `v=20261125-15` (#96). Testmenü bis T142 (P11), nächste freie T143. Bug 6 (finaler Ausraster) ist aufgeschoben.
+- Versionsnummer zuletzt `v=20261125-15` (#96). Testmenü bis T143 (P12), nächste freie T144. Bug 6 (finaler Ausraster) ist aufgeschoben.
 - Nächste freie Satz-Nummern (aus stimme/zuordnung.csv): dennis572, jonny63, waldo48, torben37, kumpel13, david24, joel16, jonas11.
 - Projektchat-Session: `session_0136ircrJASSBiWT1k1mcErc` (seit 25.11., Projektchat Nr. 5, Sonnet).
 - Offene Fäden und Ungetestetes: `docs/details.md`, Abschnitt „Offene Fäden und Ungetestetes“ (zuerst lesen, wenn ein neuer Chat startet).
