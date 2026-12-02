@@ -471,7 +471,7 @@ Verschoben aus CLAUDE.md (unverändert, nach Themen sortiert). Nur den passenden
 ## Motorhaube für den Benz (Paket 10)
 - js/motorhaube.js (`baueMotorhaube`, aus spiel.js), Minispiele `tresorSpiel` und `haubeSpiel` in minispiele.js, Sätze
   DENNIS.motorhaube (dennis555–571), Motorgeräusch `dauer('benz')` und `anlasser()` in audio.js.
-- Start: einmal pro Spiel, sobald das Restgas abgelassen ist (z.ventilAuf) und frühestens nach 2,5 Minuten, nur in ruhiger Lage,
+- Start: einmal pro Spiel, zufällig zwischen 45 s und 2,5 Minuten (unabhängig vom Ofen), nur in ruhiger Lage,
   Spieler nicht im Fahrzeug, Weidemann frei, kein anderes Ereignis mit Spieler-Aktion (Metall, Pritsche, Grill mit Würsten,
   Torben-Unfall, Spanngurte, Kühlschrank offen, Feuer, Rohrbruch, Jonny an der Leiter, Waldo oder David da).
 - Sperre z.motorhaube (vom Start bis nach der Probefahrt), Banner „Motorhaube für Dennis: Arbeitspause am Ofen“:
@@ -481,8 +481,8 @@ Verschoben aus CLAUDE.md (unverändert, nach Themen sortiert). Nur den passenden
   (fristenEinfrieren: Kühlschrank, Gurte, Tassen, Flaschen, Hüfte, Wäsche, Klo verstopft, Dreck, Torben verarzten, Werkzeug).
   Figuren dürfen weiter kommen, gehen und reden.
 - Ablauf: Laster hupt, Palette mit neuer Haube (eigene Palette, userData.sonder, zählt nicht bei den 12 Hof-Paletten) steht
-  neben dem Briefkasten (127,4 / 13,7). Dennis sagt den Code 284650#. Weidemann hat solange keinen Schlüssel (lader.schluessel
-  = false). Schlüsseltresor am großen Carport (vom Hof aus gesehen der Pfosten hinten links, -18,0 / 9,1, Tastenfeld nach vorn) anklicken = Tastenfeld (Maus oder Tastatur, Enter = #,
+  neben dem Briefkasten (127,4 / 13,7). Dennis sagt den Code 284650#. Der Weidemann ist vom Spielstart an abgeschlossen (lader.schluessel = false: kein Einsteigen, keine Fahrten von
+  Torben/Jonny/Waldo, Pritsche E2b und Metall E3 starten erst danach); der Schlüssel aus dem Tresor bleibt danach stecken. Schlüsseltresor am großen Carport (vom Hof aus gesehen der Pfosten hinten links, -18,0 / 9,1, Tastenfeld nach vorn) anklicken = Tastenfeld (Maus oder Tastatur, Enter = #,
   falsch = nochmal, ab dem 2. Fehler steht der Code darunter). Danach Palette holen; grüne Markierung schräg vor dem Benz
   (-11,3 / 2,2), solange die Palette auf der Gabel ist. Dort absetzen: Dennis geht raus (Rücken, Hüft-Geste), Benz oder
   Palette anklicken = „Motorhaube tauschen“.

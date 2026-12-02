@@ -307,7 +307,7 @@ export function baueFahrten(c) {
   }
 
   // ---------- Figuren fahren ----------
-  function parkt(f) { return !f.fahrer && !f.gesperrt && Math.hypot(f.x - f.park.x, f.z - f.park.z) < 1.0 && f.g.visible; }
+  function parkt(f) { return !f.fahrer && !f.gesperrt && f.schluessel !== false && Math.hypot(f.x - f.park.x, f.z - f.park.z) < 1.0 && f.g.visible; }
   function einstiegPunkt(f) { return f.g.localToWorld(new THREE.Vector3(f.art === 'lader' ? 1.0 : 1.05, 0, f.sitz.z)); }
   // Frist je Punkt nach der echten Weglänge (vorher fest 12 s, zu kurz für den Weg zum Carport); hängt die Figur trotzdem
   // fest, springt sie zum Punkt

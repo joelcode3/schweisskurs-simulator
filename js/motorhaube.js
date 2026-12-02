@@ -1,5 +1,5 @@
 // Paket 10: Motorhaube für Dennis' Benz.
-// Relativ früh (nach dem Restgas-Ablassen, frühestens nach 2,5 Minuten) bringt ein Laster die neue Motorhaube auf einer
+// Relativ früh (zufällig zwischen 45 s und 2,5 Minuten, unabhängig vom Ofen) bringt ein Laster die neue Motorhaube auf einer
 // Palette vorne an den Briefkasten. Dennis will sie SOFORT dran haben: Arbeitspause am Ofen, solange es dauert
 // (z.motorhaube sperrt alle Ereignisse mit Zeitdruck, laufende Fristen stehen still, siehe spiel.js).
 // Ablauf: Dennis sagt den Code (284650#) für den Schlüsseltresor am Carport-Pfosten -> Tastenfeld (tresorSpiel) ->
@@ -19,7 +19,8 @@ export const MH_LIEFER = { x: 127.4, z: 13.7, ry: 0.15 };
 export const MH_ZIEL = { x: -11.3, z: 2.2 };
 const ZIEL_R = 1.5;
 const TRESOR = { x: -18.1 + 0.1, y: 1.38, z: 9.1 }; // großes Carport, von vorn (Hof) gesehen der Pfosten hinten links, Tastenfeld nach vorn
-const AB_SEK = 150; // frühestens nach 2,5 Minuten
+// Start zufällig und eher früh (zwischen 45 s und 2,5 Minuten), unabhängig vom Ofen: erst danach ist der Weidemann frei
+const AB_MIN = 45, AB_SPANNE = 105;
 
 export function baueMotorhaube(c) {
   const { welt, scene, fz, fahrten, hand, kamera, steuerung, ui, z, sag, dennis, dennisSagt, lob, sekunden, ruhigeLage, buehneBelegt,
@@ -28,7 +29,9 @@ export function baueMotorhaube(c) {
   const lader = fz.lader, fz2 = fahrten.zustand;
   const cp = welt.carport, mh = cp.motorhaube, benz = cp.benz;
   // phase: aus -> tresor (geliefert, Code gesagt) -> holen (Schlüssel da) -> anbauen (Palette am Benz) -> probefahrt -> fertig
-  const hz = { phase: 'aus', lauf: 0, falsch: 0, q: null, nachfrageAb: 0, spielt: false, hinweisAb: 0, dennisDa: false, probe: null };
+  const hz = { phase: 'aus', lauf: 0, falsch: 0, q: null, nachfrageAb: 0, spielt: false, hinweisAb: 0, dennisDa: false, probe: null, ab: AB_MIN + Math.random() * AB_SPANNE };
+  // der Weidemann ist abgeschlossen, bis man den Schlüssel aus dem Tresor geholt hat (danach bleibt er stecken)
+  lader.schluessel = false;
 
   // ---------- Palette mit der neuen Haube ----------
   const pal = fz.palette();
@@ -188,7 +191,7 @@ export function baueMotorhaube(c) {
 
   // ---------- Start: Laster war da, Dennis will die Haube sofort ----------
   function kannStarten() {
-    return hz.phase === 'aus' && !z.vorbei && z.ventilAuf && sekunden() > AB_SEK && ruhigeLage() && !z.beschaeftigt && !buehneBelegt()
+    return hz.phase === 'aus' && !z.vorbei && sekunden() > hz.ab && ruhigeLage() && !z.beschaeftigt && !buehneBelegt()
       && !fz2.aktiv && !lader.fahrer && !lader.last && !andereEreignisse() && dennis.modus === 'normal' && dennis.wurzel.visible;
   }
   function start() {
@@ -399,7 +402,6 @@ export function baueMotorhaube(c) {
   function testStart() {
     if (fz2.aktiv) fahrten.test.aussteigen();
     zuruecksetzen();
-    z.ventilAuf = true;
     start();
   }
   // Schlüssel schon da, Spieler sitzt im Weidemann vor der Palette am Briefkasten

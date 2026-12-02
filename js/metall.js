@@ -434,7 +434,7 @@ export function baueMetall(c) {
     else schlupfFrei();
     if (z.vorbei) return;
     const t = sekunden();
-    if (mz.phase === 'aus' && t > mz.naechsterBesuch && ruhigeLage() && !fz2.aktiv && pritscheFrei()) { mz.naechsterBesuch = Infinity; jonasKommt(); }
+    if (mz.phase === 'aus' && t > mz.naechsterBesuch && ruhigeLage() && !fz2.aktiv && pritscheFrei() && lader.schluessel !== false) { mz.naechsterBesuch = Infinity; jonasKommt(); }
     if (!auftragLaeuft()) return;
     // Hilfe im Weidemann
     if (fz2.aktiv === lader && mz.stangen === 'liegt' && pritscheFrei()) {
