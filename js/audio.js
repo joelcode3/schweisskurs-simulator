@@ -180,13 +180,35 @@ export function dauer(art, lautst = 1) {
       knoten.push(lfo);
     }
     knoten.push(q);
+  } else if (art === 'benz') {
+    // Paket 10: Dennis' Benz (alter Diesel): tiefes Nageln, staerke(x) = Drehzahl 0…1
+    const o = ctx.createOscillator(); o.type = 'sawtooth'; o.frequency.value = 34;
+    const lfo = ctx.createOscillator(); lfo.frequency.value = 11;
+    const lg = ctx.createGain(); lg.gain.value = 0.5;
+    const am = ctx.createGain(); am.gain.value = 0.55;
+    lfo.connect(lg).connect(am.gain);
+    const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 320;
+    o.connect(lp).connect(am);
+    const n = rauschQuelle(), nf = ctx.createBiquadFilter(), ng = ctx.createGain();
+    nf.type = 'bandpass'; nf.frequency.value = 900; nf.Q.value = 1.2; ng.gain.value = 0.09;
+    n.connect(nf).connect(ng).connect(am);
+    staerkeGain = ctx.createGain(); staerkeGain.gain.value = 0.5;
+    am.connect(staerkeGain).connect(aus);
+    knoten.push(o, lfo, n);
+    knoten.benz = { o, lfo, lp };
   }
   for (const k of knoten) k.start(t);
   return {
     staerke(x) {
       if (art === 'flex' && staerkeGain) staerkeGain.gain.setTargetAtTime(0.05 + x * 0.25, ctx.currentTime, 0.05);
       if (art === 'schweissen' && staerkeGain) staerkeGain.gain.value = x;
+      if (art === 'benz' && knoten.benz) {
+        const j = ctx.currentTime, b = knoten.benz;
+        b.o.frequency.setTargetAtTime(34 + x * 40, j, 0.2); b.lfo.frequency.setTargetAtTime(11 + x * 16, j, 0.2); b.lp.frequency.setTargetAtTime(320 + x * 500, j, 0.2);
+      }
     },
+    // Paket 10: Lautstärke nach Entfernung (nur benz)
+    pegel(g) { if (staerkeGain && art === 'benz') staerkeGain.gain.setTargetAtTime(Math.max(0, g), ctx.currentTime, 0.15); },
     stopp() {
       const j = ctx.currentTime;
       aus.gain.cancelScheduledValues(j);
@@ -251,6 +273,22 @@ export function brummeln(silben = 8, wut = 0, lautst = 1) {
       for (const o of quellen) { try { o.stop(j + ausblenden + 0.05); } catch { /* schon aus */ } }
     },
   };
+}
+
+// Paket 10: Anlasser (Orgeln), danach springt der Diesel an
+export function anlasser(lautst = 0.5) {
+  if (!ctx) return;
+  const t = ctx.currentTime;
+  const o = ctx.createOscillator(); o.type = 'sawtooth'; o.frequency.setValueAtTime(18, t);
+  const lfo = ctx.createOscillator(); lfo.frequency.value = 7;
+  const lg = ctx.createGain(); lg.gain.value = 0.6;
+  const am = ctx.createGain(); am.gain.value = 0.5;
+  lfo.connect(lg).connect(am.gain);
+  const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 700;
+  const g = ctx.createGain();
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(lautst * 0.5, t + 0.05); g.gain.setValueAtTime(lautst * 0.5, t + 1.0); g.gain.linearRampToValueAtTime(0, t + 1.15);
+  o.connect(lp).connect(am).connect(g).connect(master);
+  o.start(t); lfo.start(t); o.stop(t + 1.2); lfo.stop(t + 1.2);
 }
 
 export function rumms() {

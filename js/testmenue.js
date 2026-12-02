@@ -305,6 +305,17 @@ export function baueTestMenue({ spiel, welt, kamera, steuerung, fahrten, fz }) {
   knopf('T113', 'Fertig gegrillt: alle kommen und fragen', () => gr.test.testFertig(['gut', 'gut', 'gut', 'verkohlt', 'roh']));
   knopf('T114', 'Grill zurücksetzen (alte Wurst wieder drauf)', () => gr.test.zuruecksetzen());
 
+  ueberschrift('P10 Motorhaube für den Benz');
+  const mh = t.motorhaube;
+  knopf('T134', 'Lieferung ist da: Dennis sagt den Code (Ereignis starten)', () => { raus(); mh.test.testStart(); }, { sperre: () => (mh?.aktiv ? 'läuft schon (T141 zurücksetzen)' : null) });
+  knopf('T135', 'Minispiel Schlüsseltresor (direkt, Code 284650#)', mini(() => M.tresorSpiel({ code: '284650' })), { laeuft: titelEnthaelt('Schlüsseltresor') });
+  knopf('T136', 'Schlüssel da, im Weidemann vor der Palette am Briefkasten', () => mh.test.testHolen());
+  knopf('T137', 'Palette auf der Gabel, kurz vor dem Benz', () => mh.test.testAmBenz());
+  knopf('T138', 'Palette steht am Benz, Dennis kommt raus (dann Benz anklicken)', () => { raus(); mh.test.testAnbauen(); });
+  knopf('T139', 'Minispiel Motorhaube tauschen (direkt, 4 Schritte)', mini(() => M.haubeSpiel()), { laeuft: titelEnthaelt('Motorhaube tauschen') });
+  knopf('T140', 'Probefahrt (neue Haube drauf, Benz fährt raus und zurück)', () => { raus(); mh.test.testProbefahrt(); });
+  knopf('T141', 'Motorhaube zurücksetzen (alte Haube mit Platte wieder dran)', () => { raus(); mh.test.zuruecksetzen(); });
+
   ueberschrift('Orte (hinspringen)');
   // Paket E2a: direkt hinter die Werkstatt (vor die Hintertür, Blick auf Schrottplatz und Carport)
   const springen = (pos, blick) => () => { if (steuerung) steuerung.setze([pos[0], kamera.position.y, pos[1]], [blick[0], 1.2, blick[1]]); };

@@ -417,7 +417,7 @@ export function bauePritsche(c) {
     markMat.opacity = 0.25 + Math.sin(markeZeit.t * 3) * 0.12;
     if (z.vorbei) return;
     const t = sekunden();
-    if (pz.phase === 'aus' && t > pz.naechsterBesuch && ruhigeLage() && !fz2.aktiv && !(c.andererAuftrag && c.andererAuftrag())) { pz.naechsterBesuch = Infinity; joelKommt(); }
+    if (pz.phase === 'aus' && t > pz.naechsterBesuch && ruhigeLage() && !fz2.aktiv && fz.lader.schluessel !== false && !(c.andererAuftrag && c.andererAuftrag())) { pz.naechsterBesuch = Infinity; joelKommt(); }
     if (pz.phase === 'zumLader' && !pz.runter) {
       // Joel läuft zum Weidemann (auch wenn der woanders steht) und steigt außen auf, sobald er steht
       const ziel = lader.g.localToWorld(new THREE.Vector3(1.5, 0, -0.5));

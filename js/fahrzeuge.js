@@ -64,7 +64,7 @@ export function baueFahrzeuge(scene, welt) {
   const PALETTEN_PLATZ = { x: PB.x, z: PB.z, hx: PB.hx, hz: PB.hz };
   // Paletten, die auf dem Platz stehen (nicht gerade an der Gabel)
   function palettenAmPlatz() {
-    return paletten.filter((p) => p.parent === scene && Math.abs(p.position.x - PALETTEN_PLATZ.x) < PALETTEN_PLATZ.hx && Math.abs(p.position.z - PALETTEN_PLATZ.z) < PALETTEN_PLATZ.hz).length;
+    return paletten.filter((p) => p.parent === scene && !p.userData.sonder && Math.abs(p.position.x - PALETTEN_PLATZ.x) < PALETTEN_PLATZ.hx && Math.abs(p.position.z - PALETTEN_PLATZ.z) < PALETTEN_PLATZ.hz).length;
   }
   const PAL_H = 0.144;
   // liegt (x, z) auf der Grundfläche der Palette p? (gedreht, ohne Weltmatrix: geht auch direkt nach dem Verschieben)
@@ -331,7 +331,7 @@ export function baueFahrzeuge(scene, welt) {
   }
 
   // ---------- Gabel heben/senken, Paletten aufnehmen und absetzen ----------
-  const _v = new THREE.Vector3();
+  const _v = new THREE.Vector3(), _vz = new THREE.Vector3(), _vx = new THREE.Vector3();
   function zinkenMitte() { return lader.gabel.localToWorld(_v.copy(T.lader.zinke)).clone(); }
   function gabel(dt, richtung) {
     if (!richtung) return null;
@@ -395,6 +395,15 @@ export function baueFahrzeuge(scene, welt) {
           // der ganze Stapel darüber kommt mit (beliebig hoch, auch schief gestapelte), nichts bleibt in der Luft hängen
           lader.last = stapelUeber(p);
           for (const q of lader.last) { lader.gabel.attach(q); Object.assign(q.userData.hindernis, AUS); }
+          // Paket 10: Palette ganz auf die Zinken schieben, aber nicht in den Gabelträger (Zinken ab z 0,13; Rückwand bei ca. 0,16):
+          // die hintere Kante sitzt vor dem Träger, sonst verschwindet sie halb im Hubgerüst
+          let schieben = 0;
+          for (const q of lader.last) {
+            const lz = _vz.set(0, 0, 1).applyQuaternion(q.quaternion).z, lx = _vx.set(1, 0, 0).applyQuaternion(q.quaternion).z;
+            const halb = 0.6 * Math.abs(lz) + 0.4 * Math.abs(lx) + (q.userData.ueberstand || 0);
+            schieben = Math.max(schieben, 0.19 + halb - q.position.z);
+          }
+          if (schieben > 0) for (const q of lader.last) q.position.z += schieben;
           palettenSetzen();
           ereignis = lader.last.length > 1 ? 'aufgenommenMehrere' : 'aufgenommen';
           break;
@@ -544,7 +553,8 @@ export function baueFahrzeuge(scene, welt) {
   function verstecken(f, an) { f.g.visible = !an; if (an) Object.assign(f.hindernis, AUS, { boxen: null }); else anwenden(f, 0); }
 
   return {
-    jeep, lader, paletten, alle, palettenAmPlatz, PALETTEN_PLATZ, rueckwaerts, anwenden, palettenSetzen, boxenVon, obbTiefe,
+    jeep, lader, paletten, alle, palettenAmPlatz, palette, palettenBox, // palette(): neue Palette (Paket 10: Motorhaube, userData.sonder zählt nicht mit)
+    PALETTEN_PLATZ, rueckwaerts, anwenden, palettenSetzen, boxenVon, obbTiefe,
     // Höhe, auf der man an (x, z) steht (Paletten), für die Kamera
     bodenHoehe: (x, z) => stuetzHoehe(x, z),
     schritt, gabel, anwenden, fahreRoute, einparken, mitAnfahrt, verstecken, figurRein, figurRaus,

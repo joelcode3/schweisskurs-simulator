@@ -406,6 +406,23 @@ export const DENNIS = {
     falschSortiert: ['Wer hat denn die Träger zu den Flacheisen gelegt? Das sortier ich nachher selber um.'],
     gerutscht: ['Was scheppert da draußen? Hast du die Stangen verloren?'],
   },
+  // Paket 10: Motorhaube für den Benz (Lieferung am Briefkasten, Schlüsseltresor, Weidemann, anbauen, Probefahrt)
+  motorhaube: {
+    da: ['Hörst du das? Der Laster! Meine neue Motorhaube ist da. Steht vorne am Briefkasten.'],
+    sofort: ['Ofen hin oder her, die Haube kommt jetzt drauf. Sofort. Ich hab Rücken, also machst du das.'],
+    code: ['Der Weidemann-Schlüssel hängt im Tresor am Carport. Code: zwei, acht, vier, sechs, fünf, null, Raute. Merk dir das!'],
+    codeNochmal: ['Zwei, acht, vier, sechs, fünf, null, Raute. So schwer ist das nicht.'],
+    falscherCode: ['Falsch getippt? Wenn das Ding gleich die Nachbarschaft zusammenpiept, bist du schuld.'],
+    schluessel: ['Hast du den Schlüssel? Dann hol die Palette vom Briefkasten. Und wehe, die Haube fällt runter!'],
+    wo: ['Wo bleibt meine Haube? Die steht da vorne nicht zum Angucken!', 'Was dauert denn da so lange? Das ist ein Hoflader, kein Rollator.'],
+    abgestellt: ['Da ist sie. Wunderschön. Jetzt die Platte raus und die alte Haube ab. Ich kann mich nicht bücken, mein Rücken.'],
+    ruecken: ['Mein Rücken... ich kann nicht mal die Schrauben angucken.', 'Ich würd ja helfen, aber dann lieg ich wieder flach.', 'Au. Nicht hingucken, mach weiter.'],
+    ahnungslos: ['Welche Schrauben? Da sind Schrauben dran? Mach einfach.'],
+    fertigGut: ['Guck dir das an. Wie neu! Der schönste Benz im ganzen Dorf.'],
+    fertigNaja: ['Sitzt ein bisschen schief. Aber der Motor hat wieder ein Dach. Danke.'],
+    probefahrt: ['Einmal um den Block. Ich muss ja wissen, ob die Haube hält.'],
+    zurueck: ['Läuft wie ein Uhrwerk. Und jetzt zurück an den Ofen, der baut sich nicht von allein.'],
+  },
   // E4: Mettenden grillen (Feuerschale draußen)
   grillen: {
     drauf: ['Mettenden auf den Grill? Gute Idee. Aber mach das Ding vorher sauber!'],

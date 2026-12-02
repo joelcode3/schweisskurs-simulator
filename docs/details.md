@@ -468,6 +468,40 @@ Verschoben aus CLAUDE.md (unverändert, nach Themen sortiert). Nur den passenden
 - Grill umgefahren (fahrten.js): Würste weg, Feuer aus, Dennis-Spruch.
 - Testmenü: T111 3 rohe Mettenden auf dem Grill, T112 Minispiel direkt, T113 fertig gegrillt (Gäste kommen), T114 zurücksetzen.
 
+## Motorhaube für den Benz (Paket 10)
+- js/motorhaube.js (`baueMotorhaube`, aus spiel.js), Minispiele `tresorSpiel` und `haubeSpiel` in minispiele.js, Sätze
+  DENNIS.motorhaube (dennis555–571), Motorgeräusch `dauer('benz')` und `anlasser()` in audio.js.
+- Start: einmal pro Spiel, erst nach dem Ventil (z.ventilAuf), frühestens nach 3 Minuten, zufällig bis ca. 7 Minuten, nur in ruhiger Lage.
+  Vorrang: spätestens vor dem Flexen (will der Spieler die Tür ausschneiden, startet die Motorhaube sofort, auch vor den 3 Minuten;
+  solange sie läuft, wird nicht geflext). Sonst,
+  Spieler nicht im Fahrzeug, Weidemann frei, kein anderes Ereignis mit Spieler-Aktion (Metall, Pritsche, Grill mit Würsten,
+  Torben-Unfall, Spanngurte, Kühlschrank offen, Feuer, Rohrbruch, Jonny an der Leiter, Waldo oder David da).
+- Sperre z.motorhaube (vom Start bis nach der Probefahrt), Banner „Motorhaube für Dennis: Arbeitspause am Ofen“:
+  kein Feuer, Rohrbruch, Klo, Mittag, Hüfte (ruhigeLage() ist falsch, ueberlappOk zählt nicht), kein Torben-Unfall, keine
+  Spanngurte, Jonny macht nichts (Leiter, Bier/Kühlschrank, Kitzeln), Waldo kommt nicht (Pumpe, Akkuschrauber, Meckern),
+  David kommt nicht/keine Aktionen, Dennis telefoniert nicht, Trödeln zählt nicht. Laufende Fristen stehen still
+  (fristenEinfrieren: Kühlschrank, Gurte, Tassen, Flaschen, Hüfte, Wäsche, Klo verstopft, Dreck, Torben verarzten, Werkzeug).
+  Figuren dürfen weiter kommen, gehen und reden.
+- Ablauf: Laster hupt, Palette mit neuer Haube (eigene Palette, userData.sonder, zählt nicht bei den 12 Hof-Paletten) steht
+  neben dem Briefkasten (127,4 / 13,7). Dennis sagt den Code 284650#. Der Weidemann ist vom Spielstart an abgeschlossen (lader.schluessel = false: kein Einsteigen, keine Fahrten von
+  Torben/Jonny/Waldo, Pritsche E2b und Metall E3 starten erst danach); der Schlüssel aus dem Tresor bleibt danach stecken. Schlüsseltresor am großen Carport (vom Hof aus gesehen der Pfosten hinten links, -18,0 / 9,1, Tastenfeld nach vorn) anklicken = Tastenfeld (Maus oder Tastatur, Enter = #,
+  falsch = nochmal, ab dem 2. Fehler steht der Code darunter). Danach Palette holen; grüne Markierung schräg vor dem Benz
+  (-11,3 / 2,2), solange die Palette auf der Gabel ist. Dort absetzen: Dennis geht raus (Rücken, Hüft-Geste), Benz oder
+  Palette anklicken = „Motorhaube tauschen“.
+- Minispiel 4 Schritte: Platte wackeln und rausziehen (zu früh ziehen = Kratzer), 4 Schrauben raus und alte Haube zur Seite
+  ziehen, neue Haube an die gelben Ecken ziehen und 4 Schrauben im grünen Bereich loslassen (drüber = überdreht), polieren.
+  q = 1 - 0,12 je Kratzer - 2,2 × Versatz - 0,1 je überdrehte Schraube (mind. 0,2). Ab 0,7 Lob (Wut -8), sonst nur Spruch.
+  3D: carport.js hat jetzt `motorhaube: { kaputt, platte, neu, blech(), mitte }`; Platte weg, die alte Haube lehnt danach am
+  Schrottplatz hinter der Werkstatt (-7,2 / -4,55). Haube auf der Palette: Sicken, Kante, Chromleiste, Scharniere, Stern, schräg auf
+  einem Kantholz, Eckkappen und Kantenwinkel aus Wellpappe, zwei Spanngurte (folgen der Wölbung, Ratsche, Haken unter dem
+  Palettenbrett). Tresor hellgrau. Minispiel-Benz nach Fotos (Haube nach vorn breiter, Längssicken, Lüftungsgitter, Grill mit Querlamellen). Minispiel-Benz: W123-Front (breite Scheinwerfer, Chromgrill mit Stern, Stoßstange, Kennzeichen SE XY 238H).
+- Paletten auf der Gabel (fahrzeuge.js, gilt für alle): beim Aufnehmen wird die Palette so weit nach vorn geschoben, dass ihre
+  Hinterkante vor dem Gabelträger sitzt (vorher steckte sie bis 20 cm im Hubgerüst). userData.ueberstand für längere Ladung.
+- Probefahrt: Dennis steigt ein (unsichtbar), Anlasser, Benz fährt auf einer Kurve aus dem Anbau über den Hof Richtung Wiese
+  (9 s), hupt, setzt rückwärts zurück (11 s), Diesel-Geräusch nach Entfernung. Danach Sperre aus, Dennis geht rein.
+- Testmenü: T134 Ereignis starten, T135 Tresor direkt, T136 im Weidemann an der Palette, T137 Palette auf der Gabel vor dem
+  Benz, T138 Palette am Benz, T139 Minispiel direkt, T140 Probefahrt, T141 zurücksetzen.
+
 ## Carport, Wohnwagen, Benz
 - Dennis' Wohnwagen (js/carport.js, `baueCarport`): links auf der Wiese neben der Betonfläche unter einer Eiche ein großes Carport
   (Holz, Wellplatten-Dach) mit Wohnwagen (Deichsel zur Werkstatt hin), kleiner Holzterrasse OHNE Geländer (kleines altes
@@ -1106,6 +1140,12 @@ Verschoben aus CLAUDE.md (unverändert, nach Themen sortiert). Nur den passenden
   (Laufen im Test abgekürzt). NICHT getestet: Wurf aus größerer Entfernung, echte Laufwege der Gäste in Echtzeit (können
   sich am Grill gegenseitig im Weg stehen), Waldo und Spüldienst-Kumpel als Gast, Garzeiten bei normaler Bildrate
   (Mitte gut nach ca. 8 s pro Seite, verkohlt ab ca. 16 s; Rand ca. 20 s pro Seite), Grill umfahren mit Würsten drauf.
+- Paket 10 Motorhaube (25.11.): im Testbrowser nur wenige Bilder/s. Getestet: automatischer Start nach dem Ventil, Sperre und
+  eingefrorene Frist (Tassen), Weidemann ohne Schlüssel, Tresor über das Menü mit Tastatur, Aufnehmen/Absetzen über die
+  Gabel-Funktion (am Benz = weiter, daneben = Hinweis), Dennis geht raus (Weg im Test nicht ganz abgewartet), beide
+  Minispiele komplett mit der Maus, Probefahrt-Weg von oben, Ende der Probefahrt (Sperre aus). NICHT getestet: die echte
+  Fahrt vom Briefkasten zum Benz von Hand (ca. 140 m), Probefahrt und Diesel-Ton in Echtzeit/nach Gehör, Figuren oder Spieler
+  im Weg des fahrenden Benz (keine Kollision), Spieler sitzt beim Start gerade im Minispiel am Ofen.
 - Test-Tricks: Waldos/Jonnys Timer stören Tests (`wz.beschaeftigt = true; wz.naechsterBesuch = 1e9`); kleine Teile in der Ferne
   erscheinen erst nach ca. 9 s (`fernUpdate`); `setPointerCapture` unter Pointer-Lock in try/catch; JS-Syntax prüfen mit
   `node --input-type=module --check < datei.js`.
