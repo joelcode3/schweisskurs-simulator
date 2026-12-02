@@ -259,7 +259,7 @@ export function baueMotorhaube(c) {
     dennisSagt(sag(DENNIS.motorhaube.abgestellt), false, { prio: 1 });
     hz.nachfrageAb = sekunden() + 90;
     // Dennis geht raus zum Benz (Rücken!)
-    z.beschaeftigt = true; hz.dennisDa = true;
+    z.beschaeftigt = true; z.spielerFrei = true; hz.dennisDa = true; // Dennis ist draußen beschäftigt, der Spieler darf aber weiter klicken (Benz anklicken)
     dennis.setzeModus('normal');
     await Promise.race([dennis.gehZu(-11.6, 3.4, 1.0), warte(16000)]);
     if (lauf !== hz.lauf) return;
@@ -351,7 +351,7 @@ export function baueMotorhaube(c) {
     dennis.sichtbar(true);
     dennis.platziere?.(-11.6, 0, 3.4);
     dennisSagt(sag(DENNIS.motorhaube.zurueck), false, { prio: 1 });
-    z.beschaeftigt = false; hz.dennisDa = false;
+    z.beschaeftigt = false; z.spielerFrei = false; hz.dennisDa = false;
     lader.gesperrt = false;
     sperre(false);
     setTimeout(() => dennis.heim(), 3000);
@@ -405,7 +405,7 @@ export function baueMotorhaube(c) {
     hz.lauf++;
     if (hz.probe) { hz.probe = null; benz.position.set(BENZ_START.x, benz.position.y, BENZ_START.z); benz.rotation.y = BENZ_START.ry; }
     if (motor) { motor.stopp(); motor = null; }
-    if (hz.dennisDa || !dennis.wurzel.visible) { dennis.sichtbar(true); z.beschaeftigt = false; dennis.heim(); }
+    if (hz.dennisDa || !dennis.wurzel.visible) { dennis.sichtbar(true); z.beschaeftigt = false; z.spielerFrei = false; dennis.heim(); }
     haubeZustand(0);
     palWeg();
     lader.schluessel = true; lader.gesperrt = false;

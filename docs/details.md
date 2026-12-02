@@ -497,6 +497,8 @@ Verschoben aus CLAUDE.md (unverändert, nach Themen sortiert). Nur den passenden
   Palettenbrett). Tresor hellgrau. Minispiel-Benz nach Fotos (Haube nach vorn breiter, Längssicken, Lüftungsgitter, Grill mit Querlamellen). Minispiel-Benz: W123-Front (breite Scheinwerfer, Chromgrill mit Stern, Stoßstange, Kennzeichen SE XY 238H).
 - Paletten auf der Gabel (fahrzeuge.js, gilt für alle): beim Aufnehmen wird die Palette so weit nach vorn geschoben, dass ihre
   Hinterkante vor dem Gabelträger sitzt (vorher steckte sie bis 20 cm im Hubgerüst). userData.ueberstand für längere Ladung.
+- Hotfix (2.12.): Solange Dennis draußen am Benz ist (z.beschaeftigt), ist z.spielerFrei gesetzt, sonst ignorierte spiel.klick
+  jeden Klick und man konnte den Benz nicht anklicken (Spiel hing nach dem Absetzen der Palette).
 - Probefahrt: Dennis steigt ein (unsichtbar), Anlasser, Benz fährt auf einer Kurve aus dem Anbau über den Hof Richtung Wiese
   (9 s), hupt, setzt rückwärts zurück (11 s), Diesel-Geräusch nach Entfernung. Danach Sperre aus, Dennis geht rein.
 - Testmenü: T134 Ereignis starten, T135 Tresor direkt, T136 im Weidemann an der Palette, T137 Palette auf der Gabel vor dem
