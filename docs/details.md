@@ -1169,12 +1169,13 @@ Verschoben aus CLAUDE.md (unverändert, nach Themen sortiert). Nur den passenden
   Minispiele komplett mit der Maus, Probefahrt-Weg von oben, Ende der Probefahrt (Sperre aus). NICHT getestet: die echte
   Fahrt vom Briefkasten zum Benz von Hand (ca. 140 m), Probefahrt und Diesel-Ton in Echtzeit/nach Gehör, Figuren oder Spieler
   im Weg des fahrenden Benz (keine Kollision), Spieler sitzt beim Start gerade im Minispiel am Ofen.
-- Paket 11 Segway/Hände (2.12.): getestet: Waldo kommt von der Hauptstraße und parkt, geht und holt den Segway, fährt bis
-  x 131 und verschwindet erst dort; Spieler auf dem Segway = Waldo geht zu Fuß; Fahren mit Tasten (Gas, Bremsen, Kurve,
-  Absteigen), Neigungswerte gemessen, Jonnys Hände/Leitergriff per Bild. NICHT getestet: Fahrgefühl und Neigung in Echtzeit
-  (Testbrowser sehr langsam), Zusammenstöße mit Figuren beim Segway-Fahren, Waldo holt den Segway von weit weg (läuft
-  dann auch weit; vom Abstellort fährt er gerade Linien ohne Wegfindung, kann durch Dinge fahren), kein Motorgeräusch
-  beim Segway. Spieler läuft zu Fuß durch den geparkten Segway (kein Hindernis, wie gewünscht für die Wege).
+- Paket 11 Segway/Hände (2.12.): getestet: Waldo kommt von der Hauptstraße, parkt um den Jeep herum vor dem Tor und geht
+  zu Fuß (Segway bleibt); Jonny fährt eine Runde (Spur ohne Halt, zurück auf den Parkplatz, Neigung vor/zurück per Bild);
+  Spieler fährt mit Tasten (Gas, Bremsen, Kurve, Absteigen), Neigungswerte gemessen; Jonnys Hände/Leitergriff/Lenker per Bild.
+  NICHT getestet: Fahrgefühl und Neigung in Echtzeit (Testbrowser sehr langsam), Torben und Waldo als Segway-Fahrer (nur Jonny
+  durchgespielt), Zusammenstöße mit Figuren beim Segway-Fahren des Spielers, kein Geräusch beim Segway. Spieler läuft zu Fuß
+  durch den geparkten Segway (kein Hindernis, wie gewünscht für die Wege). Stellt der Spieler den Segway woanders ab, bleibt er
+  dort stehen und keine Figur fährt ihn (nur vom Parkplatz).
 - Test-Tricks: Waldos/Jonnys Timer stören Tests (`wz.beschaeftigt = true; wz.naechsterBesuch = 1e9`); kleine Teile in der Ferne
   erscheinen erst nach ca. 9 s (`fernUpdate`); `setPointerCapture` unter Pointer-Lock in try/catch; JS-Syntax prüfen mit
   `node --input-type=module --check < datei.js`.
