@@ -7,7 +7,7 @@
   (Betreiber-Wunsch): ist der letzte PR noch offen, einen neuen Zweig (Name vom Arbeitszweig abgeleitet, z. B. `…-draussen`)
   von `origin/main` anlegen. Nur kleine Nachbesserungen zum offenen PR kommen in diesen PR.
   Hängt ein neues Update vom noch offenen PR ab, den neuen Zweig auf dessen Stand aufsetzen und im PR vermerken: erst den alten mergen.
-- Projektchat (Session session_0136ircrJASSBiWT1k1mcErc, pflegt die Projektliste) schickt To-dos: OHNE Go des Betreibers umsetzen
+- Projektchat (Session session_0136ircuyiHT6yFTg93ktUtR, pflegt die Projektliste) schickt To-dos: OHNE Go des Betreibers umsetzen
   (Betreiber-Wunsch). Nach jedem erstellten Pull Request dem Projektchat per send_message Bescheid geben (Link + was drin ist).
 - Immer nur EIN Paket auf einmal (Betreiber-Wunsch, Limit sparen): nach jedem Paket (PR gemeldet bzw. Vorschau geschickt)
   stoppen und warten, bis der Projektchat „weiter <Paketname>“ schickt. Nie selbst das nächste Paket anfangen.
@@ -91,9 +91,10 @@
   (deren Abspielen ist noch nicht gebaut). Einpflegen siehe stimme/LIESMICH.md, Durchhören im Testmenü T143.
 - KI-Stimmklon ist in dieser Umgebung nicht möglich (huggingface.co gesperrt). Stimmproben nie ins Repo (öffentlich).
 
-## Stand der Pull Requests (2.12.2026)
-- Alles bis #97 gemergt (P1–P9: #84–#92, #93 Stand-Eintrag, #94 P10 Motorhaube, #95 P11 Segway/Jonnys Hände, #96 Hotfix Klick, #97 P12 Dennis-Aufnahmen). Offen: #98 P13 Texte zu Aufnahmen.
-- Versionsnummer zuletzt `v=20261125-17` (#98). Testmenü bis T143 (P12), nächste freie T144. Bug 6 (finaler Ausraster) ist aufgeschoben.
+## Stand der Pull Requests (5.12.2026)
+- Alles bis #100 gemergt, main 035a0d9 (P1–P9: #84–#92, #93 Stand-Eintrag, #94 P10 Motorhaube, #95 P11 Segway/Jonnys Hände, #96 Hotfix Klick, #97 P12 Dennis-Aufnahmen, #98 P13 Texte zu Aufnahmen, #99 P14 Excel-Abgleich-Werkzeug, #100 P15 220 Sheet-Texte).
+- Versionsnummer zuletzt `v=20261125-18`, Anzeige version_100. Testmenü bis T143 (P12), nächste freie T144. Bug 6 (finaler Ausraster) ist aufgeschoben.
 - Nächste freie Satz-Nummern (aus stimme/zuordnung.csv): dennis572, jonny63, waldo48, torben37, kumpel13, david24, joel16, jonas11.
-- Projektchat-Session: `session_0136ircrJASSBiWT1k1mcErc` (seit 25.11., Projektchat Nr. 5, Sonnet).
+- Projektchat-Session: `session_0136ircuyiHT6yFTg93ktUtR` (seit 5.12., Projektchat Nr. 6, Sonnet).
+- Bekannte Befunde (nicht geändert): T127-Beschriftung zitiert alten Tanzpause-Satz; telefon.* findet satzId nicht; T62–T76 fehlen im Testmenü; torben.spanngurt.1 ohne Nummer; stimme/naehe-2a.mp3 unbenutzt; lose Clips ermahnung-1/2, lob-1, sauer-1, zwischendurch-1/2.
 - Offene Fäden und Ungetestetes: `docs/details.md`, Abschnitt „Offene Fäden und Ungetestetes“ (zuerst lesen, wenn ein neuer Chat startet).
