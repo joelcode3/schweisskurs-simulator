@@ -63,6 +63,7 @@
 - `vendor/three.module.min.js` (Three.js r170, lokal, keine CDN-Abhängigkeit)
 - `clips/clips.json` + `clips/*.mp4` – Dennis-Videos, siehe `clips/LIESMICH.md`
 - `tools/clip_schneiden.sh` – Rohvideo zuschneiden, verkleinern, iPhone-HDR umrechnen und Comic-Look anwenden (ffmpeg)
+- `tools/excel_abgleich/` – Abgleich mit der Planungs-Excel: Ist-Zustand als JSON auslesen, zwei Stände vergleichen, Hover-Namen im Browser (siehe LIESMICH dort; Ausgaben nie ins Repo)
 
 ## Technik
 - Statische Seite, GitHub Pages. Lokal testen: `python3 -m http.server` im Projektordner.
@@ -91,7 +92,7 @@
 - KI-Stimmklon ist in dieser Umgebung nicht möglich (huggingface.co gesperrt). Stimmproben nie ins Repo (öffentlich).
 
 ## Stand der Pull Requests (2.12.2026)
-- Alles bis #96 gemergt (P1–P9: #84–#92, #93 Stand-Eintrag, #94 P10 Motorhaube, #95 P11 Segway/Jonnys Hände, #96 Hotfix Klick). Offen: #97 P12 Dennis-Aufnahmen.
+- Alles bis #96 gemergt (P1–P9: #84–#92, #93 Stand-Eintrag, #94 P10 Motorhaube, #95 P11 Segway/Jonnys Hände, #96 Hotfix Klick). Offen: #97 P12 Dennis-Aufnahmen, #98 P13 Texte zu Aufnahmen, #99 P14 Excel-Abgleich-Werkzeug (unabhängig voneinander).
 - Versionsnummer zuletzt `v=20261125-16` (#97). Testmenü bis T143 (P12), nächste freie T144. Bug 6 (finaler Ausraster) ist aufgeschoben.
 - Nächste freie Satz-Nummern (aus stimme/zuordnung.csv): dennis572, jonny63, waldo48, torben37, kumpel13, david24, joel16, jonas11.
 - Projektchat-Session: `session_0136ircrJASSBiWT1k1mcErc` (seit 25.11., Projektchat Nr. 5, Sonnet).
