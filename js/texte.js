@@ -462,7 +462,7 @@ export function satzId(text) {
 export const JONNY = {
   angehoben: ['Ey! Ich hab mein Bier hier drin!', 'Wooah! Was soll das denn?!'],
   spueldienst: ['Spüldienst? Ich war doch letzte Woche erst dran!', 'Bin ich schon wieder dran kann doch gar nicht sein.'],
-  quatschen: ['Na, Schweißer? Läuft bei dir?', 'Ich bin nur kurz hier. Seit drei Stunden.', 'Sägen ist Chefsache', 'Hast du mal Feuer?', 'Dennis ist heute wieder voll in seinem Element, oder?'],
+  quatschen: ['Wollen wir rummachen?', 'Komm mal her du süsse maus', 'Sägen ist Chefsache', 'Hast du mal Feuer?', 'Ey Wollen wir Schwerter kreuzen?'],
   leiter: ['Die Leiter von meinem Camper? ne die vergesse ich nicht.', 'Welche Leiter? Ach DIE. Ja, irgendwann.', 'Der Camper ist weg, aber die Leiter ist noch gut. Die bleibt hier.'],
   bierJa: ['eins ist keins sag ich immer.', 'gib her', 'Lecker Bierchen.'],
   bierSelbst: ['Ich hol nochmal eins', 'Das Bier schmeckt fast so gut wie Torben', 'Niergends schmeckts so gut, wies im grünen Drachen tut.'],
@@ -476,7 +476,7 @@ export const JONNY = {
   leiterRaus: ['So, ab in den Camper damit. Bis gleich!', 'Die nehm ich jetzt mit. Bevor der Alte wieder meckert.'],
   leiterKnall: ['Uff! Hätte man auch leiser machen können.', 'Ach du Scheiße. Ist sie noch ganz?'],
   raeuberleiter: ['Teamwork ist Dreamwork. Rauf mit dir!', 'Fuß in meine Hände. Ich halt dich. Glaub ich.'],
-  raeuberFall: ['Haha, beim zweiten Mal wird’s. Danke!', 'Wackelig, aber geschafft. Danke!'],
+  raeuberFall: ['den Pimmel hab ich diesmal gerochen.', 'Wackelig, aber geschafft. Danke!'],
   spanngurt: ['Hab euch die Spanngurte vorne hingelegt bis später.'],
   feuer: ['Upsi. War ich das?', 'Die Kippe war doch aus! Glaub ich.'],
   hallo: ['Moin moin! Na, wird hier geschweißt? Ich guck nur mal.', 'Tach zusammen! Ich bin nur kurz hier. Ehrlich.'],
@@ -524,13 +524,13 @@ export const TORBEN = {
   schonEntdrosselt: ['Der ist schon offen. Schneller geht nicht, sonst brennt der Motor durch.', 'Mehr geht nicht. Der ist schon entdrosselt.'],
   rums: ['Wer hat die Scheiße hier in Weg gestellt!', 'Wo kommt das denn her?!', 'Hat keiner gesehen, oder?'],
   fahren: ['Ich mach mal ne Probefahrt.', 'Mal gucken, was der Jeep heute schafft.', 'Ich stell mal den Hoflader um.'],
-  traegerHilfe: ['Dennis, hilfst du mir kurz? Ich will einen von den Trägern rausbringen.'],
-  aua: ['AAAH! MEIN FINGER! Verfickte Scheiße!!', 'Aua aua aua ... der ist platt!'],
+  traegerHilfe: ['Dennis, pack mal an hier. Ich will hier diesen Hitler-Träger rausbringen.'],
+  aua: ['AAAH! MEIN FINGER! Verfickte Scheiße!!', 'Aua aua aua ... der ist platt! HITLER!'],
   danke: ['Danke dir. Ich leg mich kurz aufs Sofa ...'],
   verband: ['Der Verband bleibt jetzt dran. Ehrenzeichen.'],
   // F1: Choleriker
   wut: ['Wer hat das hier hingestellt?!', 'So eine Scheiße!', 'Ich dreh gleich durch!', 'Immer ich! Immer ich!', 'Verdammte Kacke, das gibt es doch nicht!'],
-  essen: ['Mhm. Al dente.', 'Nudeln gehen immer.'],
+  essen: ['Mhm. kleiner schwanz, schnell gelutscht.', 'Nudeln gehen immer.'],
   // E4: Mettenden vom Grill
   mettende: { frage: ['Mettenden! Gib mir zwei!'], gut: ['Läuft! Danke!'], verkohlt: ['Krosser geht nicht, ich nehm sie trotzdem.'], roh: ['Ich ess alles. Auch roh.'], keine: ['Was, schon alle?!'] },
 };
