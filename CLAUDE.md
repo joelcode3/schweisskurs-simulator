@@ -63,6 +63,7 @@
 - `vendor/three.module.min.js` (Three.js r170, lokal, keine CDN-Abhängigkeit)
 - `clips/clips.json` + `clips/*.mp4` – Dennis-Videos, siehe `clips/LIESMICH.md`
 - `tools/clip_schneiden.sh` – Rohvideo zuschneiden, verkleinern, iPhone-HDR umrechnen und Comic-Look anwenden (ffmpeg)
+- `tools/excel_abgleich/` – Abgleich mit der Planungs-Excel: Ist-Zustand als JSON auslesen, zwei Stände vergleichen, Hover-Namen im Browser (siehe LIESMICH dort; Ausgaben nie ins Repo)
 
 ## Technik
 - Statische Seite, GitHub Pages. Lokal testen: `python3 -m http.server` im Projektordner.
