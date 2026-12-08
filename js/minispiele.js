@@ -1,15 +1,17 @@
 // Minispiele als 2D-Ansicht: Schneiden mit der Flex, Schweißen, Schlacke abklopfen.
-import { dauer as dauerRoh, klonk, blip, husten, spuelTon } from './audio.js';
+import { dauer as dauerRoh, klonk, blip, husten, spuelTon, fxDauer, fxEinmal } from './audio.js';
 
 // N4: Dauertöne der Minispiele (Gas, Wasser, Druckluft ...) merken; beim Schließen (auch Abbrechen) laufen sie nicht weiter
 const offeneToene = new Set();
-function dauer(art, lautst) {
-  const d = dauerRoh(art, lautst);
+function merken(d) {
   const stopp = d.stopp.bind(d);
   d.stopp = (...a) => { offeneToene.delete(d); return stopp(...a); };
   offeneToene.add(d);
   return d;
 }
+function dauer(art, lautst, opt) { return merken(dauerRoh(art, lautst, opt)); }
+// Paket Sounds: Aufnahme in Schleife ohne live erzeugten Ersatz (null, wenn die Datei fehlt)
+function fxTon(nr, lautst) { const d = fxDauer(nr, lautst); return d ? merken(d) : null; }
 function alleToeneAus() { for (const d of [...offeneToene]) { try { d.stopp(); } catch { /* schon aus */ } } offeneToene.clear(); }
 
 export const STROM_OK = [70, 100];
@@ -1697,8 +1699,9 @@ export function akkuschrauberSpiel() {
       if (phase === 'schrauben' && schrauben.every((q) => q.raus)) phase = 'trocknen';
       if (phase === 'zu' && zuSchrauben.length === 4) {
         phase = 'fertig';
-        const d = dauer('flex', 0.35);
-        setTimeout(() => d.stopp(), 900);
+        // Probelauf nach der Reparatur (Paket Sounds: 0040 Akkuschrauber, sonst wie bisher)
+        const d = dauer('flex', 0.35, { fx: '0040', fxLautst: 0.8 });
+        setTimeout(() => d.stopp(), 1300);
         api.fertig({ repariert: true });
       }
     } else if (phase === 'kontakte') kratzen(p, 0.35);
@@ -2483,7 +2486,7 @@ export function rohrSpiel() {
   let winkel = 0, abgerutscht = 0, rutscher = 0;
   let zieht = null, tempo = 0, rad = 0;
   const verlauf = []; // [Zeit, Winkel] der letzten 0,3 s
-  let ton = dauer('wasser', 0.5);
+  let ton = dauer('wasser', 0.5, { fx: '0032', fxLautst: 0.6 }); // Paket Sounds: 0032 Rohrbruch spritzt
   const tropfen = [];
   const { api, versprechen } = spielRahmen('Rohr abdichten', 'Erst Teflonband ums Gewinde wickeln (im Kreis ziehen), dann Rohrzange ansetzen (anklicken) und gefühlvoll rechtsrum festdrehen.', {
     beiGroesse(m) { f = flaeche(m); mx = m.b / 2; my = f.y + f.h * 0.5; r = Math.min(f.b, f.h) * 0.32; },
@@ -2688,6 +2691,7 @@ export function poempelSpiel() {
   let pfropfen = 0; // 0..1: Weg der Wurst bis über die Schwelle
   let spritzer = 0, abgerutscht = 0, huebe = 0;
   let ablaufen = 0; // 0..1 nach dem Durchbruch
+  let gluckTon = null; // Paket Sounds
   // N6: danach spülen (Spülkasten oben links anklicken): spuel 0 = noch nicht, 0..1 = läuft
   let spuelBereit = false, spuel = 0;
   let kasten = null; // Klickfläche des Spülkastens
@@ -2751,7 +2755,8 @@ export function poempelSpiel() {
         if (unten && neu < 0.2) {
           unten = false; huebe++;
           pfropfen = Math.min(1, pfropfen + 0.11 + Math.random() * 0.05);
-          blip(220 + pfropfen * 160, 0.06, 0.2);
+          // Paket Sounds: 0049 Pömpel gluckert (kurzes Stück je Hub), sonst wie bisher
+          if (!fxEinmal('0049', 0.7, { ab: 'zufall', bis: 0.55 })) blip(220 + pfropfen * 160, 0.06, 0.2);
           runterZeit = performance.now(); tempo = 0;
           if (pfropfen >= 1) { ablaufen = 0.001; meld('Sie rutscht durch!'); }
         }
@@ -2778,6 +2783,9 @@ export function poempelSpiel() {
       meldungZeit = Math.max(0, meldungZeit - dt);
       tempo = Math.max(0, tempo - dt * 200);
       for (let i = tropfen.length - 1; i >= 0; i--) { const d = tropfen[i]; d.t += dt; d.vy += 900 * dt; d.x += d.vx * dt; d.y += d.vy * dt; if (d.t > 1.2) tropfen.splice(i, 1); }
+      // Paket Sounds: 0049 gluckert, solange das Wasser abläuft
+      if (ablaufen && ablaufen < 1 && !api.istFertig && !gluckTon) gluckTon = fxTon('0049', 0.7) || false;
+      if ((!ablaufen || ablaufen >= 1 || api.istFertig) && gluckTon) { gluckTon.stopp(); gluckTon = null; }
       if (ablaufen && !api.istFertig) {
         ablaufen = Math.min(1, ablaufen + dt * 0.45);
         if (ablaufen >= 1 && !spuelBereit) { spuelBereit = true; sitzt = false; api.unten.innerHTML = ''; meld('Frei! Jetzt spülen.'); }
@@ -4072,6 +4080,7 @@ export function grillSpiel({ anzahl = 3 } = {}) {
   // Anzünden mit Bremsenreiniger (Comic): Holz einsprühen (Maus halten), dann Feuerzeug (Leertaste oder Knopf) = WUSCH.
   // menge 0…1: zu wenig = Puff, zu viel = Feuerball (Augenbrauen weg), dazwischen = Stichflamme und gute Glut.
   let menge = 0, versuchAnz = 0, wusch = 0, wuschStaerke = 0, sprueht = false, anzErgebnis = null;
+  let sprayTon = null, brutzelTon = null; // Paket Sounds
   const tropfen = [];
   let glut = 0, gutSeit = 0, ueberpustet = false, flamme = 0;
   const PAPPE = { x: 0.62, y: 0.12, b: 0.3, h: 0.42 };     // altes Stück Pappe rechts neben der Feuerschale (m)
@@ -4144,6 +4153,14 @@ export function grillSpiel({ anzahl = 3 } = {}) {
     },
     schritt(dt) {
       zeit += dt;
+      // Paket Sounds: 0060 Sprühen nur solange gesprüht wird, 0033 Brutzeln solange Würste auf dem heißen Rost liegen
+      const spruehtJetzt = !api.istFertig && phase === 'anzuenden' && sprueht && !wusch;
+      if (spruehtJetzt && !sprayTon) sprayTon = fxTon('0060', 0.7) || false;
+      if (!spruehtJetzt && sprayTon) { sprayTon.stopp(); sprayTon = null; }
+      if (!spruehtJetzt && sprayTon === false) sprayTon = null;
+      const brutzelt = !api.istFertig && phase !== 'anzuenden' && wuerste.some((q) => !q.weg && !q.runter);
+      if (brutzelt && !brutzelTon) brutzelTon = fxTon('0033', 0.55) || false;
+      if (!brutzelt && brutzelTon) { brutzelTon.stopp(); brutzelTon = null; }
       if (api.istFertig) return;
       flamme = Math.max(0, flamme - dt);
       if (phase === 'anzuenden') {
@@ -4297,9 +4314,11 @@ export function grillSpiel({ anzahl = 3 } = {}) {
     if (phase !== 'anzuenden' || wusch || api.istFertig) return;
     versuchAnz++;
     if (menge < 0.05) { sagen('Erst Bremsenreiniger aufs Holz sprühen (Maus halten).', 2); return; }
-    if (menge < 0.45) { anzErgebnis = 'puff'; wusch = 0.7; wuschStaerke = 0.35; blip(220, 0.15, 0.1); }
-    else if (menge <= 0.85) { anzErgebnis = 'gut'; wusch = 1.6; wuschStaerke = 1; blip(90, 0.4, 0.3); }
-    else { anzErgebnis = 'zuviel'; wusch = 2.2; wuschStaerke = 1.7; blip(60, 0.6, 0.4); fehlerDazu('Augenbrauen angesengt', 'WUUUSCH! Viel zu viel! Augenbrauen sind weg.'); }
+    // Paket Sounds: 0061 Stichflamme, Lautstärke nach Stärke, nur so lange wie die Feuerwolke (sonst wie bisher)
+    const wuschTon = (l, bis, hoch, lang, lt) => { if (!fxEinmal('0061', l, { bis })) blip(hoch, lang, lt); };
+    if (menge < 0.45) { anzErgebnis = 'puff'; wusch = 0.7; wuschStaerke = 0.35; wuschTon(0.35, 1.0, 220, 0.15, 0.1); }
+    else if (menge <= 0.85) { anzErgebnis = 'gut'; wusch = 1.6; wuschStaerke = 1; wuschTon(0.8, 2.0, 90, 0.4, 0.3); }
+    else { anzErgebnis = 'zuviel'; wusch = 2.2; wuschStaerke = 1.7; wuschTon(1.0, 2.7, 60, 0.6, 0.4); fehlerDazu('Augenbrauen angesengt', 'WUUUSCH! Viel zu viel! Augenbrauen sind weg.'); }
     sprueht = false;
   }
   function ueberPappe(q) { return Math.abs(q.x - PAPPE.x) < PAPPE.b / 2 + 0.02 && Math.abs(q.y - PAPPE.y) < PAPPE.h / 2 + 0.02; }

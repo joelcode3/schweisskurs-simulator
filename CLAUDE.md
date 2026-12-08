@@ -61,6 +61,7 @@
 - `js/minispiele.js` Schneiden, Schweißen, Schlacke · `js/clips.js` Dennis-Auftritte + Archiv
 - `js/testmenue.js` Testmenü (`?test`) · `js/hand.js` Dinge in der Hand (Haltung, Ablegen, Werfen mit Physik) · `js/ui.js` HUD/Dialoge · `js/audio.js` Geräusche (live erzeugt) · `js/gesicht.js` Comic-Gesicht + Icons
 - `vendor/three.module.min.js` (Three.js r170, lokal, keine CDN-Abhängigkeit)
+- `assets/fx/NNNN.m4a` – Sound-Aufnahmen (Nummer = Reiter „Sounds“ im Sheet), Zuordnung in `assets/fx/LIESMICH.md`, Liste `FX_LISTE` in audio.js, Testmenü T146
 - `clips/clips.json` + `clips/*.mp4` – Dennis-Videos, siehe `clips/LIESMICH.md`
 - `tools/clip_schneiden.sh` – Rohvideo zuschneiden, verkleinern, iPhone-HDR umrechnen und Comic-Look anwenden (ffmpeg)
 - `tools/excel_abgleich/` – Abgleich mit der Planungs-Excel: Ist-Zustand als JSON auslesen, zwei Stände vergleichen, Hover-Namen im Browser (siehe LIESMICH dort; Ausgaben nie ins Repo)

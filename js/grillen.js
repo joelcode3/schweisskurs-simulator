@@ -5,6 +5,7 @@
 // dem Rost, und wer gerade da ist (Dennis, Jonny, Waldo, Torben, David, Kumpels) kommt schnell rüber und fragt nach einer.
 // Figur anklicken = Mettende geben. Kein Zeitlimit; Dennis freut sich nach dem Ergebnis oder meckert.
 import * as THREE from 'three';
+import { fxDauer } from './audio.js';
 import { toon, teil, kugel, setze } from './toon.js';
 import { wurstModell } from './landschaft.js';
 import { DENNIS, JONNY, WALDO, TORBEN, DAVID, KUMPEL } from './texte.js';
@@ -246,8 +247,21 @@ export function baueGrillen(c) {
 
   // ---------- jedes Bild ----------
   let zeit = 0;
+  // Paket Sounds: 0033 Grill brutzelt, solange Würste auf dem brennenden Rost liegen; leiser mit Abstand
+  let brutzelTon = null;
+  function brutzelUpdate() {
+    const an = feuer.visible && gz.wuerste.length > 0 && fz2.grill === 'steht' && !gz.spielt;
+    if (an && !brutzelTon) brutzelTon = fxDauer('0033', 0.5);
+    if (!an && brutzelTon) { brutzelTon.stopp(); brutzelTon = null; }
+    if (brutzelTon) {
+      grill.getWorldPosition(_g);
+      const d = Math.hypot(kamera.position.x - _g.x, kamera.position.z - _g.z);
+      brutzelTon.pegel(Math.max(0, Math.min(1, 1.4 / Math.max(1, d) - 0.05)));
+    }
+  }
   function update(dt) {
     zeit += dt;
+    brutzelUpdate();
     const t = sekunden();
     // Feuer flackert, Rauch steigt; nach 4 min nur noch Glut, dann aus
     if (feuer.visible) {

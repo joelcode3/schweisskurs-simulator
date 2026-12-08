@@ -1,4 +1,5 @@
-// Alle Geräusche werden live erzeugt (keine Audiodateien nötig).
+// Geräusche werden live erzeugt. Paket Sounds: Für einige gibt es Aufnahmen (assets/fx/NNNN.m4a, Nummer = Reiter
+// „Sounds“ im Sheet). Liegt eine Datei vor und ließ sie sich laden, hat sie Vorrang; sonst bleibt das live erzeugte Geräusch.
 let ctx = null;
 let master = null;
 let werk = null;
@@ -30,9 +31,74 @@ export function audioStart() {
     rausch = ctx.createBuffer(1, len, ctx.sampleRate);
     const d = rausch.getChannelData(0);
     for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    fxLaden();
   }
   if (ctx.state === 'suspended') ctx.resume();
 }
+
+// ---------- Paket Sounds: Aufnahmen (FX) ----------
+// Nummer -> Beschreibung (aus dem Reiter „Sounds“ im Sheet; nur lesen, nichts umbenennen)
+export const FX_LISTE = {
+  '0020': 'Bier aufmachen', '0021': 'Gertenklatsch', '0030': 'Feuer knistert (Mülleimer)', '0031': 'Feuerlöscher-Pulver',
+  '0032': 'Rohrbruch spritzt', '0033': 'Grill brutzelt', '0035': 'Bier zischt auf Glut', '0036': 'Schritte auf Kies',
+  '0037': 'Schritte Werkstatt', '0040': 'Akkuschrauber', '0041': 'Kühlschrank öffnen', '0045': 'Hoflader-Hydraulik',
+  '0047': 'Segway surrt', '0049': 'Pömpel gluckert', '0060': 'Bremsenreiniger sprühen', '0061': 'Stichflamme',
+};
+const fxPuffer = {};       // Nummer -> AudioBuffer (nur wenn geladen)
+const fxStatus = {};       // Nummer -> 'laedt' | 'da' | 'fehlt'
+function fxLaden() {
+  for (const nr of Object.keys(FX_LISTE)) {
+    if (fxStatus[nr]) continue;
+    fxStatus[nr] = 'laedt';
+    fetch(`assets/fx/${nr}.m4a`)
+      .then((r) => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
+      .then((b) => new Promise((ok, nein) => { const p = ctx.decodeAudioData(b, ok, nein); if (p && p.then) p.then(ok, nein); }))
+      .then((buf) => { fxPuffer[nr] = buf; fxStatus[nr] = 'da'; })
+      .catch(() => { fxStatus[nr] = 'fehlt'; });
+  }
+}
+export function fxDa(nr) { return !!fxPuffer[nr]; }
+export function fxZustand() { return { ...fxStatus }; }
+// Einmal abspielen (von vorn). bis = höchstens so viele Sekunden (dann kurz ausblenden). ziel: 'werk' = Werkstatt-Bus.
+// Rückgabe: Griff { stopp(), dauer }, wenn die Datei spielt (sonst false: dann das live erzeugte Geräusch nehmen)
+export function fxEinmal(nr, lautst = 1, { bis = 0, ab = 0, ziel = null } = {}) {
+  if (!ctx || !fxPuffer[nr]) return false;
+  const t = ctx.currentTime, buf = fxPuffer[nr];
+  const q = ctx.createBufferSource(); q.buffer = buf;
+  const g = ctx.createGain(); g.gain.value = lautst;
+  q.connect(g).connect(ziel === 'werk' ? werk : master);
+  // ab = 'zufall': irgendwo einsteigen, so dass „bis“ noch hineinpasst
+  const start = ab === 'zufall' ? Math.random() * Math.max(0, buf.duration - (bis || 0.5)) : Math.min(ab, Math.max(0, buf.duration - 0.05));
+  q.start(t, start);
+  const lang = bis > 0 ? Math.min(bis, buf.duration - start) : buf.duration - start;
+  if (bis > 0 && lang < buf.duration - start) { g.gain.setValueAtTime(lautst, t + Math.max(0, lang - 0.12)); g.gain.linearRampToValueAtTime(0, t + lang); q.stop(t + lang + 0.02); }
+  // Rückgabe: Griff zum vorzeitigen Stoppen (zählt als „true“)
+  return { stopp() { try { const j = ctx.currentTime; g.gain.cancelScheduledValues(j); g.gain.setValueAtTime(g.gain.value, j); g.gain.linearRampToValueAtTime(0, j + 0.08); q.stop(j + 0.1); } catch { /* schon aus */ } }, dauer: lang };
+}
+// Schleife, solange etwas läuft: steigt an einer zufälligen Stelle ein (Dateien sind teils länger als nötig) und fängt am
+// Ende wieder von vorn an. Rückgabe wie dauer(): { stopp(), staerke(x), pegel(g) } oder null, wenn keine Datei geladen ist.
+function fxSchleife(nr, lautst = 1, ziel = null) {
+  if (!ctx || !fxPuffer[nr]) return null;
+  const t = ctx.currentTime, buf = fxPuffer[nr];
+  const q = ctx.createBufferSource(); q.buffer = buf; q.loop = true;
+  const aus = ctx.createGain();
+  aus.gain.setValueAtTime(0, t); aus.gain.linearRampToValueAtTime(lautst, t + 0.04);
+  const pegelG = ctx.createGain(); pegelG.gain.value = 1;
+  q.connect(pegelG).connect(aus).connect(ziel === 'werk' ? werk : master);
+  q.start(t, Math.random() * Math.max(0, buf.duration - 0.5));
+  let weg = false;
+  return {
+    staerke() {},
+    pegel(x) { if (!weg) pegelG.gain.setTargetAtTime(Math.max(0, x), ctx.currentTime, 0.1); },
+    stopp() {
+      if (weg) return; weg = true;
+      const j = ctx.currentTime;
+      aus.gain.cancelScheduledValues(j); aus.gain.setValueAtTime(aus.gain.value, j); aus.gain.linearRampToValueAtTime(0, j + 0.12);
+      q.stop(j + 0.15);
+    },
+  };
+}
+export function fxDauer(nr, lautst = 1, ziel = null) { return fxSchleife(nr, lautst, ziel); }
 
 function rauschQuelle() {
   const q = ctx.createBufferSource();
@@ -105,8 +171,10 @@ export function kratzen() {
 }
 
 // Dauergeräusche: Flex, Schweißen, Gas, Wasser. Rückgabe: { stopp(), staerke(x) }
-export function dauer(art, lautst = 1) {
-  if (!ctx) return { stopp() {}, staerke() {} };
+export function dauer(art, lautst = 1, { fx = null, fxLautst = null } = {}) {
+  if (!ctx) return { stopp() {}, staerke() {}, pegel() {} };
+  // Paket Sounds: Aufnahme vorhanden? Dann die (in Schleife), sonst wie bisher live erzeugt
+  if (fx) { const s = fxSchleife(fx, fxLautst ?? lautst, art === 'flex' || art === 'schweissen' ? 'werk' : null); if (s) return s; }
   const t = ctx.currentTime;
   const aus = ctx.createGain();
   // sofort da (sehr kurzes Einblenden, kein Verzögerungsgefühl)
@@ -591,6 +659,7 @@ export function husten(lautst = 1, stoesse = 3) {
 // Bierflasche öffnen: Kronkorken-Plopp und kurzes Zischen
 export function bierAuf(lautst = 0.7) {
   if (!ctx) return;
+  if (fxEinmal('0020', lautst * 1.2)) return; // Paket Sounds: Aufnahme 0020
   const t = ctx.currentTime;
   // Plopp: kurzer, tief fallender Ton
   const o = ctx.createOscillator();
@@ -659,6 +728,7 @@ export function hupe(art = 'jeep', lautst = 0.5) {
 // Gertenklatsch: kurzes Pfeifen durch die Luft, dann ein klatschender, nicht zu heller Schlag (kein Peitschenknall)
 export function gertenKlatsch(lautst = 0.8) {
   if (!ctx) return;
+  if (fxEinmal('0021', lautst)) return; // Paket Sounds: Aufnahme 0021
   const t = ctx.currentTime;
   const zisch = rauschQuelle();
   const zf = ctx.createBiquadFilter(); zf.type = 'bandpass'; zf.frequency.setValueAtTime(900, t); zf.frequency.exponentialRampToValueAtTime(3500, t + 0.12); zf.Q.value = 1.5;

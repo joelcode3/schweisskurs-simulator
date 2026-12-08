@@ -4,7 +4,7 @@
 import * as THREE from 'three';
 import { AUGENHOEHE } from './world.js';
 import { DENNIS, JONNY, WALDO, TORBEN } from './texte.js';
-import { blip, klonk, hupe, aufprall } from './audio.js';
+import { blip, klonk, hupe, aufprall, fxDauer } from './audio.js';
 import * as ui from './ui.js';
 import { TORBEN_PLATZ } from './torben.js';
 import { FELDWEG, inHindernis, muellTeil, MUELL_NAMEN, MUELL_ARTEN } from './draussen.js';
@@ -172,15 +172,34 @@ export function baueFahrten(c) {
     klonk(0.4); blip(300, 0.1, 0.06);
     ui.hinweis(warum === 'kurve' ? 'Zu scharf in die Kurve: die Ladung ist runtergefallen!' : warum === 'aufprall' ? 'Rums! Beim Aufprall ist die Ladung runtergefallen!' : 'Zu hart gebremst: die Ladung ist runtergefallen!', 3200);
   }
+  // Paket Sounds: 0045 Hoflader-Hydraulik (solange die Gabel sich bewegt), 0047 Segway surrt (solange es fährt).
+  // Nur beim selbst Fahren; hört steuern() auf (ausgestiegen, Minispiel ...), stoppt update() die Töne.
+  const fahrTon = { hydraulik: null, segway: null, zeit: 0 };
+  function fahrTonStopp() {
+    if (fahrTon.hydraulik) { fahrTon.hydraulik.stopp(); fahrTon.hydraulik = null; }
+    if (fahrTon.segway) { fahrTon.segway.stopp(); fahrTon.segway = null; }
+  }
+  function fahrTonSchritt(f, hubBewegt) {
+    fahrTon.zeit = performance.now();
+    if (hubBewegt && !fahrTon.hydraulik) fahrTon.hydraulik = fxDauer('0045', 0.6);
+    if (!hubBewegt && fahrTon.hydraulik) { fahrTon.hydraulik.stopp(); fahrTon.hydraulik = null; }
+    const surrt = f.art === 'segway' && Math.abs(f.v || 0) > 0.15;
+    if (surrt && !fahrTon.segway) fahrTon.segway = fxDauer('0047', 0.5);
+    if (!surrt && fahrTon.segway) { fahrTon.segway.stopp(); fahrTon.segway = null; }
+    if (fahrTon.segway) fahrTon.segway.pegel(0.5 + Math.min(1, Math.abs(f.v) / 3) * 0.7);
+  }
   function steuern(f, tasten, dt, neu) {
     // E2b: während eines Minispiels steht das Fahrzeug
-    if (fz2.pause) { f.v = 0; return { dpsi: 0, auge: f.g.localToWorld(f.auge.clone()) }; }
+    if (fz2.pause) { f.v = 0; fahrTonStopp(); return { dpsi: 0, auge: f.g.localToWorld(f.auge.clone()) }; }
+    let hubBewegt = false;
     const pose = { x: f.x, z: f.z, psi: f.psi, knick: f.knick || 0, v: f.v };
     const gas = (tasten.has('w') || tasten.has('arrowup') ? 1 : 0) - (tasten.has('s') || tasten.has('arrowdown') ? 1 : 0);
     const lenk = (tasten.has('a') || tasten.has('arrowleft') ? 1 : 0) - (tasten.has('d') || tasten.has('arrowright') ? 1 : 0);
     if (f.art === 'lader') {
       const hub = (tasten.has('r') ? 1 : 0) - (tasten.has('f') ? 1 : 0);
+      const phiVor = fz.lader.phi;
       const ereignis = fz.gabel(dt, hub);
+      hubBewegt = Math.abs(fz.lader.phi - phiVor) > 1e-5;
       if (ereignis) {
         klonk(0.35);
         ui.hinweis({ aufgenommen: 'Palette auf der Gabel.', aufgenommenMehrere: `${fz.lader.last?.length || 2} Paletten auf der Gabel.`, abgesetzt: 'Palette abgesetzt.', abgesetztMehrere: 'Paletten abgesetzt.',
@@ -217,6 +236,7 @@ export function baueFahrten(c) {
     if (Math.abs(f.v) > 0.4 && sekunden() > fz2.meckerAb && !(f.art === 'jeep' && f.gedrosselt)) { fz2.meckerAb = sekunden() + 35 + Math.random() * 15; dennisSagt(sag(DENNIS.fahrenSpieler), true, { prio: 0 }); }
     // E2b (pritsche.js): Anhänger nachziehen, Tasten für Bergen/Abschleppen/Abstellen
     if (fz2.nachSchritt) fz2.nachSchritt(f, neu, pose, dt);
+    fahrTonSchritt(f, hubBewegt);
     if (neu.has(' ')) { if (f.art === 'segway') { blip(1760, 0.06, 0.12); setTimeout(() => blip(1760, 0.06, 0.12), 110); } else hupe(f.art); }
     if (neu.has('e') && performance.now() - (fz2.eingestiegen || 0) > 400) setTimeout(aussteigen, 0);
     return { dpsi, auge: f.g.localToWorld(f.auge.clone()), neigung: f.art === 'segway' ? { vor: f.vor || 0, seite: f.seite || 0 } : null };
@@ -502,6 +522,7 @@ export function baueFahrten(c) {
   }
 
   function update() {
+    if ((fahrTon.hydraulik || fahrTon.segway) && (z.vorbei || !fz2.aktiv || performance.now() - fahrTon.zeit > 250)) fahrTonStopp();
     if (z.vorbei) return;
     const t = sekunden();
     // Grill liegt: nach 75 s macht Dennis es selbst
