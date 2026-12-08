@@ -4300,7 +4300,6 @@ export function grillSpiel({ anzahl = 3 } = {}) {
     if (menge < 0.45) { anzErgebnis = 'puff'; wusch = 0.7; wuschStaerke = 0.35; blip(220, 0.15, 0.1); }
     else if (menge <= 0.85) { anzErgebnis = 'gut'; wusch = 1.6; wuschStaerke = 1; blip(90, 0.4, 0.3); }
     else { anzErgebnis = 'zuviel'; wusch = 2.2; wuschStaerke = 1.7; blip(60, 0.6, 0.4); fehlerDazu('Augenbrauen angesengt', 'WUUUSCH! Viel zu viel! Augenbrauen sind weg.'); }
-    if (anzErgebnis === 'gut') sagen('WUSCH! Stichflamme!', 2);
     sprueht = false;
   }
   function ueberPappe(q) { return Math.abs(q.x - PAPPE.x) < PAPPE.b / 2 + 0.02 && Math.abs(q.y - PAPPE.y) < PAPPE.h / 2 + 0.02; }
