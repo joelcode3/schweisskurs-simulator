@@ -285,6 +285,7 @@ export function infoDialog(titel, html, knoepfe = [{ text: 'Alles klar' }]) {
 let blasenTimer = null;
 export function blaseRechts(text, ms = 4000, art = 'normal') {
   const el = $('lobblase');
+  el.style.opacity = '';
   el.querySelector('span').textContent = text;
   el.querySelector('b').textContent = art === 'lob' ? 'DENNIS (zufrieden)' : 'DENNIS';
   el.className = art;
@@ -293,6 +294,12 @@ export function blaseRechts(text, ms = 4000, art = 'normal') {
   el.classList.add('neu');
   clearTimeout(blasenTimer);
   blasenTimer = setTimeout(() => el.classList.add('versteckt'), ms);
+}
+// Paket „Dennis Hörweite“: Sprechblase von Dennis je nach Entfernung ein-/ausblenden (nur, solange sie diesen Satz zeigt)
+export function blasenDeckkraft(v, text) {
+  const el = $('lobblase');
+  if (!text || !el.querySelector('b').textContent.startsWith('DENNIS') || el.querySelector('span').textContent !== text) return;
+  el.style.opacity = String(Math.max(0, Math.min(1, v)));
 }
 export function sprechzeile(text, ms, sauer = false) { blaseRechts(text, ms, sauer ? 'sauer' : 'normal'); }
 export function lobZeigen(text) { blaseRechts(text, 5000, 'lob'); }
