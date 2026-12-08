@@ -85,10 +85,10 @@
   .mp3/.m4a/.wav, Groß-/Kleinschreibung egal). Zuordnung Kurzname -> Satz-ID steht in stimme/zuordnung.csv (vom Projektchat).
   Nummern sind fest und verschieben sich NIE; neue Sätze bekommen die nächste freie Nummer (dennis367 …) und eine neue Zeile.
   Schlüssel in texte.js NIE umbenennen, neue Sätze nur ergänzen. IDs: Dennis wie alleSaetze(), telefon.G.Z = Gespräch G,
-  Zeile Z, jonny./waldo./torben. = Schlüssel aus JONNY/WALDO/TORBEN (Torben-Dateien: torben1 …). Nicht enthalten (Hinweistexte): kloOhneAufsicht, schlauch.zuKurz.
+  Zeile Z (alleSaetze() löst das seit 8.12. auf, 573 statt 561 Sätze), jonny./waldo./torben. = Schlüssel aus JONNY/WALDO/TORBEN (Torben-Dateien: torben1 …). Nicht enthalten (Hinweistexte): kloOhneAufsicht, schlauch.zuKurz.
   Wenn die Dateien kommen: Abspielen über die Zuordnung auflösen, Jonny/Waldo genauso wie Dennis (alleSaetze() sammelt bisher
-  nur DENNIS und löst verschachtelte Listen wie telefon nicht auf).
-- Stand Aufnahmen (2.12., Paket 12): 135 von 561 Dennis-Sätzen (erste ZIP, dennis1–195 teilweise); andere Figuren noch keine
+  nur DENNIS).
+- Stand Aufnahmen (8.12., Aufnahmen und Sätze): 221 von 573 Dennis-Sätzen (zweite ZIP: 86 neu, dennis214–366; zurückgehalten dennis295/297/303/310, gestrichen dennis354); andere Figuren noch keine
   (deren Abspielen ist noch nicht gebaut). Einpflegen siehe stimme/LIESMICH.md, Durchhören im Testmenü T143.
 - KI-Stimmklon ist in dieser Umgebung nicht möglich (huggingface.co gesperrt). Stimmproben nie ins Repo (öffentlich).
 
@@ -97,5 +97,5 @@
 - Versionsnummer zuletzt `v=20261125-18`, Anzeige version_100. Testmenü bis T143 (P12), nächste freie T144. Bug 6 (finaler Ausraster) ist aufgeschoben.
 - Nächste freie Satz-Nummern (aus stimme/zuordnung.csv): dennis572, jonny63, waldo48, torben37, kumpel13, david24, joel16, jonas11.
 - Projektchat-Session: `session_0136ircuyiHT6yFTg93ktUtR` (seit 5.12., Projektchat Nr. 6, Sonnet).
-- Bekannte Befunde (nicht geändert): T127-Beschriftung zitiert alten Tanzpause-Satz; telefon.* findet satzId nicht; T62–T76 fehlen im Testmenü; torben.spanngurt.1 ohne Nummer; stimme/naehe-2a.mp3 unbenutzt; lose Clips ermahnung-1/2, lob-1, sauer-1, zwischendurch-1/2.
+- Bekannte Befunde (nicht geändert): T127-Beschriftung zitiert alten Tanzpause-Satz; T62–T76 fehlen im Testmenü; torben.spanngurt.1 ohne Nummer; stimme/naehe-2a.mp3 unbenutzt; lose Clips ermahnung-1/2, lob-1, sauer-1, zwischendurch-1/2.
 - Offene Fäden und Ungetestetes: `docs/details.md`, Abschnitt „Offene Fäden und Ungetestetes“ (zuerst lesen, wenn ein neuer Chat startet).
