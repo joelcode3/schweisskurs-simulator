@@ -562,7 +562,7 @@ export function baueWelt(scene) {
   setze(reifen, RAUM.xMax - 0.06, 1.55, HULA_WAND_Z, 0, -Math.PI / 2, 0);
   scene.add(reifen);
   scene.add(setze(zylinder(0.008, 0.008, 0.08, 0x7a7a7a, {}, 6), RAUM.xMax - 0.03, 1.98, HULA_WAND_Z, 0, 0, Math.PI / 2));
-  merke(reifen, 'hulahup', 'Hula-Hoop-Reifen', null);
+  merke(reifen, 'hulahup', 'Dennis’ Hula-Hoop-Reifen', null);
   reifen.userData.liegend = true;
   objekte.hulahup = reifen;
   reifen.userData.wand = { pos: reifen.position.clone(), rot: reifen.rotation.clone() };
@@ -792,7 +792,7 @@ export function baueWelt(scene) {
   flex.add(setze(zylinder(0.012, 0.012, 0.1, FARBE.schwarz, {}, 8), -0.06, 0, 0.08, Math.PI / 2, 0, 0));
   setze(flex, 0.72, 0.98, -2.82, 0, 0.5, 0);
   scene.add(flex);
-  merke(flex, 'flex', 'Winkelschleifer', 'werkbank');
+  merke(flex, 'flex', 'Flex', 'werkbank');
   objekte.flex = flex;
 
   // Blauer Edding zum Anzeichnen
@@ -802,7 +802,7 @@ export function baueWelt(scene) {
   edding.add(setze(quader(0.03, 0.012, 0.004, 0xffffff, { umriss: false }), -0.01, 0, 0.011));
   setze(edding, -0.5, 0.913, -2.65, 0, 0.3, 0);
   scene.add(edding);
-  merke(edding, 'edding', 'Blauer Edding (Anzeichnen)', 'werkbank');
+  merke(edding, 'edding', 'Edding', 'werkbank');
   objekte.edding = edding;
 
   // Dein Handy auf der Werkbank
@@ -1260,7 +1260,7 @@ export function baueWelt(scene) {
   leiter.rotation.set(Math.PI / 2 - leiterNeigung, -Math.PI / 2, 0, 'XYZ');
   scene.add(leiter);
   for (const dz of [0.35, 1.45]) scene.add(setze(quader(0.26, 0.035, 0.04, 0x5d6268, { umriss: 0.002 }), RAUM.xMax - 0.13, 3.12 - 0.19 + dz * Math.sin(leiterNeigung), -0.55 + dz));
-  merke(leiter, 'leiter', 'Johnnys Leiter', null);
+  merke(leiter, 'leiter', 'Jonnys Leiter', null);
   objekte.leiter = leiter;
 
   // Pömpel (Saugglocke) steht oben im Regal
@@ -1447,7 +1447,7 @@ export function baueWelt(scene) {
   }
   setze(becken, 4.67, 0, 1.6);
   scene.add(becken);
-  merke(becken, 'spuele', 'Spüle (Waschplatz)', null);
+  merke(becken, 'spuele', 'Waschplatz', null);
   objekte.spuele = becken;
   // Wasserleitung an der Wand (Betreiber-Wunsch 25.11.): kommt seitlich hinter der Spüle hervor (Anschluss unter der
   // Arbeitsplatte), läuft an der Wand entlang zur linken Seite der Spüle und von dort senkrecht bis unter die Decke.
@@ -1811,7 +1811,7 @@ export function baueWelt(scene) {
   // in der Ecke rechts neben dem Regal, Bedienseite zum Raum
   setze(kompressor, -4.45, 0, -2.3, 0, 0, 0);
   scene.add(kompressor);
-  merke(kompressor, 'kompressor', 'Kompressor (Druckluft)', null);
+  merke(kompressor, 'kompressor', 'Kompressor', null);
   objekte.kompressor = kompressor;
   hindernis(-4.85, -3.95, -2.55, -2.05);
 
@@ -1972,7 +1972,7 @@ export function baueWelt(scene) {
   tasche.position.set(BAD.xMax - 0.36, 1.71, BAD.zMin + 0.48);
   tasche.rotation.set(0, 0.3, 0);
   tasche.userData.trocknerPlatz = { pos: tasche.position.clone(), rot: tasche.rotation.clone() };
-  merke(tasche, 'waeschetasche', 'Wäschetasche', null);
+  merke(tasche, 'waeschetasche', 'Dennis Wäsche', null);
   objekte.waeschetasche = tasche;
 
   // ---------- Schweißplatz ----------
@@ -2126,7 +2126,7 @@ export function baueWelt(scene) {
   hammer.add(setze(quader(0.025, 0.025, 0.16, FARBE.stahlHell), -0.13, 0, 0));
   setze(hammer, 2.68, 0.865, -2.7, 0, -0.3, 0);
   scene.add(hammer);
-  merke(hammer, 'hammer', 'Schlackenhammer', 'schweiss');
+  merke(hammer, 'hammer', 'Schlackehammer', 'schweiss');
   objekte.hammer = hammer;
   const buerste = new THREE.Group();
   buerste.add(setze(quader(0.22, 0.02, 0.035, FARBE.holz), 0, 0, 0));
@@ -2298,7 +2298,7 @@ export function baueWelt(scene) {
   box.add(setze(quader(0.1, 0.02, 0.005, 0xc8352a, { umriss: false }), 0, 0.98, 0.22));
   setze(box, -4.66, 0, 1.0, 0, Math.PI / 2, 0);
   scene.add(box);
-  merke(box, 'box', 'Soundbox', null);
+  merke(box, 'box', 'Teufelbox', null);
   hindernis(-4.9, -4.42, 0.75, 1.25);
   let boxBeat = null;
   animiert.push(() => {
@@ -2704,7 +2704,7 @@ export function baueWelt(scene) {
   cremeDose.add(setze(zylinder(0.045, 0.045, 0.02, 0x7a3fa0, { umriss: 0.002 }, 20), 0, 0.06, 0));
   cremeDose.add(setze(zylinder(0.03, 0.03, 0.004, 0xc9a13b, { umriss: false }, 16), 0, 0.071, 0));
   scene.add(setze(cremeDose, BAD.xMin + 0.07, 1.265, 5.27));
-  merke(cremeDose, 'creme', 'Lockencreme', null);
+  merke(cremeDose, 'creme', 'Dennis’ Lockencreme', null);
   objekte.creme = cremeDose;
   cremeDose.userData.start = { pos: cremeDose.position.clone(), rot: cremeDose.rotation.clone() };
   const cremeTube = new THREE.Group();
@@ -2777,7 +2777,7 @@ export function baueWelt(scene) {
   // hängt mit dem Bund am Haken, Vorderseite zum Raum, leicht schräg
   setze(latex, BAD.xMin + 0.06, 1.74, 5.93, 0, Math.PI / 2, -0.12);
   scene.add(latex);
-  merke(latex, 'latexhose', 'Latexunterhose', null);
+  merke(latex, 'latexhose', 'Dennis’ Latexschlüppi', null);
   hindernis(BAD.xMin, BAD.xMin + 0.48, 5.1, 5.6);
 
   // Poster mit Klebeband, leicht schräg, über der Kaffeeecke
@@ -2861,7 +2861,7 @@ export function baueWelt(scene) {
   }
   setze(bierKasten, bierKastenWelt.x, 0, bierKastenWelt.z, 0, 0.1, 0);
   scene.add(bierKasten);
-  merke(bierKasten, 'bierkasten', 'Bierkasten (leere Flaschen)', null);
+  merke(bierKasten, 'bierkasten', 'Bierkasten - Platz für leere Flaschen', null);
   hindernis(bierKastenWelt.x - 0.26, bierKastenWelt.x + 0.26, bierKastenWelt.z - 0.2, bierKastenWelt.z + 0.2);
   const KASTEN_PLAETZE = 20;
   const kastenFlaschen = [];
@@ -2927,7 +2927,7 @@ export function baueWelt(scene) {
   for (let i = 0; i < 6; i++) figur.add(setze(quader(0.004, 0.08, 0.004, 0x8a5a2a, { umriss: false }), Math.sin(i) * 0.1, 0.55 + (i % 3) * 0.04, Math.cos(i) * 0.1 + 0.01));
   setze(figur, -4.6, 0, 1.62, 0, -Math.PI / 2, 0);
   scene.add(figur);
-  merke(figur, 'figur', 'Holzfigur', null);
+  merke(figur, 'figur', 'Dennis’ Holzarsch', null);
   objekte.figur = figur;
   hindernis(-4.8, -4.4, 1.42, 1.82);
 
@@ -3527,7 +3527,7 @@ export function baueWelt(scene) {
   zettel.add(setze(quader(0.3, 0.225, 0.004, 0x000000, { umriss: false }), 0, 0, -0.004));
   setze(zettel, RAUM.xMin + 0.03, 1.13, 2.56, 0, Math.PI / 2, 0.04);
   scene.add(zettel);
-  merke(zettel, 'spuelzettel', 'Zettel: Spüldienst', null);
+  merke(zettel, 'spuelzettel', 'Spüldienst - quatsch die Person einfach an', null);
   objekte.spuelzettel = zettel;
   setzeSpueldienst('Jonas');
   if (document.fonts) document.fonts.ready.then(() => setzeSpueldienst(zettel.userData.name || 'Jonas'));

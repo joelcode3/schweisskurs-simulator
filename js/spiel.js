@@ -344,7 +344,7 @@ export function baueSpiel({ welt, dennis, jonny, waldo, torben, kumpels, fz, seg
     }
     n('pritsche', 'Joel: Pritsche bergen und abschleppen', !!pz && !['aus', 'fertig', 'joelKommt'].includes(pz.phase));
     n('metall', 'Jonas: Stahl in den Metallcontainer', !!mz && (mz.phase === 'wartet' || mz.phase === 'offen'));
-    n('mettende', 'Mettenden grillen (Feuerschale)', gz?.phase === 'liegt');
+    n('mettende', 'Mettenden grillen', gz?.phase === 'liegt');
     neben.sort((x, y) => (y.ring ? 1 : 0) - (x.ring ? 1 : 0));
     // erledigte Einmal-Aufgaben: noch 15 s mit Haken
     const t = sekundenSeitStart();
@@ -1033,7 +1033,7 @@ export function baueSpiel({ welt, dennis, jonny, waldo, torben, kumpels, fz, seg
     if (hand.item) { ui.hinweis(`Du hast schon ${hand.item.cfg.name} in der Hand.`); return; }
     // dieselben detaillierten Modelle wie im Laden (landschaft.js)
     const obj = art === 'eier' ? eierKartonModell() : art === 'kaese' ? kaeseModell() : mettendenModell();
-    obj.userData.interaktiv = { id: art, name: art === 'eier' ? 'Landeier' : art === 'kaese' ? 'Käse' : 'Mettenden', station: null };
+    obj.userData.interaktiv = { id: art, name: art === 'eier' ? 'Eier' : art === 'kaese' ? 'Käse' : 'Mettenden', station: null };
     hand.nimm(art, obj);
     handleisteZeigen();
     const eintrag = art === 'eier' ? '10 Eier' : art === 'kaese' ? '1 Stück Käse' : '3 Mettenden';

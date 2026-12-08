@@ -20,6 +20,13 @@ import { setzeVideoLautstaerke } from './clips.js';
 import { dennisMini } from './gesicht.js';
 import * as ui from './ui.js';
 
+// Texte übernehmen (Joel, Sheet): bei diesen Objekten kein Name beim Drüberfahren. Sie bleiben anklickbar, Menüs unverändert.
+const OHNE_HOVER_NAME = new Set(['carport', 'muelltonnen', 'feuerschale', 'schild_reich', 'schild_rad', 'schild_privat', 'schild_vorsicht',
+  'briefkasten', 'sb_mettenden', 'sb_liste', 'sb_kasse', 'kuh', 'huhn', 'schild_landeier', 'carportHinten', 'schrott', 'treckerreifen',
+  'kicker', 'betonmischer', 'ventilator', 'mofa', 'gitterbox', 'schrauben', 'stepper', 'stromwuerfel', 'hintertuer', 'kuehlschrank',
+  'wasserhahn', 'halter', 'kloTuer', 'toilette', 'dusche', 'waschbecken', 'palettenSchild', 'schlupfPlatz', 'schlupfZettel', 'sieb',
+  'muellStueck']);
+
 const canvas = document.getElementById('welt');
 const handy = matchMedia('(pointer: coarse)').matches;
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: !handy || devicePixelRatio < 2, powerPreference: 'high-performance' });
@@ -62,7 +69,7 @@ const steuerung = baueSteuerung(kamera, canvas, {
   dennisPosition: () => dennis.position,
   // Jonny, Waldo, Torben, Kumpels: man läuft nicht durch sie durch (nur wenn sie da sind und zu Fuß)
   figuren: () => [jonny, waldo, torben, ...Object.values(kumpels.alle || {})].filter((f) => f.wurzel && f.wurzel.visible && f.wurzel.parent === scene).map((f) => f.wurzel.position),
-}, (t) => spiel && spiel.klick(t), (t, x, y) => ui.hoverName(t ? t.info.name : '', x, y));
+}, (t) => spiel && spiel.klick(t), (t, x, y) => ui.hoverName(t && !OHNE_HOVER_NAME.has(t.info.id) ? t.info.name : '', x, y));
 
 const s = STATIONEN.eingang;
 steuerung.setze(s.pos, s.blick);

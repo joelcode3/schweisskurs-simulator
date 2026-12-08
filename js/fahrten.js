@@ -164,7 +164,7 @@ export function baueFahrten(c) {
           w.position.set(p.x + (Math.random() - 0.5) * 1.2, gelaendeHoehe(p.x, p.z) + 0.02, p.z + (Math.random() - 0.5) * 1.2);
           w.rotation.set(0, Math.random() * 6, 0);
           w.scale.setScalar(1.0);
-          w.userData.interaktiv = { id: 'wurst', name: 'Mettwurst', station: null };
+          w.userData.interaktiv = { id: 'wurst', name: 'Mettenden', station: null };
           scene.add(w);
         }
       }
