@@ -446,7 +446,8 @@ export function alleSaetze() {
   const liste = [];
   (function sammeln(wert, pfad) {
     if (typeof wert === 'string') liste.push({ id: pfad, text: wert });
-    else if (Array.isArray(wert)) wert.forEach((t, i) => liste.push({ id: `${pfad}.${i + 1}`, text: t }));
+    // verschachtelte Listen (Telefonate: Gespräch G, Zeile Z) werden zu „telefon.G.Z“ (Paket Dennis-Aufnahmen 2)
+    else if (Array.isArray(wert)) wert.forEach((t, i) => (Array.isArray(t) ? t.forEach((z, k) => liste.push({ id: `${pfad}.${i + 1}.${k + 1}`, text: z })) : liste.push({ id: `${pfad}.${i + 1}`, text: t })));
     else for (const [k, v] of Object.entries(wert)) sammeln(v, pfad ? `${pfad}.${k}` : k);
   })(DENNIS, '');
   return liste;
