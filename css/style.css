@@ -925,6 +925,7 @@ button { font: inherit; color: inherit; }
 
 /* Feste Lob-Sprechblase rechts (letztes Lob bleibt stehen) */
 #lobblase {
+  transition: opacity 0.35s linear; /* Paket Dennis Hörweite: weiches Ein-/Ausblenden nach Entfernung */
   position: absolute;
   right: var(--rand-rechts);
   top: 50%;

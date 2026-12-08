@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { STATIONEN, AUGENHOEHE } from './world.js';
 import { FELDWEG, inHindernis } from './draussen.js';
 import { bereich, freierPunkt, wegNach } from './wege.js';
+import { hoeren } from './hoerweite.js';
 import { eierKartonModell, mettendenModell, kaeseModell } from './landschaft.js';
 import { setze } from './toon.js';
 import { auftritt, hatClip, buehneBelegt } from './clips.js';
@@ -496,6 +497,24 @@ export function baueSpiel({ welt, dennis, jonny, waldo, torben, kumpels, fz, seg
   function sprechLautstaerke() {
     return lautstaerkeNachAbstand(8);
   }
+  // Paket „Dennis Hörweite“: Dennis draußen hört man nur bis ca. 30 m, Gebäude dazwischen dämpfen (Regel in hoerweite.js)
+  function dennisDraussen() { return dennis.wurzel.visible && bereich(dennis.position.x, dennis.position.z) === 'draussen'; }
+  function hoerGain() { return hoeren(kamera.position, dennis.position).gain; }
+  // Während eines Satzes draußen: Lautstärke und Sprechblase laufend nach Entfernung; mit etwas Hysterese an der Grenze
+  function hoerBegleiten(t, text, ende) {
+    let sichtbar = null, laeuft = true;
+    const schritt = () => {
+      if (!laeuft) return;
+      if (!dennisDraussen()) { t.lautstaerke?.(sprechLautstaerke()); ui.blasenDeckkraft(1, text); return; }
+      const g = hoerGain();
+      t.lautstaerke?.(Math.min(1.15, 0.95 * g));
+      sichtbar = sichtbar === null ? g > 0.03 : sichtbar ? g > 0.015 : g > 0.045;
+      ui.blasenDeckkraft(sichtbar ? Math.min(1, 0.15 + g * 2.2) : 0, text);
+    };
+    schritt();
+    const uhr = setInterval(schritt, 100);
+    ende.then(() => { laeuft = false; clearInterval(uhr); });
+  }
   // Alles, was Dennis sagt, kommt nacheinander, nie gleichzeitig. Wichtigkeit (prio):
   //   2 = von uns provoziert (Fehler, Reaktionen), 1 = Ereignis (Klo, Feuer, Hüfte), 0 = nebenbei (Was los, Jammern, Mittag)
   // Wichtiges kommt zuerst; läuft gerade etwas Nebensächliches (auch Gemurmel), wird es kurz ausgeblendet.
@@ -540,7 +559,8 @@ export function baueSpiel({ welt, dennis, jonny, waldo, torben, kumpels, fz, seg
     if (dennis.modus === 'tanzen' && !beimTanzen) { if (e.prio > 0) { z.tanzGestoert = true; dennis.setzeModus('normal'); } else return; }
     // N4: ist man weit weg (draußen, anderer Bereich), redet Dennis nicht ins Leere: Nebensächliches und Ereignis-Sprüche
     // fallen weg (keine Sprechblase, kein Gebrabbel). Nur Wichtiges (prio 2, z. B. Reaktion auf einen Fehler) kommt noch.
-    if (e.prio < 2 && !spielerNah() && !e.optionen.immer) return;
+    // Draußen gilt stattdessen die Hörweite (unten): leise bzw. unsichtbar, je nach Entfernung und Gebäuden dazwischen
+    if (e.prio < 2 && !spielerNah() && !e.optionen.immer && !dennisDraussen()) return;
     // Beim Hula-Hoop nur „hello fresh“: Nebensächliches fällt weg, Wichtiges wartet
     if (z.hula) {
       if (e.prio < 2) return;
@@ -565,7 +585,9 @@ export function baueSpiel({ welt, dennis, jonny, waldo, torben, kumpels, fz, seg
     }
     stimmeJetzt = t;
     if (e.optionen.blase !== false) ui.sprechzeile(text, dauer, sauer);
-    await Promise.race([t.fertig, warte(15000), e.abbruch]);
+    const satzEnde = Promise.race([t.fertig, warte(15000), e.abbruch]);
+    if (dennisDraussen()) hoerBegleiten(t, e.optionen.blase !== false ? text : null, satzEnde);
+    await satzEnde;
     if (stimmeJetzt === t) stimmeJetzt = null;
     await warte(250);
   }
@@ -3283,6 +3305,7 @@ export function baueSpiel({ welt, dennis, jonny, waldo, torben, kumpels, fz, seg
   let letzterMurmel = -1;
   // Je näher, desto lauter; auch in der hintersten Ecke noch hörbar (größere Reichweite = lauter aus der Ferne)
   function lautstaerkeNachAbstand(reichweite = 5.5) {
+    if (dennisDraussen()) return Math.min(1.15, 0.95 * hoerGain());
     const d = Math.hypot(kamera.position.x - dennis.position.x, kamera.position.z - dennis.position.z);
     // N4: weit weg (anderer Bereich oder über 14 m) wird Dennis leiser und ab 20 m ganz still (vorher blieb ein Rest von 0,3)
     const boden = !spielerNah() ? Math.max(0, 0.3 * (1 - (d - 8) / 12)) : reichweite >= 8 ? 0.3 : 0.2;
