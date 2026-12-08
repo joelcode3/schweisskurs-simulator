@@ -43,12 +43,19 @@ export const FX_LISTE = {
   '0032': 'Rohrbruch spritzt', '0033': 'Grill brutzelt', '0035': 'Bier zischt auf Glut', '0036': 'Schritte auf Kies',
   '0037': 'Schritte Werkstatt', '0040': 'Akkuschrauber', '0041': 'Kühlschrank öffnen', '0045': 'Hoflader-Hydraulik',
   '0047': 'Segway surrt', '0049': 'Pömpel gluckert', '0060': 'Bremsenreiniger sprühen', '0061': 'Stichflamme',
+  '0063': 'Explosion',
+  // Grill-Sound 2: schon im Ordner, aber noch nicht im Spiel eingebaut (nur Sound-Test T146)
+  '0002': '(noch nicht eingebaut)', '0003': '(noch nicht eingebaut)', '0008': '(noch nicht eingebaut)', '0053': '(noch nicht eingebaut)',
+  '0055': '(noch nicht eingebaut)', '0062': '(noch nicht eingebaut)',
 };
 const fxPuffer = {};       // Nummer -> AudioBuffer (nur wenn geladen)
 const fxStatus = {};       // Nummer -> 'laedt' | 'da' | 'fehlt'
-function fxLaden() {
+const nichtEingebaut = (nr) => FX_LISTE[nr].startsWith('(noch nicht eingebaut)');
+// alle = auch die noch nicht eingebauten (nur für den Sound-Test T146, sonst unnötige Ladezeit)
+export function fxLaden(alle = false) {
+  if (!ctx) return;
   for (const nr of Object.keys(FX_LISTE)) {
-    if (fxStatus[nr]) continue;
+    if (fxStatus[nr] || (!alle && nichtEingebaut(nr))) continue;
     fxStatus[nr] = 'laedt';
     fetch(`assets/fx/${nr}.m4a`)
       .then((r) => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })

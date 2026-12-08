@@ -4176,7 +4176,7 @@ export function grillSpiel({ anzahl = 3 } = {}) {
         // nach dem WUSCH brennt es runter auf die Glut
         if (anzErgebnis && !wusch) {
           if (anzErgebnis === 'puff') { anzErgebnis = null; menge = 0; sagen('Das war zu wenig. Nochmal einsprühen!', 2.6); }
-          else { phase = 'saeubern'; glut = anzErgebnis === 'zuviel' ? 0.95 : 0.75; sagen('Brennt! Jetzt die alte Wurst runterkicken!', 3); blip(700, 0.08); }
+          else { phase = 'saeubern'; glut = anzErgebnis === 'zuviel' ? 0.95 : 0.75; sagen('Brennt! Jetzt die alte Wurst runterkicken!', 3); } // Grill-Sound 2: Pieps hier entfernt (Joel)
         }
       } else if (phase === 'saeubern') {
         // alte Wurst rutscht mit Schwung weiter (Rost bremst), fällt über den Rand
@@ -4319,9 +4319,16 @@ export function grillSpiel({ anzahl = 3 } = {}) {
     if (menge < 0.05) { sagen('Erst Bremsenreiniger aufs Holz sprühen (Maus halten).', 2); return; }
     // Paket Sounds: 0061 Stichflamme, Lautstärke nach Stärke, nur so lange wie die Feuerwolke (sonst wie bisher)
     const wuschTon = (l, bis, hoch, lang, lt) => { if (!fxEinmal('0061', l, { bis })) blip(hoch, lang, lt); };
+    // Grill-Sound 2: 0063 Explosion 2 s nach dem Zünden, nur bei Stichflamme und Feuerball (nicht beim Puff). Läuft über
+    // die Minispiel-Töne: wird das Spiel vorher geschlossen (Abbrechen, Weiter), kommt sie nicht mehr bzw. hört sofort auf.
+    const explosion = (l) => {
+      let griff = null;
+      const uhr = setTimeout(() => { griff = fxEinmal('0063', l) || null; }, 2000);
+      merken({ stopp() { clearTimeout(uhr); if (griff) griff.stopp(); } });
+    };
     if (menge < 0.45) { anzErgebnis = 'puff'; wusch = 0.7; wuschStaerke = 0.35; wuschTon(0.35, 1.0, 220, 0.15, 0.1); }
-    else if (menge <= 0.85) { anzErgebnis = 'gut'; wusch = 1.6; wuschStaerke = 1; wuschTon(0.8, 2.0, 90, 0.4, 0.3); }
-    else { anzErgebnis = 'zuviel'; wusch = 2.2; wuschStaerke = 1.7; wuschTon(1.0, 2.7, 60, 0.6, 0.4); fehlerDazu('Augenbrauen angesengt', 'WUUUSCH! Viel zu viel! Augenbrauen sind weg.'); }
+    else if (menge <= 0.85) { anzErgebnis = 'gut'; wusch = 1.6; wuschStaerke = 1; wuschTon(0.8, 2.0, 90, 0.4, 0.3); explosion(0.8); }
+    else { anzErgebnis = 'zuviel'; wusch = 2.2; wuschStaerke = 1.7; wuschTon(1.0, 2.7, 60, 0.6, 0.4); explosion(1.0); fehlerDazu('Augenbrauen angesengt', 'WUUUSCH! Viel zu viel! Augenbrauen sind weg.'); }
     sprueht = false;
   }
   function ueberPappe(q) { return Math.abs(q.x - PAPPE.x) < PAPPE.b / 2 + 0.02 && Math.abs(q.y - PAPPE.y) < PAPPE.h / 2 + 0.02; }
