@@ -350,6 +350,43 @@ export function baueTestMenue({ spiel, welt, kamera, steuerung, fahrten, fz }) {
   const nichtBeimFahren = () => (fahrten?.faehrt ? 'Erst aussteigen (E)' : null);
   knopf('T94', 'Platz hinten: vor die Hintertür', springen([-2.9, -5.3], [-3.0, -16.0]), { sperre: nichtBeimFahren });
 
+  // Paket Sounds: alle Aufnahmen (assets/fx) zum Anhören, je Zeile Nummer, Name, Ladezustand
+  ueberschrift('Sounds');
+  let soundFeld = null;
+  knopf('T146', 'Sound-Test: alle FX-Sounds anhören (an/aus)', async () => {
+    if (soundFeld) { soundFeld.aus(); soundFeld = null; return; }
+    const A = await import('./audio.js');
+    A.audioStart();
+    const box = document.createElement('div');
+    box.style.cssText = 'position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:99999;background:rgba(20,20,22,0.92);color:#fff;'
+      + 'font:13px/1.3 system-ui,sans-serif;padding:8px 10px;border-radius:8px;max-height:80vh;overflow:auto;min-width:340px;';
+    box.innerHTML = '<b>Sound-Test (assets/fx)</b><div style="opacity:.7;margin:2px 0 6px">Klick = von vorn abspielen, nochmal = stopp</div>';
+    const liste = document.createElement('div'); box.appendChild(liste);
+    for (const ev of ['pointerdown', 'keydown', 'click']) box.addEventListener(ev, (e) => e.stopPropagation());
+    document.body.appendChild(box);
+    let laeuft = null;
+    const zeilen = Object.entries(A.FX_LISTE).map(([nr, name]) => {
+      const b = document.createElement('button'); b.type = 'button';
+      b.style.cssText = 'display:flex;gap:8px;width:100%;text-align:left;margin:2px 0;padding:4px 6px;border-radius:5px;border:1px solid #444;background:#2b2d31;color:#fff;cursor:pointer;font:inherit;';
+      const zustand = document.createElement('span'); zustand.style.cssText = 'margin-left:auto;opacity:.7;';
+      b.innerHTML = `<span style="font-family:monospace">${nr}</span><span>${name}</span>`; b.appendChild(zustand);
+      b.addEventListener('click', () => {
+        if (laeuft && laeuft.nr === nr) { laeuft.griff.stopp(); laeuft = null; return; }
+        if (laeuft) laeuft.griff.stopp();
+        const griff = A.fxEinmal(nr, 0.9);
+        laeuft = griff ? { nr, griff } : null;
+        if (griff) setTimeout(() => { if (laeuft?.griff === griff) laeuft = null; }, griff.dauer * 1000 + 100);
+      });
+      liste.appendChild(b);
+      return { nr, zustand };
+    });
+    const takt = setInterval(() => {
+      const st = A.fxZustand();
+      for (const zl of zeilen) zl.zustand.textContent = { da: (laeuft?.nr === zl.nr ? 'spielt' : 'geladen'), laedt: 'lädt ...', fehlt: 'FEHLT / nicht abspielbar' }[st[zl.nr]] || '?';
+    }, 300);
+    soundFeld = { aus() { clearInterval(takt); if (laeuft) laeuft.griff.stopp(); box.remove(); } };
+  }, { laeuft: () => !!soundFeld });
+
   // Korrekturen 1: Rechtsklick im Vollbild geht in Safari nicht (in Chromium nicht nachstellbar). Das Protokoll zeigt oben
   // im Bild, was der Browser bei Klicks, Rechtsklick, Maus fangen und Vollbild wirklich meldet.
   ueberschrift('Diagnose');

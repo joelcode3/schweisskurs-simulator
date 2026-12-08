@@ -7,7 +7,7 @@ import { eierKartonModell, mettendenModell, kaeseModell } from './landschaft.js'
 import { setze } from './toon.js';
 import { auftritt, hatClip, buehneBelegt } from './clips.js';
 import { pfadSpiel, schlackeSpiel, hulaSpiel, DENNIS_HULA_REKORD, ventilSpiel, spuelSpiel, anzeichnenSpiel, lackierSpiel, bitsatzSpiel, akkuschrauberSpiel, siebSpiel, kaffeeSpiel, rohrSpiel, leiterSpiel, spanngurtSpiel, pumpeSpiel, poempelSpiel, fingerSpiel } from './minispiele.js';
-import { bierAuf, blip, kratzen, jingle, klonk as klonkRoh, brummeln, dauer as dauerTon, technoAn, technoAus, technoBeat, spuelTon, mampfen, klick as schalterKlick, stimmeAbspielen, stimmenVorladen, husten, gertenKlatsch } from './audio.js';
+import { bierAuf, blip, kratzen, jingle, klonk as klonkRoh, brummeln, dauer as dauerTon, technoAn, technoAus, technoBeat, spuelTon, mampfen, klick as schalterKlick, stimmeAbspielen, stimmenVorladen, husten, gertenKlatsch, fxEinmal, fxDauer } from './audio.js';
 import * as ui from './ui.js';
 import { DENNIS, JONNY, WALDO, TORBEN, KUMPEL, satzId, DAVID } from './texte.js';
 import { SYMBOL } from './gesicht.js';
@@ -1806,7 +1806,7 @@ export function baueSpiel({ welt, dennis, jonny, waldo, torben, kumpels, fz, seg
     await Promise.race([jonny.gehZu(KUEHLSCHRANK_VOR.x, KUEHLSCHRANK_VOR.z, 1.3), warte(9000)]);
     jonny.dreheZu(welt.objekte.kuehlschrank.position);
     welt.kuehlschrank(true);
-    klonk(0.2);
+    if (!fxEinmal('0041', 0.7)) klonk(0.2); // Paket Sounds: 0041 Kühlschrank öffnen
     await warte(900);
     jonny.bier(true);
     bierAuf();
@@ -3483,7 +3483,7 @@ export function baueSpiel({ welt, dennis, jonny, waldo, torben, kumpels, fz, seg
     if (z.feuerGrund === 'kippe') { jonny.rauchen(false); z.jonnyRaucht = false; z.jonnyNaechsteKippe = sekundenSeitStart() + 90; setTimeout(() => ui.jonnySagt(sag(JONNY.feuer)), 6000); }
     z.feuerSeit = sekundenSeitStart();
     welt.feuer(true);
-    feuerTon = dauerTon('schweissen');
+    feuerTon = dauerTon('schweissen', 1, { fx: '0030', fxLautst: 0.7 }); // Paket Sounds: 0030 Feuer knistert
     feuerTon.staerke(0.35);
     ui.hinweis('Es brennt! Der Mülleimer neben der Werkbank!');
     ui.warnung('feuer', true);
@@ -3533,7 +3533,7 @@ export function baueSpiel({ welt, dennis, jonny, waldo, torben, kumpels, fz, seg
     dennis.wurzel.rotation.y = Math.PI;
     const von = dennis.position.clone().add(new THREE.Vector3(0, 0.9, -0.3));
     welt.pulver(von, new THREE.Vector3(F.x, 0.6, F.z));
-    const zisch = dauerTon('gas');
+    const zisch = dauerTon('gas', 1, { fx: '0031', fxLautst: 0.8 }); // Paket Sounds: 0031 Löscher-Pulver
     await warte(1300);
     zisch.stopp();
     feuerAus();
@@ -3751,7 +3751,7 @@ export function baueSpiel({ welt, dennis, jonny, waldo, torben, kumpels, fz, seg
   let loeschLauf = null;
   function loeschStart() {
     if (loeschLauf || hand.item?.id !== 'feuerloescher') return;
-    loeschLauf = { ton: dauerTon('gas'), dauer: 0, feuer: 0, takt: 0, gemeckert: false };
+    loeschLauf = { ton: dauerTon('gas', 1, { fx: '0031', fxLautst: 0.8 }), dauer: 0, feuer: 0, takt: 0, gemeckert: false };
   }
   function loeschStopp() {
     if (!loeschLauf) return;
@@ -3850,7 +3850,7 @@ export function baueSpiel({ welt, dennis, jonny, waldo, torben, kumpels, fz, seg
     z.leckSeit = sekundenSeitStart();
     welt.leck(true);
     ui.warnung('wasser', true);
-    leckTon = dauerTon('wasser', 0.35);
+    leckTon = dauerTon('wasser', 0.35, { fx: '0032', fxLautst: 0.6 }); // Paket Sounds: 0032 Rohrbruch spritzt
     ui.hinweis('Wasserrohrbruch am Waschplatz! Rohrzange von der Werkzeugwand holen!', 4000);
     dennisSagt(sag(DENNIS.leck.ruf), true, { prio: 1 });
     // nach 22 s macht Dennis es selbst (nicht, während man gerade selbst am Rohr dreht)
@@ -3922,7 +3922,7 @@ export function baueSpiel({ welt, dennis, jonny, waldo, torben, kumpels, fz, seg
     const vorne = steuerung.blickRichtung();
     const von = kamera.position.clone().add(vorne.clone().multiplyScalar(0.5));
     von.y -= 0.35;
-    const zisch = dauerTon('gas');
+    const zisch = dauerTon('gas', 1, { fx: '0031', fxLautst: 0.8 }); // Paket Sounds: 0031 Löscher-Pulver
     setTimeout(() => zisch.stopp(), 1300);
     const zumFeuer = feuerPos.clone().sub(kamera.position);
     const feuerNah = z.feuer === 'brennt' && Math.hypot(zumFeuer.x, zumFeuer.z) < 3.2;
@@ -4433,7 +4433,7 @@ export function baueSpiel({ welt, dennis, jonny, waldo, torben, kumpels, fz, seg
         return ['Zettel: Spüldienst', `Spüldienst diese Woche: ${SPUELDIENST[sd.id]}. Ist der Kühlschrank voll mit Tassen, ${SPUELDIENST[sd.id]} ansprechen, wenn er da ist.`, []];
       case 'kuehlschrank':
         if (z.kuehlOffenSeit != null) return ['Kühlschrank', 'Steht sperrangelweit offen. Jonny natürlich.', [A('Zumachen', 'hand', kuehlschrankZu)]];
-        return ['Kühlschrank', 'Bier, Bier, Senf, Bier. Gehört Dennis. Jonny bedient sich trotzdem.', [A('Reinschauen', 'auge', () => { welt.kuehlschrank(true); setTimeout(() => welt.kuehlschrank(false), 1800); if (dennisSiehts()) dennisSagt(sag(DENNIS.kuehlschrank), false, { prio: 2 }); })]];
+        return ['Kühlschrank', 'Bier, Bier, Senf, Bier. Gehört Dennis. Jonny bedient sich trotzdem.', [A('Reinschauen', 'auge', () => { welt.kuehlschrank(true); fxEinmal('0041', 0.8); setTimeout(() => welt.kuehlschrank(false), 1800); if (dennisSiehts()) dennisSagt(sag(DENNIS.kuehlschrank), false, { prio: 2 }); })]];
       case 'bitsatz':
         if (z.bitsatz === 'sortiert') return ['Bitsatz', 'Ordentlich sortiert. Jedes Bit in seinem Fach.', []];
         return ['Bitsatz', 'Total durcheinander, die Hälfte liegt neben der Kassette.', [A('Bitsatz sortieren', 'werkzeug', bitsatzSortieren)]];
@@ -4538,7 +4538,7 @@ export function baueSpiel({ welt, dennis, jonny, waldo, torben, kumpels, fz, seg
         return ['Lühmanns Landeier', 'Frische Eier vom Hof. Wir dürfen anschreiben.', [A('10 Eier nehmen und anschreiben', 'hand', () => einkaufen('eier'))]];
       case 'sb_mettenden': {
         const ks = welt.draussen.landschaft.kuehlschrank;
-        if (!ks.istAuf) return ['Peters Kühlschrank', 'Hier gibt es Mettenden und Käse. Tür aufmachen und nachsehen.', [A('Tür öffnen', 'hand', () => { ks.auf(true); klonk(0.25); })]];
+        if (!ks.istAuf) return ['Peters Kühlschrank', 'Hier gibt es Mettenden und Käse. Tür aufmachen und nachsehen.', [A('Tür öffnen', 'hand', () => { ks.auf(true); if (!fxEinmal('0041', 0.8)) klonk(0.25); })]];
         return ['Peters Kühlschrank', 'Offen. Innen leuchtet es: Mettenden, geräuchert, und Käse. Dennis liebt beides.', [
           A('Mettenden nehmen und anschreiben', 'hand', () => einkaufen('mettenden')),
           A('Käse nehmen und anschreiben', 'hand', () => einkaufen('kaese')),
@@ -4929,6 +4929,22 @@ export function baueSpiel({ welt, dennis, jonny, waldo, torben, kumpels, fz, seg
     sekunden: sekundenSeitStart, ruhigeLage, buehneBelegt, zielMarken, andereEreignisse, handleisteZeigen, klonk, blip, warte });
 
 
+  // Paket Sounds: Schritte, solange man zu Fuß geht (0036 Kies draußen, 0037 Werkstatt/Bad drinnen), Schleife an
+  // zufälliger Stelle; Stehenbleiben, Fahren, Sitzen = still. Sprung (Testmenü, Teleport) zählt nicht als Gehen.
+  const schrittTon = { ton: null, nr: null, x: null, z: null, still: 0 };
+  function schrittUpdate(dt) {
+    const p = kamera.position;
+    const weg = schrittTon.x === null || dt <= 0 ? 0 : Math.hypot(p.x - schrittTon.x, p.z - schrittTon.z);
+    schrittTon.x = p.x; schrittTon.z = p.z;
+    const tempo = dt > 0 ? weg / dt : 0;
+    const geht = tempo > 0.6 && tempo < 8 && !fahrten.faehrt && !z.vorbei;
+    schrittTon.still = geht ? 0 : schrittTon.still + dt;
+    const nr = welt.istDraussen(p.x, p.z) ? '0036' : '0037';
+    if (schrittTon.ton && (schrittTon.still > 0.15 || nr !== schrittTon.nr)) { schrittTon.ton.stopp(); schrittTon.ton = null; }
+    if (geht && !schrittTon.ton) { schrittTon.ton = fxDauer(nr, nr === '0036' ? 0.45 : 0.4); schrittTon.nr = nr; }
+    if (schrittTon.ton) schrittTon.ton.pegel(tempo > 3 ? 1.25 : 1);
+  }
+
   return {
     zustand: z,
     klick,
@@ -4943,6 +4959,7 @@ export function baueSpiel({ welt, dennis, jonny, waldo, torben, kumpels, fz, seg
       spritzUpdate(dt);
       loeschUpdate(dt);
       fegeUpdate(dt);
+      schrittUpdate(dt);
       if (z.vorbei) return;
       fahrten.update();
       pritsche.update(dt);
