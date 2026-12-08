@@ -966,6 +966,7 @@ button { font: inherit; color: inherit; }
 #ton button {
   width: 34px;
   height: 34px;
+  padding: 0; /* Korrekturen 1: ohne Browser-Innenabstand sitzt das Icon genau mittig */
   display: grid;
   place-items: center;
   border-radius: 8px;

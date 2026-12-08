@@ -291,8 +291,10 @@ export function baueTestMenue({ spiel, welt, kamera, steuerung, fahrten, fz }) {
   const raus = () => { if (ft.aussteigen && fahrten?.faehrt) ft.aussteigen(); };
   knopf('T102', 'Jonas kommt (Eisen ist da)', () => me.jonasKommt(), { sperre: () => (mphase() !== 'aus' ? 'läuft schon (T110 zurücksetzen)' : null) });
   knopf('T103', 'Weidemann am Stahl, neuer Schlupf an der Gabel', () => me.test.testAmStahl(false));
-  knopf('T104', 'Minispiel Stangen ankoppeln (direkt, neu: Hau-Ruck mit Jonas)', mini(() => M.ankoppelSpiel()), { laeuft: titelEnthaelt('Stangen ankoppeln') });
-  knopf('T117', 'Minispiel Stangen ankoppeln, bisherige Version (zum Vergleich)', mini(() => M.ankoppelSpielKlassisch()), { laeuft: titelEnthaelt('Stangen ankoppeln') });
+  // Korrekturen 1: beide Versionen heißen gleich; unterscheiden am Erklärtext (nur die neue nennt Jonas)
+  const mitJonas = () => (document.querySelector('#minispiel-oben p')?.textContent || '').includes('Jonas');
+  knopf('T104', 'Minispiel Stangen ankoppeln (direkt, neu: Hau-Ruck mit Jonas)', mini(() => M.ankoppelSpiel()), { laeuft: () => titelEnthaelt('Stangen ankoppeln')() && mitJonas() });
+  knopf('T117', 'Minispiel Stangen ankoppeln, bisherige Version (zum Vergleich)', mini(() => M.ankoppelSpielKlassisch()), { laeuft: () => titelEnthaelt('Stangen ankoppeln')() && !mitJonas() });
   knopf('T105', 'Stangen hängen dran, am Hof (neuer Schlupf)', () => me.test.testHaengt(false, 'hof'));
   knopf('T106', 'Stangen hängen dran, kurz vor der Werkstatt (ALTER Schlupf: reißt)', () => me.test.testHaengt(true, 'feldweg'));
   knopf('T107', 'Stangen hängen dran, vor dem Metallcontainer', () => me.test.testHaengt(false, 'container'));
@@ -345,6 +347,45 @@ export function baueTestMenue({ spiel, welt, kamera, steuerung, fahrten, fz }) {
   const springen = (pos, blick) => () => { if (steuerung) steuerung.setze([pos[0], kamera.position.y, pos[1]], [blick[0], 1.2, blick[1]]); };
   const nichtBeimFahren = () => (fahrten?.faehrt ? 'Erst aussteigen (E)' : null);
   knopf('T94', 'Platz hinten: vor die Hintertür', springen([-2.9, -5.3], [-3.0, -16.0]), { sperre: nichtBeimFahren });
+
+  // Korrekturen 1: Rechtsklick im Vollbild geht in Safari nicht (in Chromium nicht nachstellbar). Das Protokoll zeigt oben
+  // im Bild, was der Browser bei Klicks, Rechtsklick, Maus fangen und Vollbild wirklich meldet.
+  ueberschrift('Diagnose');
+  let protokoll = null;
+  knopf('T144', 'Maus-Protokoll an/aus (Rechtsklick, Maus fangen, Vollbild)', () => {
+    if (protokoll) { protokoll.aus(); protokoll = null; return; }
+    const box = document.createElement('div');
+    box.style.cssText = 'position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:99999;pointer-events:none;'
+      + 'background:rgba(0,0,0,0.82);color:#fff;font:12px/1.35 monospace;padding:6px 10px;border-radius:6px;max-width:92vw;white-space:pre;';
+    document.body.appendChild(box);
+    const zeilen = [];
+    const t0 = performance.now();
+    const ziel = (e) => { const z = e.target; return z && z.id ? '#' + z.id : (z && z.tagName ? z.tagName.toLowerCase() : '?'); };
+    const L = (txt) => { zeilen.push(((performance.now() - t0) / 1000).toFixed(2) + 's ' + txt); while (zeilen.length > 14) zeilen.shift(); box.textContent = zeilen.join('\n'); };
+    const lauscher = [
+      ['pointerdown', (e) => L(`pointerdown Taste=${e.button} Art=${e.pointerType} ctrl=${e.ctrlKey} auf ${ziel(e)}`)],
+      ['mousedown', (e) => L(`mousedown Taste=${e.button} ctrl=${e.ctrlKey} auf ${ziel(e)}`)],
+      ['contextmenu', (e) => setTimeout(() => L(`contextmenu auf ${ziel(e)} verhindert=${e.defaultPrevented}`), 0)],
+      ['pointerlockchange', () => L('Maus gefangen: ' + (document.pointerLockElement ? 'JA (' + (document.pointerLockElement.id || document.pointerLockElement.tagName) + ')' : 'nein'))],
+      ['pointerlockerror', () => L('FEHLER: Browser verweigert Maus fangen (pointerlockerror)')],
+      ['fullscreenchange', () => L('Vollbild: ' + (document.fullscreenElement ? 'an' : 'aus'))],
+      ['webkitfullscreenchange', () => L('Vollbild (webkit): ' + (document.webkitFullscreenElement ? 'an' : 'aus'))],
+    ];
+    for (const [n, f] of lauscher) document.addEventListener(n, f, true);
+    // jede Anfrage „Maus fangen“ mitschreiben, samt Absage
+    const orig = HTMLCanvasElement.prototype.requestPointerLock;
+    HTMLCanvasElement.prototype.requestPointerLock = function (...a) {
+      L('Anfrage: Maus fangen');
+      try {
+        const r = orig.apply(this, a);
+        if (r && r.catch) r.catch((err) => L('Absage: ' + (err && (err.name + ' ' + err.message))));
+        return r;
+      } catch (err) { L('Absage (sofort): ' + (err && (err.name + ' ' + err.message))); throw err; }
+    };
+    L(navigator.userAgent.replace(/^Mozilla\/5\.0 /, ''));
+    L('Vollbild: ' + (document.fullscreenElement || document.webkitFullscreenElement ? 'an' : 'aus') + ', Maus gefangen: ' + (document.pointerLockElement ? 'ja' : 'nein'));
+    protokoll = { aus() { for (const [n, f] of lauscher) document.removeEventListener(n, f, true); HTMLCanvasElement.prototype.requestPointerLock = orig; box.remove(); } };
+  }, { laeuft: () => !!protokoll });
 
   ueberschrift('Puls und Zeit');
   knopf('T56', 'Puls auf 60 (tiefenentspannt)', () => t.setzeWut(0));
