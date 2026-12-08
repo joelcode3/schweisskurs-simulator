@@ -1096,7 +1096,7 @@ export function ventilSpiel() {
   const MAX_TEMPO = 9;
   const gasWolken = [];
   const { api, versprechen } = spielRahmen('Restgas ablassen',
-    'Handrad gedrückt halten und linksrum drehen (gegen den Uhrzeigersinn). Langsam! Warten, bis das Manometer auf null ist.', {
+    'Handrad gedrückt halten und linksrum drehen. Langsam! Warten, bis das Manometer auf null ist.', {
       beiGroesse(m) { mx = m.b / 2; my = m.h * 0.48; r = Math.min(m.b, m.h) * 0.2; },
       events: {
         pointerdown(e) { const p = zeigerPos(api.canvas, e); zieht = Math.atan2(p.y - my, p.x - mx); api.canvas.setPointerCapture?.(e.pointerId); },
@@ -1314,7 +1314,7 @@ export function spuelSpiel() {
       const ax = px + Math.sin(winkel) * fh * 0.56, ay = py - Math.cos(winkel) * fh * 0.56;
       for (const t of tropfen) { ctx.fillStyle = 'rgba(120,190,240,0.85)'; ctx.beginPath(); ctx.arc(ax + (t.vx - 90) * t.t * 0.4, ay + t.vy * t.t, 5, 0, Math.PI * 2); ctx.fill(); }
       // Anleitung je Phase
-      const tipp = { fuellen: 'Gedrückt halten = Wasser rein. Loslassen an der gelben Markierung.', schuetteln: 'Schütteln: abwechselnd A und D drücken (Handy: links und rechts tippen).', auskippen: 'Auskippen: Flasche greifen und nach rechts umkippen (ziehen).', fertig: 'Gespült!' }[phase];
+      const tipp = { fuellen: 'Gedrückt halten = Wasser rein. Loslassen an der gelben Markierung.', schuetteln: 'Schütteln: abwechselnd A und D drücken', auskippen: 'Auskippen: Flasche greifen und nach rechts umkippen (ziehen).', fertig: 'Gespült!' }[phase];
       textMitte(ctx, tipp, m.b / 2, f.y - 18, 18, '#ffe9a8');
       if (phase === 'schuetteln') balken(ctx, f.x, f.y + f.h + 30, f.b, 12, schuettel, '#4aa3df');
       if (phase === 'auskippen' || phase === 'fertig') balken(ctx, f.x, f.y + f.h + 30, f.b, 12, 1 - stand, '#ffc81e');
@@ -1456,7 +1456,7 @@ export function lackierSpiel() {
   const py = (v) => f.y + v * f.h;
   function bedeckt() { let n = 0; for (let i = 0; i < SP * ZE; i++) if (maske[i] && lack[i] >= 1) n++; return n / maskeZahl; }
   function qualitaet() { return Math.round(Math.max(0, Math.min(100, bedeckt() * 100 - nasen.length * 7))); }
-  const { api, versprechen } = spielRahmen('Ofen lackieren', 'Gedrückt halten = sprühen. Gleichmäßig über den ganzen Ofen fahren, bis alles mattschwarz ist. Nicht zu lange auf eine Stelle, sonst gibt es Lacknasen!', {
+  const { api, versprechen } = spielRahmen('Ofen lacken', 'Gedrückt halten = sprühen. Gleichmäßig über den ganzen Ofen fahren, bis alles gelackt ist. Nicht zu lange auf eine Stelle, sonst gibt es Lacknasen!', {
     beiGroesse(m) { f = flaeche(m); f = { x: f.x, y: f.y - m.h * 0.04, b: f.b, h: f.h * 1.18 }; },
     events: {
       pointerdown(e) { if (api.istFertig) return; spruehen = true; zeiger = zeigerPos(api.canvas, e); api.canvas.setPointerCapture?.(e.pointerId); },
@@ -1547,7 +1547,7 @@ export function lackierSpiel() {
         ctx.fillStyle = '#1d1d1f'; ctx.strokeStyle = '#111'; ctx.lineWidth = 3;
         ctx.beginPath(); ctx.roundRect(-20, -40, 40, 110, 6); ctx.fill(); ctx.stroke();
         ctx.fillStyle = '#ffc81e'; ctx.fillRect(-20, -5, 40, 30);
-        ctx.fillStyle = '#111'; ctx.font = 'bold 11px system-ui'; ctx.textAlign = 'center'; ctx.fillText('OFEN', 0, 9); ctx.fillText('LACK', 0, 21);
+        ctx.fillStyle = '#111'; ctx.font = 'bold 11px system-ui'; ctx.textAlign = 'center'; ctx.fillText('Ofenlack', 0, 15);
         ctx.fillStyle = '#e8e8e8'; ctx.fillRect(-9, -54, 18, 14); ctx.strokeRect(-9, -54, 18, 14);
         ctx.restore();
       }
@@ -1610,7 +1610,7 @@ export function bitsatzSpiel() {
     ctx.restore();
   }
   window.__bitsatz = { get bits() { return bits; }, get faecher() { return faecher; } }; // nur für Tests
-  const { api, versprechen } = spielRahmen('Bitsatz sortieren', 'Die Bits liegen wild durcheinander. Zieh jedes Bit in das passende Fach (Art und Größe stehen dran).', {
+  const { api, versprechen } = spielRahmen('Bitsatz sortieren', 'Klassiker, die Bits liegen wild durcheinander. Zieh jedes Bit in das passende Fach.', {
     beiGroesse(m) { const alt = f; f = flaeche(m); anordnen(); if (!alt) verteilen(); else for (const b of bits) { b.x = f.x + (b.x - alt.x) * (f.b / alt.b); b.y = f.y + (b.y - alt.y) * (f.h / alt.h); } },
     events: {
       pointerdown(e) {
@@ -1673,7 +1673,7 @@ export function akkuschrauberSpiel() {
   let zeiger = null, wischt = false;
   let zuSchrauben = [];
   let lupe, zungen = [], letzterKratzer = 0;
-  const tipp = { schrauben: 'Gehäuse aufmachen: auf jede der 4 Schrauben klicken.', trocknen: 'Wasser drin! Mit dem Lappen über die Tropfen wischen (gedrückt halten).', kontakte: 'Die Akku-Kontakte (Lupe) sind grün angelaufen: mit gedrückter Maus über den Grünspan kratzen, bis sie wieder glänzen.', zu: 'Wieder zuschrauben: alle 4 Schrauben anklicken.', fertig: 'Läuft wieder!' };
+  const tipp = { schrauben: 'Gehäuse aufmachen: auf jede der 4 Schrauben klicken.', trocknen: 'Wasser drin! Mit dem Lappen über die Tropfen wischen (gedrückt halten).', kontakte: 'Die Akku-Kontakte sind grün angelaufen: mit gedrückter Maus über den Grünspan kratzen, bis sie wieder glänzen.', zu: 'Wieder zuschrauben: alle 4 Schrauben anklicken.', fertig: 'Läuft wieder!' };
   function bauen() {
     const cx = f.x + f.b * 0.5, cy = f.y + f.h * 0.45;
     schrauben = [[-0.2, -0.2], [0.18, -0.22], [-0.05, 0.12], [0.02, 0.38]].map(([dx, dy]) => ({ x: cx + dx * f.b, y: cy + dy * f.h, raus: false }));
@@ -1707,7 +1707,7 @@ export function akkuschrauberSpiel() {
     } else if (phase === 'kontakte') kratzen(p, 0.35);
   }
   window.__akku = { get phase() { return phase; }, get schrauben() { return schrauben; }, get tropfen() { return tropfen; }, get rost() { return rost; } }; // nur für Tests
-  const { api, versprechen } = spielRahmen('Akkuschrauber reparieren', 'Waldos Akkuschrauber lag im Regen. Aufschrauben, trocknen, Kontakte säubern, zuschrauben.', {
+  const { api, versprechen } = spielRahmen('Akkuschrauber reparieren', 'Wer hat den Schrauber schon wieder im Regen liegen lassen? Aufschrauben, trocknen, Kontakte säubern, zuschrauben.', {
     beiGroesse(m) { f = flaeche(m); bauen(); },
     events: {
       pointerdown(e) { const p = zeigerPos(api.canvas, e); zeiger = p; wischt = true; klickAuf(p); },
@@ -2324,7 +2324,7 @@ export function kaffeeSpiel() {
   const meld = (t) => { meldung = t; meldungZeit = 1.8; };
   const ZIEL = [0.78, 0.92];
   const drin = (p, b) => p.x > b.x && p.x < b.x + b.b && p.y > b.y && p.y < b.y + b.h;
-  const { api, versprechen } = spielRahmen('Kaffee kochen', 'Filterkaffee, wie Dennis ihn mag: alten Filter raus, neuen rein, drei Löffel Pulver, Wasser bis zur Markierung, einschalten.', {
+  const { api, versprechen } = spielRahmen('Kaffee kochen', 'Filterkaffee. Schwarz, wie Dennis ihn mag: alten Filter raus, neuen rein, drei Löffel Pulver, Wasser bis zur Markierung, einschalten.', {
     beiGroesse(m) {
       f = flaeche(m);
       const mm = { x: f.x + f.b * 0.38, y: f.y + f.h * 0.02, b: f.b * 0.3, h: f.h * 0.96 };
@@ -2349,7 +2349,7 @@ export function kaffeeSpiel() {
           if (drin(p, { x: M.dose.x - 20, y: M.dose.y - 50, b: M.dose.b + 40, h: M.dose.h + 50 })) {
             loeffel++; loeffelAnim = 0.6; klonk(0.15);
             if (loeffel === 3) meld('Drei Löffel. Perfekt. Jetzt Korb zuklappen.');
-            if (loeffel === 5) meld('Fünf?! Das wird Teer.');
+            if (loeffel === 5) meld('Fünf?! Der wird stark.');
           } else if (loeffel >= 1 && drin(p, M.korb)) { phase = 'wasser'; klonk(0.3); meld(loeffel < 3 ? 'Etwas dünn ... na gut.' : 'Jetzt Wasser in den Tank!'); }
         } else if (phase === 'wasser' && drin(p, M.hahnKanne)) haelt = true;
         else if (phase === 'knopf' && Math.hypot(p.x - M.knopf.x, p.y - M.knopf.y) < M.knopf.r * 1.6) { phase = 'bruehen'; blip(700, 0.1); }
@@ -2361,7 +2361,7 @@ export function kaffeeSpiel() {
           if (drin({ x: zx, y: zy }, { x: M.muell.x - 20, y: M.muell.y - 60, b: M.muell.b + 40, h: M.muell.h + 60 })) { phase = 'neu'; altImMuell = 0.5; klonk(0.25); meld('Weg mit dem alten Satz.'); }
           else meld('Der alte Filter kommt in den Mülleimer (links).');
         } else if (zieht === 'neu') {
-          if (drin({ x: zx, y: zy }, { x: M.korb.x - 30, y: M.korb.y - 30, b: M.korb.b + 60, h: M.korb.h + 60 })) { phase = 'pulver'; blip(600, 0.05); meld('Neuer Filter drin. Jetzt Pulver (Dose rechts).'); }
+          if (drin({ x: zx, y: zy }, { x: M.korb.x - 30, y: M.korb.y - 30, b: M.korb.b + 60, h: M.korb.h + 60 })) { phase = 'pulver'; blip(600, 0.05); meld('Neuer Filter drin. Jetzt der Kaffee (Dose rechts).'); }
           else meld('Den Filter in den Korb oben an der Maschine ziehen.');
         }
         zieht = null;
@@ -2488,7 +2488,7 @@ export function rohrSpiel() {
   const verlauf = []; // [Zeit, Winkel] der letzten 0,3 s
   let ton = dauer('wasser', 0.5, { fx: '0032', fxLautst: 0.6 }); // Paket Sounds: 0032 Rohrbruch spritzt
   const tropfen = [];
-  const { api, versprechen } = spielRahmen('Rohr abdichten', 'Erst Teflonband ums Gewinde wickeln (im Kreis ziehen), dann Rohrzange ansetzen (anklicken) und gefühlvoll rechtsrum festdrehen.', {
+  const { api, versprechen } = spielRahmen('Rohrbruch fixen', 'Erst Teflonband ums Gewinde wickeln (im Kreis ziehen), dann Rohrzange ansetzen (anklicken) und gefühlvoll rechtsrum festdrehen.', {
     beiGroesse(m) { f = flaeche(m); mx = m.b / 2; my = f.y + f.h * 0.5; r = Math.min(f.b, f.h) * 0.32; },
     events: {
       pointerdown(e) {
@@ -2589,7 +2589,7 @@ export function leiterSpiel() {
   const tasten = new Set();
   const r = (() => { let q = 7; return () => { q = (q * 1664525 + 1013904223) >>> 0; return q / 4294967296; }; })();
   let stoss = 0, stossZiel = 0;
-  const { api, versprechen } = spielRahmen('Räuberleiter', 'Jonny macht dir die Räuberleiter. Mit A/D (oder Maus links/rechts) das Gleichgewicht halten. Ruhig stehen = nach der Leiter greifen.', {
+  const { api, versprechen } = spielRahmen('Räuberleiter', 'Jonny macht dir die Räuberleiter. Mit A/D das Gleichgewicht halten. Ruhig stehen = nach der Leiter greifen.', {
     beiGroesse(m) { f = flaeche(m); },
     events: {
       keydown(e) { const k = e.key.toLowerCase(); if (['a', 'd', 'arrowleft', 'arrowright'].includes(k)) { tasten.add(k); e.preventDefault(); } },
@@ -2765,7 +2765,7 @@ export function poempelSpiel() {
       pointerdown(e) {
         const p = zeigerPos(api.canvas, e);
         if (spuelBereit && !spuel && kasten && p.x > kasten.x - 12 && p.x < kasten.x + kasten.b + 12 && p.y > kasten.y - 12 && p.y < kasten.y + kasten.h + 12) {
-          spuel = 0.001; klonk(0.15); spuelTon(0.8); meld('Rauscht ...'); return;
+          spuel = 0.001; klonk(0.15); spuelTon(0.8); return; // Texte übernehmen (Sheet 71): Meldung „Rauscht ...“ nicht mehr anzeigen
         }
         if (spuelBereit && !spuel) { meld('Oben links auf den Spülkasten klicken!'); return; }
         if (api.istFertig || ablaufen) return;
@@ -3000,7 +3000,7 @@ export function fingerSpiel() {
         if (!blut.length) { phase = 'druecken'; druckGriff = false; meld('Sauber! Maus los, dann neu fest auf die Wunde drücken und halten.'); }
       } else if (phase === 'druecken') {
         if (maus && druckGriff && Math.hypot(px - fx, py - fy) < 60) druck = Math.min(1, druck + dt / 2.5);
-        if (druck >= 1) { phase = 'wickeln'; maus = false; meld('Blutung steht. Jetzt den Verband im Kreis herumwickeln.'); blip(660, 0.08); }
+        if (druck >= 1) { phase = 'wickeln'; maus = false; meld('Blutung gestoppt. Jetzt den Verband im Kreis herumwickeln.'); blip(660, 0.08); }
       } else if (phase === 'wickeln') {
         tempo *= Math.pow(0.02, dt);
         const radS = tempo / 4 * 3.9;
@@ -3138,7 +3138,7 @@ export function pritscheSpiel() {
     { id: 'grill', name: 'Kühlergrill', u: 0.5, v: 0.52 },
   ];
   document.body.dataset.vollbild = '1'; // deckt alles: 3D-Welt pausiert (main.js)
-  const { api, versprechen } = spielRahmen('Pritsche bergen', 'Gabel vorsichtig anheben (W oder Maus gedrückt halten, S senkt), beim Kippen gegenhalten (S oder rechte Maustaste), dann den Schlupf auf die Abschleppöse ziehen. Grob = es geht noch mehr kaputt.', {
+  const { api, versprechen } = spielRahmen('Pritsche abschleppen', 'Gabel vorsichtig anheben (W gedrückt halten), beim Kippen gegenhalten (S drücken), dann den Schlupf auf die Abschleppöse ziehen. Grob = es geht noch mehr kaputt.', {
     beiGroesse(m) { f = flaeche(m); },
     events: {
       keydown(e) { const k = e.key.toLowerCase(); if (['w', 's', 'arrowup', 'arrowdown'].includes(k)) { tasten.add(k); e.preventDefault(); } },
@@ -3156,7 +3156,7 @@ export function pritscheSpiel() {
           zieht = false;
           const t = ZIELE.map((z) => ({ z, d: Math.hypot(schlaufe.x - zx(z), schlaufe.y - zy(z)) })).sort((a, b) => a.d - b.d)[0];
           if (t.d < 34) {
-            if (t.z.gut) { phase = 'fertig'; blip(880, 0.15); sagen('Schlupf sitzt an der Öse.', 3); api.fertig({ schaeden: [...schaeden] }); }
+            if (t.z.gut) { phase = 'fertig'; blip(880, 0.15); sagen('Schlupf sitzt!', 3); api.fertig({ schaeden: [...schaeden] }); }
             else {
               if (t.z.id === 'stossstange') schaden('Stoßstange', 'Nicht an die Stoßstange! Die reißt doch ab. Ab an die Öse.');
               else if (t.z.id === 'spurstange') schaden('Spurstange', 'Die Spurstange! Jetzt ist die Lenkung krumm. An die Öse!');
@@ -3191,7 +3191,7 @@ export function pritscheSpiel() {
           winkel = 0;
           const v = -w;
           if (v > 58) { schaden('Ölwanne', 'Rumms! Viel zu hart aufgesetzt, die Ölwanne ist gerissen.'); if (v > 85) schaden('Achse', 'Und die Achse hat auch was abgekriegt.'); }
-          else if (v > 40) sagen('Etwas hart, aber hält.');
+          else if (v > 40) sagen('Naja, wird schon halten');
           else sagen('Sauber aufgesetzt!');
           klonk(Math.min(1, v / 80));
           phase = 'schlupf';
@@ -3523,7 +3523,7 @@ export function ankoppelSpiel({ alt = false } = {}) {
     sagen('Abgesetzt. Nochmal: Hau-Ruck mit Jonas.', 2.5);
   }
   document.body.dataset.vollbild = '1';
-  const { api, versprechen } = spielRahmen('Stangen ankoppeln', 'Zu zweit wie bei der Räuberleiter: Jonas hebelt ein Ende hoch (im grünen Feld klicken oder Leertaste: RUCK!), du fädelst den Schlupf drunter (an die Stelle klicken, oder Maus gedrückt ziehen bzw. A/D und loslassen = ansetzen). Den Schwerpunkt spürt nur Jonas. Dann mit W (oder Maus halten) einhängen.', {
+  const { api, versprechen } = spielRahmen('Stahl', 'Zu zweit wie bei der Räuberleiter: Jonas hebelt ein Ende hoch (im grünen Feld klicken oder Leertaste: RUCK!), du fädelst den Schlupf drunter (an die Stelle klicken, oder Maus gedrückt ziehen bzw. A/D und loslassen = ansetzen). Den Schwerpunkt spürt nur Jonas. Dann mit W (oder Maus halten) einhängen.', {
     beiGroesse(m) { f = flaeche(m); },
     events: {
       keydown(e) {
@@ -4175,7 +4175,7 @@ export function grillSpiel({ anzahl = 3 } = {}) {
         for (let i = tropfen.length - 1; i >= 0; i--) { tropfen[i].t += dt; if (tropfen[i].t > 1.6) tropfen.splice(i, 1); }
         // nach dem WUSCH brennt es runter auf die Glut
         if (anzErgebnis && !wusch) {
-          if (anzErgebnis === 'puff') { anzErgebnis = null; menge = 0; sagen('Puff. Das war zu wenig. Nochmal einsprühen!', 2.6); }
+          if (anzErgebnis === 'puff') { anzErgebnis = null; menge = 0; sagen('Das war zu wenig. Nochmal einsprühen!', 2.6); }
           else { phase = 'saeubern'; glut = anzErgebnis === 'zuviel' ? 0.95 : 0.75; sagen('Brennt! Jetzt die alte Wurst runterkicken!', 3); blip(700, 0.08); }
         }
       } else if (phase === 'saeubern') {
@@ -4279,8 +4279,11 @@ export function grillSpiel({ anzahl = 3 } = {}) {
         // Bremsenreiniger-Dose (blau mit Sprühkopf), sprüht schräg nach unten
         ctx.save(); ctx.translate(maus.x + 26, maus.y - 30); ctx.rotate(-0.6);
         ctx.fillStyle = '#2f5fa8'; ctx.strokeStyle = '#111'; ctx.lineWidth = 2; ctx.beginPath(); ctx.roundRect(-11, -8, 22, 56, 5); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = '#e8e8e0'; ctx.fillRect(-11, 8, 22, 18); ctx.strokeRect(-11, 8, 22, 18);
-        ctx.fillStyle = '#c8352a'; ctx.font = 'bold 8px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('BREMSEN', 0, 16); ctx.fillText('REINIGER', 0, 24);
+        // Texte übernehmen (Sheet 118): „BREMSENREINIGER“ in einem Wort, längs auf dem Etikett (quer passt es nicht auf die Dose)
+        ctx.fillStyle = '#e8e8e0'; ctx.fillRect(-7, -4, 14, 50); ctx.strokeRect(-7, -4, 14, 50);
+        ctx.save(); ctx.translate(0, 21); ctx.rotate(-Math.PI / 2);
+        ctx.fillStyle = '#c8352a'; ctx.font = 'bold 6.5px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('BREMSENREINIGER', 0, 0.5);
+        ctx.restore();
         ctx.fillStyle = '#c9cdd2'; ctx.beginPath(); ctx.roundRect(-7, -16, 14, 9, 2); ctx.fill(); ctx.stroke();
         ctx.fillStyle = '#1d1d1f'; ctx.fillRect(-3, -21, 6, 6);
         ctx.restore();

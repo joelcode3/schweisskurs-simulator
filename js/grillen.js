@@ -92,7 +92,7 @@ export function baueGrillen(c) {
     const [x, zz, ry] = PLAETZE[gz.wuerste.length];
     const m = wurstMesh(zustand);
     m.position.set(x, ROST_Y + 0.03, zz); m.rotation.y = ry;
-    m.userData.interaktiv = { id: 'grillwurst', name: 'Mettende auf dem Grill', station: null };
+    m.userData.interaktiv = { id: 'grillwurst', name: 'Mettenden', station: null };
     grill.add(m);
     welt.interaktiv?.push(m);
     gz.wuerste.push({ m, zustand });

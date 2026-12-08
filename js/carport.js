@@ -878,7 +878,7 @@ export function baueCarport(scene, { merke, hindernis }) {
   scene.add(platz);
   // Klickbare Teile
   merke(sofa, 'terrassensofa', 'Sofa auf der Terrasse', null); // Paket 6: Hinsetzen
-  merke(benz, 'benz', 'Mercedes 123', null);
+  merke(benz, 'benz', 'Dennis’ Benz', null);
   merke(kofferDeckel, 'kofferraum', 'Kofferraum', null);
   merke(kettenhemd, 'kettenhemd', 'Kettenhemd', null);
   merke(peitsche, 'peitsche', 'Gerte', null);
@@ -891,9 +891,9 @@ export function baueCarport(scene, { merke, hindernis }) {
     if (Math.abs(soll - kofferWinkel) > 0.002) requestAnimationFrame(kofferAnimation);
   };
   peitsche.userData.start = { pos: peitsche.position.clone(), rot: peitsche.rotation.clone(), eltern: benz };
-  merke(ww, 'wohnwagen', 'Wohnwagen', null);
+  merke(ww, 'wohnwagen', 'Dennis’ Palast', null);
   merke(dach, 'carport', 'Carport', null);
-  merke(weg, 'turnmatte', 'Turnmatte', null);
+  merke(weg, 'turnmatte', 'Eichelmatte', null);
 
   // Eiche über dem Carport
   const eiche = new THREE.Group();

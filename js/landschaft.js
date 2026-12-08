@@ -511,7 +511,7 @@ export function baueLandschaft(scene, { merke, hindernis, grasTex }) {
   for (const y of [0.42, 0.92]) for (let i = 0; i < 5; i++) { const k = eierKarton(); k.position.set(-0.7 + i * 0.34, y, 0); regal.add(k); }
   regal.position.set(-0.9, 0, LT / 2 - 0.35);
   laden.add(regal);
-  merke(regal, 'sb_eier', 'Lühmanns Landeier');
+  merke(regal, 'sb_eier', 'Peters Hofladen');
   // Kühlschrank mit Tür zum Öffnen (Klick): innen vier Gitterregale wie in der Werkstatt, Mettenden und Käse; Licht geht an, wenn die Tür auf ist
   const kuehl = new THREE.Group();
   const KW = 0.7, KH = 1.7, KT = 0.6, WAND = 0.04;
@@ -881,7 +881,7 @@ export function baueLandschaft(scene, { merke, hindernis, grasTex }) {
   const zurStrasse = Math.atan2(RING.x - T5.x, RING.z - T5.z) + Math.PI;
   t5Gruppe.rotation.y = zurStrasse + 1.9;
   scene.add(t5Gruppe);
-  merke(t5Gruppe, 'vw_t5', 'Umgekippter VW T5');
+  merke(t5Gruppe, 'vw_t5', 'Pritsche');
   // E2b: der T5 wird aufgestellt und abgeschleppt (pritsche.js bewegt Gruppe und Hindernis)
   t5Gruppe.userData.modell = t5;
   t5Gruppe.userData.hindernis = drehHindernis(t5Gruppe, 0, 0, 1.0, 2.55);

@@ -95,14 +95,14 @@ export function baueTestMenue({ spiel, welt, kamera, steuerung, fahrten, fz }) {
   knopf('T02', 'Schneiden (Flex)', mini(() => M.pfadSpiel({ art: 'schneiden', form: 'rechteck', titel: 'Tür ausschneiden', text: 'Testlauf.' })), { laeuft: titelEnthaelt('ausschneiden') });
   knopf('T03', 'Schweißen', mini(() => M.pfadSpiel({ art: 'schweissen', form: 'linie', titel: 'Naht schweißen', text: 'Testlauf.', strom: 80, helm: true })), { laeuft: titelEnthaelt('anschweißen', 'Naht schweißen') });
   knopf('T04', 'Schlacke klopfen', mini(() => M.schlackeSpiel()), { laeuft: titelEnthaelt('Schlacke') });
-  knopf('T05', 'Lackieren', mini(() => M.lackierSpiel()), { laeuft: titelEnthaelt('lackieren') });
+  knopf('T05', 'Lackieren', mini(() => M.lackierSpiel()), { laeuft: titelEnthaelt('lacken') });
   knopf('T06', 'Restgas ablassen (Ventil)', mini(() => M.ventilSpiel()), { laeuft: titelEnthaelt('Restgas') });
   knopf('T07', 'Flasche spülen', mini(() => M.spuelSpiel()), { laeuft: titelEnthaelt('Flasche spülen') });
   knopf('T08', 'Bitsatz sortieren', mini(() => M.bitsatzSpiel()), { laeuft: titelEnthaelt('Bitsatz') });
   knopf('T09', 'Akkuschrauber reparieren', mini(() => M.akkuschrauberSpiel()), { laeuft: titelEnthaelt('Akkuschrauber') });
   knopf('T10', 'Flusensieb ausblasen', mini(() => M.siebSpiel()), { laeuft: titelEnthaelt('Flusensieb') });
   knopf('T11', 'Kaffee kochen', mini(() => M.kaffeeSpiel()), { laeuft: titelEnthaelt('Kaffee kochen') });
-  knopf('T12', 'Rohrbruch reparieren', mini(() => M.rohrSpiel()), { laeuft: titelEnthaelt('Rohr abdichten') });
+  knopf('T12', 'Rohrbruch reparieren', mini(() => M.rohrSpiel()), { laeuft: titelEnthaelt('Rohrbruch fixen') });
   knopf('T13', 'Räuberleiter (Jonnys Leiter)', mini(() => M.leiterSpiel()), { laeuft: titelEnthaelt('Räuberleiter') });
   knopf('T14', 'Hula-Hoop', mini(() => M.hulaSpiel()), { laeuft: titelEnthaelt('Hula-Hoop') });
   knopf('T15', 'Kackepumpe putzen', mini(() => M.pumpeSpiel()), { laeuft: titelEnthaelt('Kackepumpe') });
@@ -279,7 +279,7 @@ export function baueTestMenue({ spiel, welt, kamera, steuerung, fahrten, fz }) {
   knopf('T95', 'Joel kommt (Pritsche liegt um)', () => pr.joelKommt(), { sperre: () => (phase() !== 'aus' && phase() !== 'fertig' ? 'läuft schon (T100 zurücksetzen)' : null) });
   knopf('T96', 'Im Weidemann an der Pritsche (Joel, Schlupf dabei)', () => pr.test.testAnDiePritsche());
   knopf('T101', 'Joel fällt vom Weidemann (Aufprall)', () => pr.test.joelFaellt());
-  knopf('T97', 'Minispiel Pritsche bergen (direkt)', mini(() => M.pritscheSpiel()), { laeuft: titelEnthaelt('Pritsche bergen') });
+  knopf('T97', 'Minispiel Pritsche bergen (direkt)', mini(() => M.pritscheSpiel()), { laeuft: titelEnthaelt('Pritsche abschleppen') });
   knopf('T115', 'Nach dem Minispiel: Pritsche steht, Weidemann direkt davor', async () => { pr.test.testAnDiePritsche(); await new Promise((r) => setTimeout(r, 800)); if (ft.aussteigen) ft.aussteigen(); pr.test.nachSpiel([]); });
   knopf('T98', 'Pritsche steht, direkt abschleppen', () => pr.test.testAbschleppen());
   knopf('T99', 'Gespann kurz vor der Bucht PRITSCHE', () => pr.test.testVorDemCarport());
@@ -293,7 +293,7 @@ export function baueTestMenue({ spiel, welt, kamera, steuerung, fahrten, fz }) {
   knopf('T103', 'Weidemann am Stahl, neuer Schlupf an der Gabel', () => me.test.testAmStahl(false));
   // Korrekturen 1: beide Versionen heißen gleich; unterscheiden am Erklärtext (nur die neue nennt Jonas)
   const mitJonas = () => (document.querySelector('#minispiel-oben p')?.textContent || '').includes('Jonas');
-  knopf('T104', 'Minispiel Stangen ankoppeln (direkt, neu: Hau-Ruck mit Jonas)', mini(() => M.ankoppelSpiel()), { laeuft: () => titelEnthaelt('Stangen ankoppeln')() && mitJonas() });
+  knopf('T104', 'Minispiel Stangen ankoppeln (direkt, neu: Hau-Ruck mit Jonas)', mini(() => M.ankoppelSpiel()), { laeuft: () => titelEnthaelt('Stahl')() && mitJonas() });
   knopf('T117', 'Minispiel Stangen ankoppeln, bisherige Version (zum Vergleich)', mini(() => M.ankoppelSpielKlassisch()), { laeuft: () => titelEnthaelt('Stangen ankoppeln')() && !mitJonas() });
   knopf('T105', 'Stangen hängen dran, am Hof (neuer Schlupf)', () => me.test.testHaengt(false, 'hof'));
   knopf('T106', 'Stangen hängen dran, kurz vor der Werkstatt (ALTER Schlupf: reißt)', () => me.test.testHaengt(true, 'feldweg'));
