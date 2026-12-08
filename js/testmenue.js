@@ -307,6 +307,8 @@ export function baueTestMenue({ spiel, welt, kamera, steuerung, fahrten, fz }) {
   knopf('T112', 'Minispiel Mettenden grillen (direkt)', mini(() => M.grillSpiel({ anzahl: 3 })), { laeuft: titelEnthaelt('Mettenden grillen') });
   knopf('T113', 'Fertig gegrillt: alle kommen und fragen', () => gr.test.testFertig(['gut', 'gut', 'gut', 'verkohlt', 'roh']));
   knopf('T114', 'Grill zurücksetzen (alte Wurst wieder drauf)', () => gr.test.zuruecksetzen());
+  knopf('T145', 'Feuerschale brennt (wie nach dem Anzünden, Blick drauf)', () => { if (ft.aussteigen && fahrten?.faehrt) ft.aussteigen(); gr.test.testBrennt(); },
+    { sperre: () => (fahrten?.zustand?.grill !== 'steht' ? 'Feuerschale liegt um' : null) });
 
   ueberschrift('P10 Motorhaube für den Benz');
   const mh = t.motorhaube;

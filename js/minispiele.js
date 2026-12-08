@@ -4218,7 +4218,6 @@ export function grillSpiel({ anzahl = 3 } = {}) {
         // nasser Glanz auf dem Holz, je mehr Bremsenreiniger desto mehr
         ctx.fillStyle = `rgba(190,220,255,${Math.min(0.45, menge * 0.4)})`; ctx.beginPath(); ctx.arc(cx, cy, 0.24 * S, 0, Math.PI * 2); ctx.fill();
         for (const d of tropfen) { ctx.fillStyle = `rgba(220,235,255,${0.7 * (1 - d.t / 1.6)})`; ctx.beginPath(); ctx.arc(...P(d.x, d.y), (0.006 + d.t * 0.01) * S, 0, Math.PI * 2); ctx.fill(); }
-        if (wusch) stichflamme(ctx, cx, cy, S, wusch, wuschStaerke, zeit);
       }
       // Rost (im Anzünden halb durchsichtig: hängt hoch an der Kette)
       ctx.globalAlpha = phase === 'anzuenden' ? 0.35 : 1;
@@ -4256,6 +4255,8 @@ export function grillSpiel({ anzahl = 3 } = {}) {
         const [x, y] = P(q.x, q.y);
         for (const [i, v] of [[0, q.oben], [1, q.unten]]) { ctx.fillStyle = garFarbe(v); ctx.strokeStyle = '#111'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(x - 7 + i * 14, y - 0.075 * S, 6, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }
       }
+      // Stichflamme schießt hoch: über Rost und Würsten (Joel, Paket Stichflamme)
+      if (phase === 'anzuenden' && wusch) stichflamme(ctx, cx, cy, S, wusch, wuschStaerke, zeit);
       // Zeiger: Feuerzeug beim Anzünden
       if (phase === 'anzuenden' && maus && !wusch) {
         // Bremsenreiniger-Dose (blau mit Sprühkopf), sprüht schräg nach unten
@@ -4299,7 +4300,6 @@ export function grillSpiel({ anzahl = 3 } = {}) {
     if (menge < 0.45) { anzErgebnis = 'puff'; wusch = 0.7; wuschStaerke = 0.35; blip(220, 0.15, 0.1); }
     else if (menge <= 0.85) { anzErgebnis = 'gut'; wusch = 1.6; wuschStaerke = 1; blip(90, 0.4, 0.3); }
     else { anzErgebnis = 'zuviel'; wusch = 2.2; wuschStaerke = 1.7; blip(60, 0.6, 0.4); fehlerDazu('Augenbrauen angesengt', 'WUUUSCH! Viel zu viel! Augenbrauen sind weg.'); }
-    if (anzErgebnis === 'gut') sagen('WUSCH! Stichflamme!', 2);
     sprueht = false;
   }
   function ueberPappe(q) { return Math.abs(q.x - PAPPE.x) < PAPPE.b / 2 + 0.02 && Math.abs(q.y - PAPPE.y) < PAPPE.h / 2 + 0.02; }
@@ -4336,21 +4336,92 @@ export function grillSpiel({ anzahl = 3 } = {}) {
   }
   return versprechen.then((e) => { delete document.body.dataset.vollbild; return e; });
 }
-// Stichflamme nach dem Bremsenreiniger (Comic): heller Kern, Flammenzungen nach oben-außen, Hitzering; staerke 0,35 Puff,
-// 1 Stichflamme, 1,7 Feuerball
+// Stichflamme nach dem Bremsenreiniger (Paket Stichflamme: Feuerwolke statt Comic-Zacken). Viele weiche, überlappende
+// Farbwolken (Radialverläufe, additiv gemischt) quellen aus dem Kern nach außen und oben: weiß-gelb innen, orange, dunkelrot
+// am Rand. Dazu dunkle Rauchfetzen und ein paar Funken. Zeitverlauf: in ca. 0,2 s aufbauen, kurz stehen, dann nach oben
+// auflösen. Gleiche Technik in drei Stärken: 0,35 Puff (klein, matt, viel Rauch), 1 Stichflamme, 1,7 Feuerball (groß, wild).
+// Kein Text im Bild. Die Wolken sind fest pro Nummer ausgewürfelt (kein Zustand nötig), nur das Wabern hängt an der Zeit.
+const zufallFest = (n) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
 function stichflamme(ctx, cx, cy, S, rest, staerke, zeit) {
-  const t = 1 - rest / (staerke > 1.5 ? 2.2 : staerke < 0.5 ? 0.7 : 1.6), k = Math.sin(Math.min(1, t * 1.6) * Math.PI) * staerke;
-  if (k <= 0) return;
-  const R = (0.18 + 0.4 * k) * S;
-  const gr = ctx.createRadialGradient(cx, cy, 0, cx, cy, R * 1.25);
-  gr.addColorStop(0, 'rgba(255,255,230,0.95)'); gr.addColorStop(0.35, 'rgba(255,210,80,0.9)'); gr.addColorStop(0.7, 'rgba(255,110,30,0.75)'); gr.addColorStop(1, 'rgba(200,40,10,0)');
-  ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(cx, cy, R * 1.25, 0, Math.PI * 2); ctx.fill();
-  for (let i = 0; i < 14; i++) {
-    const w = i / 14 * Math.PI * 2 + Math.sin(zeit * 6 + i) * 0.2, l = R * (0.9 + 0.5 * Math.sin(zeit * 13 + i * 1.7) ** 2);
-    flammeZeichnen(ctx, cx + Math.cos(w) * l * 0.55, cy + Math.sin(w) * l * 0.55, l * 0.55);
+  const puff = staerke < 0.5, ball = staerke > 1.5;
+  const D = ball ? 2.2 : puff ? 0.7 : 1.6;
+  const el = Math.max(0, D - rest);                         // Sekunden seit dem Zünden
+  const aufbau = Math.min(1, el / (puff ? 0.12 : 0.2));
+  const aufbauW = 1 - (1 - aufbau) ** 3;                    // schnell raus, dann bremsen
+  const halt = D * (puff ? 0.25 : 0.35);                    // so lange steht die Wolke
+  const fade = Math.max(0, Math.min(1, (el - halt) / (D - halt)));  // 0 … 1: Auflösen nach oben
+  const R = (puff ? 0.17 : ball ? 0.52 : 0.33) * S;          // Größe der Wolke
+  const hell = puff ? 0.55 : ball ? 1.15 : 1;               // Leuchtkraft
+  const wild = puff ? 0.06 : ball ? 0.2 : 0.11;             // wie stark jede Wolke wabert
+  const N = puff ? 12 : ball ? 38 : 26;
+  ctx.save();
+  // 1) Rauch: dunkle Fetzen, die hinter und über dem Feuer aufsteigen und dabei wachsen (beim Puff viel Rauch)
+  const rauchN = puff ? 12 : ball ? 16 : 10, rauchStark = puff ? 0.55 : 0.38;
+  for (let i = 0; i < rauchN; i++) {
+    const z1 = zufallFest(i + 500), z2 = zufallFest(i + 600), z3 = zufallFest(i + 700);
+    const start = (puff ? 0.05 : 0.25) * D + z1 * 0.25 * D;  // Rauch kommt etwas später
+    const u = (el - start) / (D - start);
+    if (u <= 0) continue;
+    const x = cx + (z2 - 0.5) * R * 1.6 + Math.sin(zeit * 1.3 + i) * R * 0.08;
+    const y = cy - R * 0.3 - u * R * (1.2 + z3 * 1.2);
+    const r = R * (0.35 + z3 * 0.3) * (0.6 + u * 1.3);
+    const a = rauchStark * Math.sin(Math.min(1, u) * Math.PI) * (0.6 + z1 * 0.4);
+    if (a <= 0.01) continue;
+    const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+    g.addColorStop(0, `rgba(38,34,32,${a})`); g.addColorStop(0.55, `rgba(50,46,44,${a * 0.6})`); g.addColorStop(1, 'rgba(60,56,54,0)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
   }
-  ctx.save(); ctx.strokeStyle = `rgba(255,240,200,${0.6 * (1 - t)})`; ctx.lineWidth = 6; ctx.beginPath(); ctx.arc(cx, cy, R * (1.1 + t * 0.8), 0, Math.PI * 2); ctx.stroke(); ctx.restore();
-  if (staerke > 0.5) textMitte(ctx, staerke > 1.5 ? 'WUUUSCH!!' : 'WUSCH!', cx, cy - R * 1.1, 30 + 10 * k, '#fff4c0');
+  // 2) Feuer in drei Schichten, jede aus weichen Ballen: außen deckend dunkelrot/braun, darauf deckend orange, innen
+  // additiv gemischt gelb-weiß (heißer Kern). So hat die Wolke Körper und wird trotzdem in der Mitte grell.
+  const ballen = [];
+  for (let i = 0; i < N; i++) {
+    const zw = zufallFest(i + 1) * Math.PI * 2, zd = zufallFest(i + 101), zr = zufallFest(i + 201), zp = zufallFest(i + 301) * 10;
+    const d = Math.sqrt(zd);                                 // 0 = Kern, 1 = Rand
+    const wab = 1 + wild * Math.sin(zeit * (7 + zr * 5) + zp) + wild * 0.6 * Math.sin(zeit * (13 + zr * 7) + zp * 2);
+    // aus dem Kern nach außen (nach oben etwas weiter), beim Auflösen steigt alles auf und weitet sich
+    const aus = aufbauW * (1 + fade * 0.4);
+    const x = cx + Math.cos(zw) * d * R * aus + Math.sin(zeit * 3 + zp) * R * wild * 0.5;
+    const y = cy + Math.sin(zw) * d * R * aus * (Math.sin(zw) < 0 ? 1 : 0.6) - fade * fade * R * (1.1 + zr) - d * R * 0.2;
+    const r = R * (0.3 + 0.18 * (1 - d) + zr * 0.2) * (0.3 + 0.7 * aufbauW) * wab * (1 + fade * 0.35);
+    ballen.push({ x, y, r, d, zr });
+  }
+  const sicht = (1 - fade) ** 1.3 * Math.min(1, aufbau * 1.6);
+  const schicht = (farben, alpha, groesse, filter) => {
+    for (const q of ballen) {
+      if (!filter(q)) continue;
+      const a = alpha * sicht * (0.75 + 0.25 * q.zr), r = q.r * groesse;
+      if (a <= 0.01 || r <= 1) continue;
+      const g = ctx.createRadialGradient(q.x, q.y, 0, q.x, q.y, r);
+      g.addColorStop(0, `rgba(${farben[0]},${a})`); g.addColorStop(0.55, `rgba(${farben[1]},${a * 0.75})`); g.addColorStop(1, `rgba(${farben[1]},0)`);
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(q.x, q.y, r, 0, Math.PI * 2); ctx.fill();
+    }
+  };
+  // beim Auflösen werden die Farben dunkler (abkühlen)
+  const kuehl = fade;
+  const mix = (c1, c2) => c1.map((v, i) => Math.round(v + (c2[i] - v) * kuehl)).join(',');
+  schicht([mix([150, 38, 12], [70, 30, 22]), mix([110, 25, 10], [50, 30, 25])], puff ? 0.45 : 0.6, 1.25, () => true);
+  schicht([mix([245, 120, 30], [140, 50, 20]), mix([220, 80, 20], [110, 40, 20])], puff ? 0.45 : 0.7, 1.0, (q) => q.d < 0.85);
+  ctx.globalCompositeOperation = 'lighter';
+  schicht([mix([255, 235, 160], [200, 90, 30]), mix([255, 180, 60], [150, 50, 20])], (puff ? 0.25 : ball ? 0.6 : 0.5) * hell, 0.75, (q) => q.d < 0.55);
+  // heller Kern, solange die Wolke steht (beim Feuerball besonders grell)
+  const kern = (1 - fade) ** 2 * aufbau * (puff ? 0.15 : ball ? 0.75 : 0.55);
+  if (kern > 0.01) {
+    const rk = R * (ball ? 0.45 : 0.35) * (0.95 + 0.08 * Math.sin(zeit * 17));
+    const g = ctx.createRadialGradient(cx, cy - R * 0.1, 0, cx, cy - R * 0.1, rk);
+    g.addColorStop(0, `rgba(255,255,240,${kern})`); g.addColorStop(0.5, `rgba(255,230,150,${kern * 0.5})`); g.addColorStop(1, 'rgba(255,200,100,0)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy - R * 0.1, rk, 0, Math.PI * 2); ctx.fill();
+  }
+  // 3) Funken: wenige helle Punkte, fliegen raus, fallen leicht und verglühen
+  const funkN = puff ? 5 : ball ? 22 : 12;
+  for (let i = 0; i < funkN; i++) {
+    const w = -Math.PI / 2 + (zufallFest(i + 900) - 0.5) * Math.PI * 1.6, v = (0.6 + zufallFest(i + 950)) * R * 1.6;
+    const tt = el - zufallFest(i + 980) * 0.3; if (tt <= 0) continue;
+    const leben = 0.5 + zufallFest(i + 990) * 0.7; if (tt > leben) continue;
+    const x = cx + Math.cos(w) * v * tt, y = cy + Math.sin(w) * v * tt + 0.6 * S * tt * tt;
+    const a = 1 - tt / leben, r = Math.max(1.2, S * 0.006);
+    ctx.fillStyle = `rgba(255,${200 + Math.round(40 * a)},120,${a})`; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.restore();
 }
 // Garfarbe: roh rosa, gut braun, verkohlt schwarz
 function garFarbe(v) {

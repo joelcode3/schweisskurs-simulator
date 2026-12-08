@@ -322,11 +322,19 @@ export function baueGrillen(c) {
     Object.assign(gz, { phase: 'leer', ergebnis: null, spielt: false, draufGesagt: false, bedient: new Set(), gegrilltSeit: -1e9 });
   }
   function testDrauf(n = 3) { zuruecksetzen(); for (let i = 0; i < n; i++) wurstAufRost('roh'); gz.phase = 'liegt'; }
+  // Paket Stichflamme: T145 – Feuerschale brennt (wie direkt nach dem Anzünden), Blick von schräg vorn auf die Schale
+  function testBrennt() {
+    if (fz2.grill !== 'steht') return;
+    alteWurst.visible = false;
+    feuer.visible = true; gz.glutBis = sekunden() + 240;
+    grill.getWorldPosition(_g);
+    steuerung.setze([_g.x + 1.3, kamera.position.y, _g.z + 1.3], [_g.x, _g.y + 0.45, _g.z]);
+  }
   function testFertig(zustaende = ['gut', 'gut', 'verkohlt']) {
     testDrauf(zustaende.length);
     nachSpiel({ abgebrochen: false, wuerste: zustaende.map((s) => ({ zustand: s })), fehler: [], glut: 0.75 });
   }
 
   return { gz, update, menue, wurf, drauflegen, grillen, faengt, istWurst: (id) => id === 'mettenden' || id === 'wurst',
-    test: { zuruecksetzen, testDrauf, testFertig, nachSpiel, gaesteRufen } };
+    test: { zuruecksetzen, testDrauf, testFertig, nachSpiel, gaesteRufen, testBrennt } };
 }
