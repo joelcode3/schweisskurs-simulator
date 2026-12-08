@@ -2168,7 +2168,7 @@ export function pumpeSpiel() {
   const kleckse = [];
   const tropfen = [];
   const r = (() => { let q = 47; return () => { q = (q * 1664525 + 1013904223) >>> 0; return q / 4294967296; }; })();
-  const { api, versprechen } = spielRahmen('Kackepumpe abwaschen', 'Maus gedrückt halten = mit dem Schwamm schrubben. Alle Gülle-Kleckse wegschrubben, dunkle Krusten brauchen länger. Luft anhalten! Wird die Luft knapp: Maus loslassen und durchatmen.', {
+  const { api, versprechen } = spielRahmen('Kackepumpe abwaschen', 'Maus gedrückt halten = mit dem Schwamm schrubben. Alle Kacke-Kleckse wegschrubben, dunkle Krusten brauchen länger. Luft anhalten, stinkt widerlich! Wird die Luft knapp: Maus loslassen und durchatmen.', {
     beiGroesse(m) {
       f = flaeche(m);
       // Pumpe mittig, Schlauch rechts daneben aufgerollt
