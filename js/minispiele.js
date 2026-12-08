@@ -1016,7 +1016,11 @@ function textMitte(ctx, t, x, y, groesse = 20, farbe = '#fff') {
   ctx.fillText(t, x, y);
 }
 // gemeinsamer Rahmen: Größe, Schleife, Abbrechen/Weiter, Aufräumen
+// Korrekturen 1: das gerade laufende Minispiel. Startet ein neues (z. B. zweiter Knopf im Testmenü), wird das alte vorher
+// abgebrochen. Sonst liefen beide gleichzeitig auf derselben Fläche und nahmen beide die Maus.
+let laufendesSpiel = null;
 function spielRahmen(titel, text, { beiGroesse, schritt, zeichnen, events }) {
+  if (laufendesSpiel) laufendesSpiel.schliessen(true);
   const v = vorbereiten(titel, text);
   const { el, canvas, ctx, unten, masse: m } = v;
   // N6 (B31): jedes Minispiel deckt den ganzen Bildschirm. Die 3D-Welt dahinter nicht mitzeichnen, sonst läuft z. B. das
@@ -1041,6 +1045,7 @@ function spielRahmen(titel, text, { beiGroesse, schritt, zeichnen, events }) {
     schliessen(abgebrochen, daten = {}) {
       if (!laeuft) return;
       laeuft = false;
+      if (laufendesSpiel === api) laufendesSpiel = null;
       window.removeEventListener('resize', neuGroesse);
       for (const [n, f] of Object.entries(events)) (n === 'keydown' || n === 'keyup' ? window : canvas).removeEventListener(n, f);
       el.classList.add('versteckt');
@@ -1056,9 +1061,12 @@ function spielRahmen(titel, text, { beiGroesse, schritt, zeichnen, events }) {
     },
     get istFertig() { return !!ergebnis; },
   };
+  laufendesSpiel = api;
   unten.appendChild(knopf('Abbrechen', 'leise klein', () => api.schliessen(true)));
   function schleife(jetzt) {
     if (!laeuft) return;
+    // ein abgebrochenes Vorgänger-Spiel kann die Markierung beim Aufräumen gelöscht haben
+    if (!document.body.dataset.vollbild) document.body.dataset.vollbild = '1';
     const dt = Math.min(0.05, (jetzt - letzte) / 1000);
     letzte = jetzt;
     schritt(dt);
@@ -3479,6 +3487,10 @@ export function ankoppelSpiel({ alt = false } = {}) {
   let hub = 0, wink = 0, winkV = 0, zeit = 0, versuche = 0, fertigSeit = 0, wackel = 0;
   let meldung = '', meldungBis = 0, jonasText = '', jonasBis = 0, jonasRutscht = 0;
   let maus = null, mausUnten = false;
+  // Korrekturen 1: Druck, der im Fädel-Schritt begonnen hat (nicht der letzte RUCK-Klick), und Klick-Ziel: ein kurzer Klick
+  // schiebt den Schlupf selbst bis zur geklickten Stelle und setzt ihn dort an (vorher passierte bei einem Klick nichts).
+  let faedelDruck = false, unterwegs = false;
+  const zielAusMaus = () => { if (maus && f) ziel = THREE_clamp((maus.x - (f.x + f.b / 2)) / (f.b * 0.8 / 6.6), -2.9, 2.9); };
   const tasten = new Set();
   const sagen = (t, sek = 2.4) => { meldung = t; meldungBis = zeit + sek; };
   const jonas = (t, sek = 1.6) => { jonasText = t; jonasBis = zeit + sek; };
@@ -3490,7 +3502,7 @@ export function ankoppelSpiel({ alt = false } = {}) {
     const breite = 0.26 - stufe * 0.05;
     if (Math.abs(zeiger) < breite) {
       stufe++; anhSoll = stufe * HUB_STUFE; blip(300 + stufe * 120, 0.12); jonas('RUCK!', 1.1);
-      if (stufe >= STUFEN) { phase = 'faedeln'; kraft = 1; sagen('Jonas hält. Schlupf drunter schieben (Maus gedrückt halten oder A/D), loslassen = ansetzen.', 3.5); }
+      if (stufe >= STUFEN) { phase = 'faedeln'; kraft = 1; sagen('Jonas hält. Schlupf drunter: hinklicken, oder Maus gedrückt ziehen bzw. A/D und loslassen = ansetzen.', 3.5); }
     } else {
       blip(150, 0.2, 0.15); jonasRutscht = 0.5; jonas(['Hoppla!', 'Mist, abgerutscht!', 'Nee, zu früh!'][Math.floor(zr() * 3)], 1.4);
       stufe = Math.max(0, stufe - 1); anhSoll = stufe * HUB_STUFE;
@@ -3499,11 +3511,11 @@ export function ankoppelSpiel({ alt = false } = {}) {
   }
   function neuAnsetzen() {
     phase = 'anheben'; stufe = 0; anhSoll = 0; hub = 0; gesetzt = false; versuche++; fertigSeit = 0;
-    sx = jSeite * 2.9; ziel = sx;
+    sx = jSeite * 2.9; ziel = sx; unterwegs = false; faedelDruck = false;
     sagen('Abgesetzt. Nochmal: Hau-Ruck mit Jonas.', 2.5);
   }
   document.body.dataset.vollbild = '1';
-  const { api, versprechen } = spielRahmen('Stangen ankoppeln', 'Zu zweit wie bei der Räuberleiter: Jonas hebelt ein Ende hoch (im grünen Feld klicken oder Leertaste: RUCK!), du fädelst den Schlupf drunter (Maus gedrückt halten oder A/D, loslassen = ansetzen). Den Schwerpunkt spürt nur Jonas. Dann mit W (oder Maus halten) einhängen.', {
+  const { api, versprechen } = spielRahmen('Stangen ankoppeln', 'Zu zweit wie bei der Räuberleiter: Jonas hebelt ein Ende hoch (im grünen Feld klicken oder Leertaste: RUCK!), du fädelst den Schlupf drunter (an die Stelle klicken, oder Maus gedrückt ziehen bzw. A/D und loslassen = ansetzen). Den Schwerpunkt spürt nur Jonas. Dann mit W (oder Maus halten) einhängen.', {
     beiGroesse(m) { f = flaeche(m); },
     events: {
       keydown(e) {
@@ -3514,15 +3526,26 @@ export function ankoppelSpiel({ alt = false } = {}) {
           else if (phase === 'einhaengen' && zustand() === 'schief' && hub > 0.97 && !api.istFertig) abschluss(true);
         }
         if ((k === 's' || k === 'arrowdown') && phase === 'einhaengen' && hub < 0.05 && !api.istFertig) neuAnsetzen();
-        if ((k === 'a' || k === 'd' || k === 'arrowleft' || k === 'arrowright') && phase === 'faedeln') gesetzt = false;
+        if ((k === 'a' || k === 'd' || k === 'arrowleft' || k === 'arrowright') && phase === 'faedeln') { gesetzt = false; unterwegs = false; }
       },
       keyup(e) {
         const k = e.key.toLowerCase(); tasten.delete(k);
         if (phase === 'faedeln' && ['a', 'd', 'arrowleft', 'arrowright'].includes(k) && !['a', 'd', 'arrowleft', 'arrowright'].some((q) => tasten.has(q))) ansetzen();
       },
-      pointerdown(e) { maus = zeigerPos(api.canvas, e); mausUnten = true; if (phase === 'anheben') ruck(); },
+      pointerdown(e) {
+        maus = zeigerPos(api.canvas, e); mausUnten = true;
+        faedelDruck = phase === 'faedeln'; if (faedelDruck) { unterwegs = false; gesetzt = false; zielAusMaus(); }
+        if (phase === 'anheben') ruck();
+      },
       pointermove(e) { maus = zeigerPos(api.canvas, e); },
-      pointerup() { mausUnten = false; if (phase === 'faedeln') ansetzen(); },
+      pointerup() {
+        mausUnten = false;
+        if (phase !== 'faedeln' || !faedelDruck) return;
+        faedelDruck = false;
+        zielAusMaus();
+        // noch nicht angekommen: selbst weiterschieben und am Ziel ansetzen
+        if (Math.abs(ziel - sx) > 0.03) unterwegs = true; else ansetzen();
+      },
     },
     schritt(dt) {
       zeit += dt;
@@ -3540,13 +3563,16 @@ export function ankoppelSpiel({ alt = false } = {}) {
         kraft -= dt * (0.11 + Math.max(0, schwer * jSeite) * 0.12);
         wackel = Math.sin(zeit * 30) * (1 - kraft) * 0.012;
         const lr = (tasten.has('d') || tasten.has('arrowright') ? 1 : 0) - (tasten.has('a') || tasten.has('arrowleft') ? 1 : 0);
-        if (mausUnten && maus) ziel = THREE_clamp((maus.x - (f.x + f.b / 2)) / M, -2.9, 2.9);
+        if (mausUnten && faedelDruck) zielAusMaus();
         if (lr) ziel = THREE_clamp(ziel + lr * 1.3 * dt, -2.9, 2.9);
-        if (mausUnten || lr) {
+        if ((mausUnten && faedelDruck) || lr || unterwegs) {
           // weiter rein als die Lücke erlaubt geht nicht: der Gurt klemmt
           let x = sx + (ziel - sx) * Math.min(1, dt * 6);
-          if (luecke(x) < 0.05) { x = sx; if (zeit > meldungBis) sagen('Klemmt! Da ist die Lücke zu klein.', 1.2); }
+          let klemmt = false;
+          if (luecke(x) < 0.05) { x = sx; klemmt = true; if (zeit > meldungBis) sagen('Klemmt! Da ist die Lücke zu klein.', 1.2); }
           sx = x;
+          // Klick-Ziel erreicht (oder es klemmt): hier ansetzen
+          if (unterwegs && (klemmt || Math.abs(ziel - sx) < 0.03)) { unterwegs = false; ansetzen(); }
           if (zeit > jonasBis) {
             const d = schwer - sx;
             jonas(Math.abs(d) < GUT ? 'Da! Genau da!' : (d * jSeite > 0 ? 'Mehr zu mir!' : 'Zu weit!'), 0.9);
@@ -3554,7 +3580,7 @@ export function ankoppelSpiel({ alt = false } = {}) {
         }
         if (kraft <= 0) {
           kraft = 0; anhSoll = 0; stufe = 0; versuche++;
-          sx = jSeite * 2.9; ziel = sx; phase = 'anheben';
+          sx = jSeite * 2.9; ziel = sx; phase = 'anheben'; unterwegs = false; faedelDruck = false;
           blip(140, 0.3, 0.2); jonas('Ich kann nicht mehr!', 1.8);
           sagen('Jonas hat losgelassen. Neu anheben: Hau-Ruck!', 2.6);
         }
