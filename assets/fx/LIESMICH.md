@@ -26,4 +26,6 @@ Die Liste der Nummern steht in `js/audio.js` (`FX_LISTE`). Neue Nummer: dort ein
 | 0047 | Segway surrt | Segway selbst fahren, solange es rollt |
 | 0049 | Pömpel gluckert | Pömpel-Minispiel: je Hub ein Stück, beim Ablaufen in Schleife |
 | 0060 | Bremsenreiniger sprühen | Grill-Minispiel, solange gesprüht wird |
-| 0061 | Stichflamme | Grill-Minispiel beim Zünden, Lautstärke nach Stärke |
+| 0061 | Stichflamme | Grill-Minispiel beim Zünden, Lautstärke nach Stärke (Datei am 8.12. ersetzt) |
+| 0063 | Explosion | Grill-Minispiel: 2 s nach dem Zünden, nur bei Stichflamme und Feuerball (nicht beim Puff) |
+| 0002, 0003, 0008, 0053, 0055, 0062 | noch nicht eingebaut | nur im Sound-Test T146 (werden erst dort geladen) |

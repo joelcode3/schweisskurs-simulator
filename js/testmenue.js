@@ -357,6 +357,7 @@ export function baueTestMenue({ spiel, welt, kamera, steuerung, fahrten, fz }) {
     if (soundFeld) { soundFeld.aus(); soundFeld = null; return; }
     const A = await import('./audio.js');
     A.audioStart();
+    A.fxLaden(true);
     const box = document.createElement('div');
     box.style.cssText = 'position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:99999;background:rgba(20,20,22,0.92);color:#fff;'
       + 'font:13px/1.3 system-ui,sans-serif;padding:8px 10px;border-radius:8px;max-height:80vh;overflow:auto;min-width:340px;';
