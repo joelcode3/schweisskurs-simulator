@@ -263,12 +263,12 @@ export const DENNIS = {
   waldoKruemel: ['Waldo! Du krümelst mir die ganze Werkstatt voll! Bist du das scheiss Krümmelmonster oder was ?', 'Waldo, isst du schon wieder? Wir haben grad erst Mittag gemacht!', 'Waldo, du hast da was im Bart.'],
   jonnyBier: ['Jonny! Das ist MEIN Bier! Und hier ist Schweißkurs, verpiss dich!', 'Jonny, du störst hier den ganzen Kurs!', 'Räum bloß deine ganzen Flaschen weg! Wenn du nen beschissenen Schweinestall sehen willst dann fahr nach Hause nach Wertzen!'],
   jonnyKitzeln: ['Ey! Lass das! Hau ab, Jonny!', 'JONNY! Nicht kitzeln! Verschwinde!', 'Finger weg! Raus hier, du Spinner!'],
-  jonnyPisst: ['JONNY?! PISST DU IN DEN OFEN?! Bist du komplett bescheuert?!', 'Das ist ein Ofen und kein Pissoir! Raus! Sofort!'],
-  jonnyWeg: ['Endlich ist Ruhe. Jonny ist weg.', 'Sodbrennen, ja klar. Vom Bier, du Held.'],
+  jonnyPisst: ['JONNY?! PISST DU IN DEN OFEN?! Bist du komplett bescheuert?!', 'Das ist ein Ofen und kein Pissoir! PACK DEINEN SCHNIEDEL EIN DU PAVIAN!'],
+  jonnyWeg: ['Endlich ist Ruhe. Jonny ist weg.', 'Sodbrennen hehehehe hauptsache der geht mir nicht mehr auf den Sack!'],
   jonnyQuatschen: ['Nicht quatschen, arbeiten! Jonny, lass den in Ruhe!', 'Du bist hier zum Schweißen, nicht zum Labern!'],
   leiterKnall: ['Was knallt hier so?! Meine Wand! Mach das doch vernünftig!', 'Ey! hör auf mit der Scheiße!'],
   leiterEndlich: ['Ein Glück hat der seine Leiter wieder, 3 Jahre hat der uns hier vollgejammert..', 'Endlich ist die Schweineleiter aus meiner Werkstatt, der Idiot hat einfach jahrelang gesucht..'],
-  kuehlschrank: ['Nicht mein Heineken! Das kostet fast 6 Dmarkt du hampelmann!', 'Ey du Lump. Nicht an papas Bier.'],
+  kuehlschrank: ['Nicht mein Heineken! Das kostet fast 6 Dmarkt du hampelmann!', 'Ey du Lump. Nicht an papas Bier das darf nur der sexy trinken!'],
   // Paket 7: Kühlschrank offen gelassen (Dennis macht selbst zu), Werkzeug liegt rum, Trödeln
   kuehlschrankSelbst: ['Wer lässt den offen das verschwendet Energie und die Hülsen werden warm!', 'Kühlschrank AUF?! Ich bin hier doch nicht der Hausmeister!'],
   werkzeugLiegt: ['Überall liegt die Scheiße rum wofür haben wir denn alles makiert!', 'Wer lässt denn hier das Werkzeug rumliegen? Zurück an seinen Platz!'],
@@ -276,7 +276,7 @@ export const DENNIS = {
   // Telefonate: Dennis ruft selbst an (seine Seite des Gesprächs, Zeile für Zeile)
   telefon: [
     ['Lydia? Ich bin\'s dein kleiner süsser schweißer Dennis.', 'Heute Nacht um vier ist mir etwas schreckliches Passiert. Ich lag gerade schön eingekuschelt in meinem Bettchen und habe Geträumt, Als plötzlich ein Surm aufkommt und ein Lauter knall mich aus meinem Schönheitsschlaf hochschrecken ließ. Eine Risiege Gehwegplatte vom Sturm getragen direkt in die Motorhaube von meinem Benz...Kannst du mir finanziell aushelfen? sonst bin ich ruiniert!', 'Ja, direkt in die Motorhaube! Nur 3 Meter weiter und dein kleiner Dennis wäre erschlagen worden!', 'Und jetzt? Neue Haube kostet ein Vermögen, gebraucht findest du keine in Weiß ...', 'Nee, ausbeulen geht da nicht mehr. ... Ja. Ich meld mich. Tschüss.'],
-    ['Ja, Hello , Dennis Assmuss my Name von germany, i Am a Schweißer from Rüspel and i will report a schaden with my car.', 'Mercedes 123, weiß. Gehwegplatte auf die Motorhaube. Heute Nacht, Sturm.', 'No no no it fall from the Sky because the Turnmatte and the wind!', 'Why fahrlässig?! the Matte was there because of the Eicheln! they were to loud on my dach', 'Teilkasko, yes. ... why, Selbstbeteiligung 500?! Pfund or Euro... Ja, send me the unterlagen'],
+    ['Ja, Hello , Dennis Assmuss my Name von germany, i Am a Schweißer from Rüspel and i will report a schaden with my car.', 'yes Mercedes one two three, white. i call it sexy. A big Gehweg Stone on the enginehaube. this Night with storm', 'No no no it fall from the Sky because the Turnmatte and the wind!', 'Why fahrlässig?! the Matte was there because of the Eicheln! they were to loud on my dach', 'Teilkasko, yes. ... why, Selbstbeteiligung 500?! Pfund or Euro... Ja, send me the unterlagen'],
     ['Moin, Stahl Dennis hier. Ich will metall bestellen. Haben Sie was zum Schreiben?', 'Flachstahl S235, 40 mal 5. Sechs Meter. Aber gesägt auf zweimal 2,98, nicht 3000 Milimeter.', 'Ja, schön auf Gehrung. Rechtwinklig. Plus minus ein Millimeter maximal. Ich messe die alle nach.', 'Und bitte nicht verzundert. Und bitte nicht aus dem hinteren Regal, die sind krumm.', 'Wann kommt das? ... Vormittags. Aber nicht vor neun und nicht nach halb elf. Danke.'],
   ],
   bitsatzLob: ['Hast du etwa den Bitsatz sortiert? Ohne dass ich was sagen musste? Respekt!', 'Der Bitsatz ist sortiert! Das hat seit Jahren keiner gemacht.'],

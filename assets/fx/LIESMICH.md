@@ -28,4 +28,9 @@ Die Liste der Nummern steht in `js/audio.js` (`FX_LISTE`). Neue Nummer: dort ein
 | 0060 | Bremsenreiniger sprühen | Grill-Minispiel, solange gesprüht wird |
 | 0061 | Stichflamme | Grill-Minispiel beim Zünden, Lautstärke nach Stärke (Datei am 8.12. ersetzt) |
 | 0063 | Explosion | Grill-Minispiel: 2 s nach dem Zünden, nur bei Stichflamme und Feuerball (nicht beim Puff) |
-| 0002, 0003, 0008, 0053, 0055, 0062 | noch nicht eingebaut | nur im Sound-Test T146 (werden erst dort geladen) |
+| 0002 | Hühner gackern | Hühnermobil auf dem Hof: Schleife, lauter je näher (bis ca. 40 m), mit Richtung; ersetzt das live erzeugte Gackern |
+| 0003 | Kühe muhen | Weide bei Peter: in unregelmäßigen Abständen (9–23 s) ein Stück, nur in der Nähe (bis ca. 35 m) |
+| 0008 | Flex | Minispiel Schneiden: solange geschnitten wird, Lautstärke folgt dem Druck/Tempo |
+| 0053 | Motorhaube polieren | Minispiel Motorhaube, Schritt 4 (Lappen): solange gerieben wird |
+| 0055 | Licht ausschalten | Lichtschalter in der Werkstatt, bei jedem Klick (an und aus) |
+| 0062 | Gasflasche entlüften | Minispiel Restgas ablassen (Ventil): solange Gas rauszischt, leiser mit sinkendem Druck |

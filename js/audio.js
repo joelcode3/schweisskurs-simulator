@@ -44,9 +44,8 @@ export const FX_LISTE = {
   '0037': 'Schritte Werkstatt', '0040': 'Akkuschrauber', '0041': 'Kühlschrank öffnen', '0045': 'Hoflader-Hydraulik',
   '0047': 'Segway surrt', '0049': 'Pömpel gluckert', '0060': 'Bremsenreiniger sprühen', '0061': 'Stichflamme',
   '0063': 'Explosion',
-  // Grill-Sound 2: schon im Ordner, aber noch nicht im Spiel eingebaut (nur Sound-Test T146)
-  '0002': '(noch nicht eingebaut)', '0003': '(noch nicht eingebaut)', '0008': '(noch nicht eingebaut)', '0053': '(noch nicht eingebaut)',
-  '0055': '(noch nicht eingebaut)', '0062': '(noch nicht eingebaut)',
+  '0002': 'Hühner gackern', '0003': 'Kühe muhen', '0008': 'Flex', '0053': 'Motorhaube polieren', '0055': 'Licht ausschalten',
+  '0062': 'Gasflasche entlüften',
 };
 const fxPuffer = {};       // Nummer -> AudioBuffer (nur wenn geladen)
 const fxStatus = {};       // Nummer -> 'laedt' | 'da' | 'fehlt'
@@ -68,12 +67,15 @@ export function fxDa(nr) { return !!fxPuffer[nr]; }
 export function fxZustand() { return { ...fxStatus }; }
 // Einmal abspielen (von vorn). bis = höchstens so viele Sekunden (dann kurz ausblenden). ziel: 'werk' = Werkstatt-Bus.
 // Rückgabe: Griff { stopp(), dauer }, wenn die Datei spielt (sonst false: dann das live erzeugte Geräusch nehmen)
-export function fxEinmal(nr, lautst = 1, { bis = 0, ab = 0, ziel = null } = {}) {
+export function fxEinmal(nr, lautst = 1, { bis = 0, ab = 0, ziel = null, pan = null } = {}) {
   if (!ctx || !fxPuffer[nr]) return false;
   const t = ctx.currentTime, buf = fxPuffer[nr];
   const q = ctx.createBufferSource(); q.buffer = buf;
   const g = ctx.createGain(); g.gain.value = lautst;
-  q.connect(g).connect(ziel === 'werk' ? werk : master);
+  // pan: -1 links … 1 rechts (Umgebungsgeräusche nach Richtung)
+  let kette = q.connect(g);
+  if (pan !== null && ctx.createStereoPanner) { const p = ctx.createStereoPanner(); p.pan.value = pan; kette = kette.connect(p); }
+  kette.connect(ziel === 'werk' ? werk : master);
   // ab = 'zufall': irgendwo einsteigen, so dass „bis“ noch hineinpasst
   const start = ab === 'zufall' ? Math.random() * Math.max(0, buf.duration - (bis || 0.5)) : Math.min(ab, Math.max(0, buf.duration - 0.05));
   q.start(t, start);
@@ -91,12 +93,15 @@ function fxSchleife(nr, lautst = 1, ziel = null) {
   const aus = ctx.createGain();
   aus.gain.setValueAtTime(0, t); aus.gain.linearRampToValueAtTime(lautst, t + 0.04);
   const pegelG = ctx.createGain(); pegelG.gain.value = 1;
-  q.connect(pegelG).connect(aus).connect(ziel === 'werk' ? werk : master);
+  const panner = ctx.createStereoPanner ? ctx.createStereoPanner() : null;
+  if (panner) q.connect(pegelG).connect(aus).connect(panner).connect(ziel === 'werk' ? werk : master);
+  else q.connect(pegelG).connect(aus).connect(ziel === 'werk' ? werk : master);
   q.start(t, Math.random() * Math.max(0, buf.duration - 0.5));
   let weg = false;
   return {
     staerke() {},
     pegel(x) { if (!weg) pegelG.gain.setTargetAtTime(Math.max(0, x), ctx.currentTime, 0.1); },
+    richtung(p) { if (!weg && panner) panner.pan.setTargetAtTime(Math.max(-0.9, Math.min(0.9, p)), ctx.currentTime, 0.1); },
     stopp() {
       if (weg) return; weg = true;
       const j = ctx.currentTime;
@@ -178,10 +183,14 @@ export function kratzen() {
 }
 
 // Dauergeräusche: Flex, Schweißen, Gas, Wasser. Rückgabe: { stopp(), staerke(x) }
-export function dauer(art, lautst = 1, { fx = null, fxLautst = null } = {}) {
+export function dauer(art, lautst = 1, { fx = null, fxLautst = null, fxStaerke = false } = {}) {
   if (!ctx) return { stopp() {}, staerke() {}, pegel() {} };
-  // Paket Sounds: Aufnahme vorhanden? Dann die (in Schleife), sonst wie bisher live erzeugt
-  if (fx) { const s = fxSchleife(fx, fxLautst ?? lautst, art === 'flex' || art === 'schweissen' ? 'werk' : null); if (s) return s; }
+  // Paket Sounds: Aufnahme vorhanden? Dann die (in Schleife), sonst wie bisher live erzeugt.
+  // fxStaerke: staerke(x) regelt bei der Aufnahme die Lautstärke (z. B. Flex: Druck beim Schneiden)
+  if (fx) {
+    const s = fxSchleife(fx, fxLautst ?? lautst, art === 'flex' || art === 'schweissen' ? 'werk' : null);
+    if (s) { if (fxStaerke) s.staerke = (x) => s.pegel(0.35 + 0.65 * Math.max(0, Math.min(1, x))); return s; }
+  }
   const t = ctx.currentTime;
   const aus = ctx.createGain();
   // sofort da (sehr kurzes Einblenden, kein Verzögerungsgefühl)
@@ -972,13 +981,29 @@ export function umweltUpdate(dt, s) {
   if (umw.huhn < 0) {
     umw.huhn = 1 + Math.random() * 4.5;
     const h = (s.huehner || [])[Math.floor(Math.random() * ((s.huehner || []).length || 1))];
-    if (h && nah(h, 40) > 0.02) huhnRuf(0.75 * nah(h, 40) * innen, pan(h));
+    if (h && nah(h, 40) > 0.02 && !fxPuffer['0002']) huhnRuf(0.75 * nah(h, 40) * innen, pan(h));
+  }
+  // Paket Sounds und 4 Sätze: 0002 Hühner gackern als Schleife, lauter je näher man dem Hühnermobil kommt (live erzeugtes
+  // Gackern oben bleibt als Ersatz, falls die Datei fehlt)
+  if (fxPuffer['0002']) {
+    let naechstes = null, dMin = Infinity;
+    for (const h of s.huehner || []) { const d = dist(h); if (d < dMin) { dMin = d; naechstes = h; } }
+    const g = naechstes ? 0.7 * nah(naechstes, 40) * innen : 0;
+    if (g > 0.02 && !umw.huhnFx) umw.huhnFx = fxSchleife('0002', 1);
+    if (g < 0.005 && umw.huhnFx) { umw.huhnFx.stopp(); umw.huhnFx = null; }
+    if (umw.huhnFx) { umw.huhnFx.pegel(g); umw.huhnFx.richtung(pan(naechstes)); }
   }
   // Kühe bei Peter
   umw.kuh -= dt;
   if (umw.kuh < 0) {
     umw.kuh = 9 + Math.random() * 14;
     const k = (s.kuehe || [])[Math.floor(Math.random() * ((s.kuehe || []).length || 1))];
-    if (k && nah(k, 55) > 0.02) kuhRuf(0.35 * nah(k, 55) * innen, pan(k));
+    // Paket Sounds und 4 Sätze: 0003 Kühe muhen, ein Stück der Aufnahme, nur in der Nähe (bis ca. 35 m); sonst live erzeugt
+    if (fxPuffer['0003']) {
+      // die nächste Kuh muht (eine zufällige stand oft zu weit weg)
+      let kn = null, dMin = Infinity; for (const q of s.kuehe || []) { const d = dist(q); if (d < dMin) { dMin = d; kn = q; } }
+      if (kn && nah(kn, 35) > 0.02) fxEinmal('0003', 0.7 * nah(kn, 35) * innen, { ab: 'zufall', bis: 3.5, pan: pan(kn) });
+    }
+    else if (k && nah(k, 55) > 0.02) kuhRuf(0.35 * nah(k, 55) * innen, pan(k));
   }
 }

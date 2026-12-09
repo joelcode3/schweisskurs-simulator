@@ -227,7 +227,8 @@ export function pfadSpiel({ art, form, titel, text, strom = 80, helm = true }) {
     gedrueckt = true;
     zuendZeit = 0;
     klebt = false;
-    if (!geraeusch) geraeusch = dauer(schweissen ? 'schweissen' : 'flex');
+    // Paket Sounds und 4 Sätze: 0008 Flex (Lautstärke folgt dem Druck über staerke), sonst live erzeugt
+    if (!geraeusch) geraeusch = schweissen ? dauer('schweissen') : dauer('flex', 1, { fx: '0008', fxLautst: 0.8, fxStaerke: true });
   }
   function bewegen(e) { zeiger = pos(e); if (!touch && e.pointerType === 'mouse') touch = false; }
   function hoch() {
@@ -1127,7 +1128,7 @@ export function ventilSpiel() {
         warnung = Math.max(0, warnung - dt);
         druck = Math.max(0, druck - offen * 24 * dt);
         const zischt = offen > 0.02 && druck > 0;
-        if (zischt && !gas) gas = dauer('gas', 0.7);
+        if (zischt && !gas) gas = dauer('gas', 0.7, { fx: '0062', fxLautst: 0.9, fxStaerke: true }); // Paket Sounds und 4 Sätze: 0062 Gasflasche entlüften
         if (gas) gas.staerke?.(Math.min(1, offen * (druck / 100) * 1.5));
         if (!zischt && gas) { gas.stopp(); gas = null; }
         if (zischt && Math.random() < offen * 0.8) gasWolken.push({ x: mx + (Math.random() - 0.5) * 20, y: my - r * 0.15, vx: (Math.random() - 0.5) * 80, vy: -60 - Math.random() * 90, t: 0 });
@@ -4585,6 +4586,7 @@ export function tresorSpiel({ code = '284650' } = {}) {
 // abheben, (3) neue Haube auflegen und festschrauben (im grünen Bereich loslassen), (4) mit dem Lappen polieren.
 // beiSchritt(i) meldet jeden fertigen Schritt (für die 3D-Ansicht). Ergebnis q 0…1, kein harter Fehler.
 export function haubeSpiel({ beiSchritt = () => {} } = {}) {
+  let polierZeit = -9, polierTon = null; // Paket Sounds und 4 Sätze
   const TEXTE = [
     'Schritt 1 von 4: Gehwegplatte rausziehen. Platte gedrückt halten und erst hin und her wackeln, dann nach oben ziehen. Zu früh zu fest ziehen = Kratzer.',
     'Schritt 2 von 4: Alte Haube abschrauben. Jede Schraube gedrückt halten, bis sie raus ist. Dann die Haube zur Seite ziehen.',
@@ -4675,6 +4677,7 @@ export function haubeSpiel({ beiSchritt = () => {} } = {}) {
         if (schritt === 1 && alteZieht) { alteAb.x += dx; alteAb.y += dy; }
         if (schritt === 2 && neuZieht) { neu.x += dx; neu.y += dy; }
         if (schritt === 3 && inHaube(maus)) {
+          if (unten) polierZeit = zeit; // Paket Sounds und 4 Sätze: 0053 läuft, solange gerieben wird
           const r = haube(), gx = Math.floor((maus.x - r.x) / r.b * N), gy = Math.floor((maus.y - r.y) / r.h * N), weg = Math.hypot(dx, dy) / 260;
           for (let yy = gy - 1; yy <= gy + 1; yy++) for (let xx = gx - 1; xx <= gx + 1; xx++) {
             if (xx < 0 || yy < 0 || xx >= N || yy >= N) continue;
@@ -4716,6 +4719,11 @@ export function haubeSpiel({ beiSchritt = () => {} } = {}) {
           if (fest[dreht] >= 1.05) { festOk[dreht] = false; ueberdreht++; blip(160, 0.2, 0.2); sagen('Überdreht! Knack.'); dreht = -1; if (festOk.every((x) => x !== null)) wechselAb = zeit + 0.8; }
         }
       }
+      // Paket Sounds und 4 Sätze: 0053 Motorhaube polieren, nur solange gerieben wird (kurz nach der letzten Bewegung aus)
+      const reibt = schritt === 3 && unten && zeit - polierZeit < 0.18 && !api.istFertig;
+      if (reibt && !polierTon) polierTon = fxTon('0053', 0.8) || false;
+      if (!reibt && polierTon) { polierTon.stopp(); polierTon = null; }
+      if (!reibt && polierTon === false) polierTon = null;
       if (schritt === 3 && !wechselAb) {
         const rest = matt.reduce((a, b) => a + b, 0) / matt.length;
         if (rest < 0.06) wechselAb = zeit + 0.6;

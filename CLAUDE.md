@@ -88,7 +88,7 @@
   Zeile Z (alleSaetze() löst das seit 8.12. auf, 573 statt 561 Sätze), jonny./waldo./torben. = Schlüssel aus JONNY/WALDO/TORBEN (Torben-Dateien: torben1 …). Nicht enthalten (Hinweistexte): kloOhneAufsicht, schlauch.zuKurz.
   Wenn die Dateien kommen: Abspielen über die Zuordnung auflösen, Jonny/Waldo genauso wie Dennis (alleSaetze() sammelt bisher
   nur DENNIS).
-- Stand Aufnahmen (8.12., Aufnahmen und Sätze): 221 von 573 Dennis-Sätzen (zweite ZIP: 86 neu, dennis214–366; zurückgehalten dennis295/297/303/310, gestrichen dennis354); andere Figuren noch keine
+- Stand Aufnahmen (9.12., Sounds und 4 Sätze): 225 von 573 Dennis-Sätzen (zweite ZIP: 90 neu, dennis214–366; gestrichen dennis354); andere Figuren noch keine
   (deren Abspielen ist noch nicht gebaut). Einpflegen siehe stimme/LIESMICH.md, Durchhören im Testmenü T143.
 - KI-Stimmklon ist in dieser Umgebung nicht möglich (huggingface.co gesperrt). Stimmproben nie ins Repo (öffentlich).
 
