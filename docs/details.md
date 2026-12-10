@@ -1180,6 +1180,10 @@ Verschoben aus CLAUDE.md (unverändert, nach Themen sortiert). Nur den passenden
   dort stehen und keine Figur fährt ihn (nur vom Parkplatz).
 - Paket 12 Aufnahmen (2.12.): 131 neue Dennis-Aufnahmen aus Joels erster ZIP (dennis1–195, nicht alle Nummern) eingebaut,
   135 von 561 Dennis-Sätzen haben jetzt eine Aufnahme. Getestet: Laden aller Dateien, Abspielen, Pegel (Mund) schlägt aus.
+- Aufnahmen und Sätze (8.12.2026): zweite ZIP (226 Dateien). 86 neue Aufnahmen eingepflegt (dennis214–366), zurückgehalten bis zur
+  Freigabe: dennis295 jonnyPisst.2, dennis297 jonnyWeg.2, dennis303 kuehlschrank.2, dennis310 telefon.2.2; gestrichen: dennis354
+  verstopft.selbst.2. 40 Texte in texte.js an die Aufnahmen angepasst (Schlüssel unverändert). alleSaetze() löst die Telefonate jetzt als
+  telefon.G.Z auf (vorher fand satzId sie nicht); dadurch 573 statt 561 Sätze. Stand: 221 von 573 Dennis-Sätzen mit Aufnahme.
   Offen: Abspielen für Jonny/Waldo/Torben/Kumpels/David/Joel/Jonas ist noch NICHT gebaut (spiel.js sucht nur Dennis-Sätze);
   kommt, sobald deren Aufnahmen da sind. Ablauf für weitere ZIPs: stimme/LIESMICH.md. Testmenü T143 spielt alle der Reihe nach.
 - Test-Tricks: Waldos/Jonnys Timer stören Tests (`wz.beschaeftigt = true; wz.naechsterBesuch = 1e9`); kleine Teile in der Ferne
