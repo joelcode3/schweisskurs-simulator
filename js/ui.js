@@ -295,12 +295,21 @@ export function blaseRechts(text, ms = 4000, art = 'normal') {
   clearTimeout(blasenTimer);
   blasenTimer = setTimeout(() => el.classList.add('versteckt'), ms);
 }
-// Paket „Dennis Hörweite“: Sprechblase von Dennis je nach Entfernung ein-/ausblenden (nur, solange sie diesen Satz zeigt)
-export function blasenDeckkraft(v, text) {
+// Hörweite für alle Sprechblasen: spiel.js meldet, wie gut man die sprechende Figur gerade hört (0…1, null = unbekannt).
+// Die Blase blendet weich nach dieser Stärke ein und aus, mit Hysterese an der Grenze. Lob von Dennis bleibt immer sichtbar.
+let hoerweiteFn = null, blasenSichtbar = null, blasenText = '';
+export function setzeHoerweite(fn) { hoerweiteFn = fn; }
+setInterval(() => {
   const el = $('lobblase');
-  if (!text || !el.querySelector('b').textContent.startsWith('DENNIS') || el.querySelector('span').textContent !== text) return;
-  el.style.opacity = String(Math.max(0, Math.min(1, v)));
-}
+  if (!el || el.classList.contains('versteckt') || el.classList.contains('lob') || !hoerweiteFn) return;
+  const text = el.querySelector('span').textContent, name = el.querySelector('b').textContent;
+  if (text !== blasenText) { blasenText = text; blasenSichtbar = null; }
+  let g = null;
+  try { g = hoerweiteFn(name); } catch { g = null; }
+  if (g === null || g === undefined) { el.style.opacity = ''; return; }
+  blasenSichtbar = blasenSichtbar === null ? g > 0.03 : blasenSichtbar ? g > 0.015 : g > 0.045;
+  el.style.opacity = String(blasenSichtbar ? Math.min(1, 0.15 + g * 2.2) : 0);
+}, 100);
 export function sprechzeile(text, ms, sauer = false) { blaseRechts(text, ms, sauer ? 'sauer' : 'normal'); }
 export function lobZeigen(text) { blaseRechts(text, 5000, 'lob'); }
 // Jonny spricht: gleiche Blase rechts, mit seinem Namen und einem kleinen Gesicht (Cap, Bart, Brille)

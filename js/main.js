@@ -70,6 +70,7 @@ const steuerung = baueSteuerung(kamera, canvas, {
   // Jonny, Waldo, Torben, Kumpels: man läuft nicht durch sie durch (nur wenn sie da sind und zu Fuß)
   figuren: () => [jonny, waldo, torben, ...Object.values(kumpels.alle || {})].filter((f) => f.wurzel && f.wurzel.visible && f.wurzel.parent === scene).map((f) => f.wurzel.position),
 }, (t) => spiel && spiel.klick(t), (t, x, y) => ui.hoverName(t && !OHNE_HOVER_NAME.has(t.info.id) ? t.info.name : '', x, y));
+steuerung.beiSprintTipp = () => ui.hinweis('Tipp: Umschalt (Shift) gedrückt halten = rennen.', 4000);
 
 const s = STATIONEN.eingang;
 steuerung.setze(s.pos, s.blick);
