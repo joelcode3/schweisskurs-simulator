@@ -529,7 +529,7 @@ export function baueFahrten(c) {
     if (fz2.grill === 'um' && t - fz2.grillSeit > 75 && !z.dennisRaeumt && dennisFrei()) dennisStelltGrillAuf();
     if (fz2.tonnen === 'um' && t - fz2.tonnenSeit > 75 && !z.dennisRaeumt && dennisFrei()) dennisStelltTonnenAuf();
     const tb = fz2.torben;
-    if (!tb.da && !tb.unterwegs && t > tb.naechsterBesuch && !fz2.npc) torbenKommt();
+    if (!tb.da && !tb.unterwegs && t > tb.naechsterBesuch && !fz2.npc && !z.telefon) torbenKommt(); // nicht beim Telefonieren
     if (tw.nachRums && tb.da && !tb.unterwegs) { tw.nachRums = false; setTimeout(() => torbenWuetet('rums'), 1500); }
     if (tb.da && !tb.unterwegs && !fz2.npc && !torben.wirft && !torben.isst) {
       if (t > tb.bisWeg) torbenGeht();
