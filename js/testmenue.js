@@ -3,9 +3,9 @@
 // Für normale Spieler unsichtbar. Neue Minispiele und Ereignisse bekommen hier IMMER einen eigenen Knopf.
 import * as M from './minispiele.js';
 import * as ui from './ui.js';
-import { TORBEN, alleSaetze } from './texte.js';
+import { TORBEN, alleSaetze, istAus } from './texte.js';
 import { stimmeAbspielen } from './audio.js';
-const sag = (liste) => (Array.isArray(liste) ? liste[Math.floor(Math.random() * liste.length)] : liste);
+const sag = (liste) => { if (!Array.isArray(liste)) return liste; const l = liste.filter((x) => x !== ''); return l.length ? l[Math.floor(Math.random() * l.length)] : ''; };
 
 export function testMenueAktiv() {
   return new URLSearchParams(location.search).has('test');
@@ -326,7 +326,7 @@ export function baueTestMenue({ spiel, welt, kamera, steuerung, fahrten, fz }) {
   let aufnahmeNr = 0;
   knopf('T143', 'Dennis-Aufnahmen durchhören (nächste)', async () => {
     const st = await (await fetch('stimme/stimme.json')).json();
-    const liste = alleSaetze().filter((x) => st.saetze[x.id]);
+    const liste = alleSaetze().filter((x) => st.saetze[x.id] && !istAus(x.id)); // ausgeschaltete Sätze (imgame.js) überspringen
     if (!liste.length) { ui.hinweis('Noch keine Aufnahmen.'); return; }
     const satz = liste[aufnahmeNr++ % liste.length];
     ui.hinweis(`${aufnahmeNr}/${liste.length} · ${satz.id}: ${satz.text}`, 6000);

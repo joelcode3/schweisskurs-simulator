@@ -19,7 +19,9 @@ import { baueMotorhaube } from './motorhaube.js';
 import { baueGrillen } from './grillen.js';
 import { baueZielMarken } from './zielmarke.js';
 
-const zufallAus = (liste) => liste[Math.floor(Math.random() * liste.length)];
+// Im Spiel ausgeschaltete Sätze (imgame.js) sind in texte.js leer (''): die werden nie gewählt. Sind alle aus, kommt ''
+// zurück, und wer '' bekommt, bleibt still (dennisSagt, Sprechblasen, Lob ohne Blase).
+const zufallAus = (liste) => { const l = liste.filter((x) => x !== ''); return l.length ? l[Math.floor(Math.random() * l.length)] : ''; };
 // Text aus einer Liste zufällig wählen (oder den einzelnen Text nehmen): mehr Abwechslung bei Dennis
 const sag = (x) => (Array.isArray(x) ? zufallAus(x) : x);
 
@@ -457,7 +459,7 @@ export function baueSpiel({ welt, dennis, jonny, waldo, torben, kumpels, fz, seg
     }
     // Video/Blase startet sofort, Dennis läuft währenddessen schon los
     const kommt = f.stufe !== 'leicht' ? dennisKommt(f.stufe === 'voll' ? 3.6 : 2.4) : Promise.resolve();
-    const text = extraText || zufallAus(f.texte);
+    const text = extraText ?? zufallAus(f.texte); // '' = mitgegebener Satz ist ausgeschaltet (imgame.js): still
     // An Kaffee, Kiwis, Brotdose: Originalton ärgernleicht1, dann 2, dann abwechselnd
     let ton = null;
     if (tonVorgabe) ton = tonVorgabe;
@@ -466,7 +468,9 @@ export function baueSpiel({ welt, dennis, jonny, waldo, torben, kumpels, fz, seg
     // Video nur beim richtigen Ausraster, sonst Sprechblase mit Ton
     // Sicherheitsnetz: hängt etwas (Warteschlange, Video), geht es nach spätestens 12 bzw. 20 s trotzdem weiter
     const notAus = warte(f.stufe === 'voll' ? 20000 : 12000);
-    if (f.nebensache || f.stufe !== 'voll') await Promise.race([Promise.all([kommt, dennisSagt(text, f.stufe !== 'leicht', { ton })]), notAus]);
+    // Satz ausgeschaltet und kein Video: nur die Folgen (Wut usw.), kein Auftritt
+    if (!text && !(f.stufe === 'voll' && !f.nebensache && hatClip(f.clip))) await Promise.race([kommt, notAus]);
+    else if (f.nebensache || f.stufe !== 'voll') await Promise.race([Promise.all([kommt, dennisSagt(text, f.stufe !== 'leicht', { ton })]), notAus]);
     else {
       nebenbeiStoppen();
       if (hatClip(f.clip) && stimmeJetzt) stimmeJetzt.stopp(0.15); // beim Ausraster-Video spricht sonst niemand dazwischen
@@ -516,6 +520,7 @@ export function baueSpiel({ welt, dennis, jonny, waldo, torben, kumpels, fz, seg
     if (sprechAktiv && sprechAktiv.prio === 0) { if (stimmeJetzt) stimmeJetzt.stopp(0.2); sprechAktiv.abbrechen(); }
   }
   function dennisSagt(text, sauer = false, optionen = {}) {
+    if (!text) return Promise.resolve(); // Satz im Spiel ausgeschaltet (imgame.js): kein Ton, keine Blase, kein Gebrabbel
     return new Promise((fertig) => {
       const e = { text, sauer, optionen, prio: optionen.prio ?? 2, zeit: performance.now(), fertig };
       e.abbruch = new Promise((r) => { e.abbrechen = r; });
@@ -587,7 +592,9 @@ export function baueSpiel({ welt, dennis, jonny, waldo, torben, kumpels, fz, seg
     z.wut = Math.max(0, z.wut - minus);
     dennis.stimmung('froh');
     jingle(true);
-    ui.lobZeigen(text || zufallAus(LOB));
+    // '' = Satz ausgeschaltet: Lob zählt (Wut runter, Jingle), aber ohne Blase; nichts übergeben = allgemeines Lob
+    const lobText = text ?? zufallAus(LOB);
+    if (lobText) ui.lobZeigen(lobText);
     await new Promise((r) => setTimeout(r, 600));
     dennis.stimmung('ruhig');
     aktualisieren();
@@ -2740,7 +2747,7 @@ export function baueSpiel({ welt, dennis, jonny, waldo, torben, kumpels, fz, seg
     wz.naechsterBesuch = sekundenSeitStart() + 90 + Math.random() * 90;
     wz.beschaeftigt = false;
   }
-  const kumpelSagt = (text) => ui.hinweis(`${SPUELDIENST[sd.id]}: „${text}“`, 3800);
+  const kumpelSagt = (text) => text && ui.hinweis(`${SPUELDIENST[sd.id]}: „${text}“`, 3800);
   async function kumpelSpuelt() {
     const f = kumpels.alle[sd.id];
     if (!(await spueldienstErledigen(f, () => kumpelSagt(sag(KUMPEL.spueldienst))))) return;
@@ -2820,6 +2827,7 @@ export function baueSpiel({ welt, dennis, jonny, waldo, torben, kumpels, fz, seg
     const satz = DENNIS.telefon[telefonReihe.shift()];
     for (const zeile of satz) {
       if (!dennis.telefoniert || dennis.modus !== 'normal' || z.vorbei) break;
+      if (!zeile) continue; // Zeile im Spiel ausgeschaltet (imgame.js)
       await dennisSagt(zeile, false, { prio: 0, minMs: 3200 });
       await warte(900 + Math.random() * 800);
     }
@@ -4973,7 +4981,7 @@ export function baueSpiel({ welt, dennis, jonny, waldo, torben, kumpels, fz, seg
     ];
     if (sd.kumpelDa && sd.id !== 'david' && kumpels.alle[sd.id]?.wurzel.visible) {
       const f = kumpels.alle[sd.id], name = f.wurzel.userData.interaktiv.name;
-      liste.push(g(`kumpel-${sd.id}`, name, f, () => !sd.unterwegs, (an) => { sd.unterwegs = an; }, (t) => ui.hinweis(`${name}: „${t}“`, 3800), KUMPEL.mettende));
+      liste.push(g(`kumpel-${sd.id}`, name, f, () => !sd.unterwegs, (an) => { sd.unterwegs = an; }, (t) => t && ui.hinweis(`${name}: „${t}“`, 3800), KUMPEL.mettende));
     }
     return liste;
   };
@@ -5006,7 +5014,7 @@ export function baueSpiel({ welt, dennis, jonny, waldo, torben, kumpels, fz, seg
   return {
     zustand: z,
     klick,
-    test: { schneiden, zumSpuelen, hinsetzen, zielMarken, kuehlschrankOffen, werkzeugLiegt, sek: () => sekundenSeitStart(), wegLaenge, schaffbar, waescheFertigTest, fristenVorbei, torbenLiegtTest, torbenFristVorbei, lauf, rausgehen, waldoFigur: waldo, pritsche, metall, grillen, motorhaube, gaesteFrei: () => gaeste().map((g) => g.id + ':' + g.frei()), dv, davidKommt, davidGeht, davidGassi, davidRohrzange, davidLoescher, davidTischgestell, davidRauchtMitJonny, get z() { return z; }, OFEN_SCHRITTE, ofenStand, schutzAn, armAnpassen, setzeWut(w) { z.wut = w; aktualisieren(); }, zeitVor(sek) { z.start -= sek * 1000; }, waescheUebernehmen, kaffeeKochen, hulaHoop, einkaufen, kiwiEssen, TU, torbenUnfall, torbenVerarzten, torbenVerbandAn, spanngurtEreignis, gurteHinwerfen, gurteAufrollen, dennisRolltGurte, feuerStart, leckStart, kloVerstopft, poempeln, siebRaus, tanzPause, musikUmschalten, handVoll: () => !!hand.item, dennisSiehts, werkstattLaut, dennisJagen, fahrten, nettSein, wutUndVorzeichen, ruhigeLage, bitsatzSortieren, waldoAkkuschrauber, akkuReparieren, tasseWegraeumen, dennisRaeumtTassen, sd, kumpelBesuch, jonnySpuelt, waldoSpuelt, kumpelSpuelt, dennisTelefoniert, flascheHochheben, flascheAbstellen, ventilAufdrehen, spuelen, anzeichnen, lackieren, hueftePlatt, mittagspause, kloPause, wz, waldoBesuch, waldoGeht, kackePumpe, waldoPumpeZurueck, sofaStreit, jonnyRaus, jonnyRein, aufnehmen, pumpeWaschen, pumpeZurueckstellen, jz, jonnyBier, jonnyKitzelt, jonnyLeiterHolen, leiterRunterreichen, jonnyStoert, jonnySodbrennen }, // nur für Tests (Playwright)
+    test: { schneiden, zumSpuelen, hinsetzen, zielMarken, kuehlschrankOffen, werkzeugLiegt, sek: () => sekundenSeitStart(), wegLaenge, schaffbar, fehler, dennisFragen, waescheFertigTest, fristenVorbei, torbenLiegtTest, torbenFristVorbei, lauf, rausgehen, waldoFigur: waldo, pritsche, metall, grillen, motorhaube, gaesteFrei: () => gaeste().map((g) => g.id + ':' + g.frei()), dv, davidKommt, davidGeht, davidGassi, davidRohrzange, davidLoescher, davidTischgestell, davidRauchtMitJonny, get z() { return z; }, OFEN_SCHRITTE, ofenStand, schutzAn, armAnpassen, setzeWut(w) { z.wut = w; aktualisieren(); }, zeitVor(sek) { z.start -= sek * 1000; }, waescheUebernehmen, kaffeeKochen, hulaHoop, einkaufen, kiwiEssen, TU, torbenUnfall, torbenVerarzten, torbenVerbandAn, spanngurtEreignis, gurteHinwerfen, gurteAufrollen, dennisRolltGurte, feuerStart, leckStart, kloVerstopft, poempeln, siebRaus, tanzPause, musikUmschalten, handVoll: () => !!hand.item, dennisSiehts, werkstattLaut, dennisJagen, fahrten, nettSein, wutUndVorzeichen, ruhigeLage, bitsatzSortieren, waldoAkkuschrauber, akkuReparieren, tasseWegraeumen, dennisRaeumtTassen, sd, kumpelBesuch, jonnySpuelt, waldoSpuelt, kumpelSpuelt, dennisTelefoniert, flascheHochheben, flascheAbstellen, ventilAufdrehen, spuelen, anzeichnen, lackieren, hueftePlatt, mittagspause, kloPause, wz, waldoBesuch, waldoGeht, kackePumpe, waldoPumpeZurueck, sofaStreit, jonnyRaus, jonnyRein, aufnehmen, pumpeWaschen, pumpeZurueckstellen, jz, jonnyBier, jonnyKitzelt, jonnyLeiterHolen, leiterRunterreichen, jonnyStoert, jonnySodbrennen }, // nur für Tests (Playwright)
     stationWaehlen,
     intro,
     aktualisieren,

@@ -84,10 +84,10 @@ for (const fig of FIGUREN) {
     if (typeof wert === 'string') {
       const id = praefix + pfad;
       const kurz = zuordnung.get(id) || null;
-      saetze.push({ id, figur: fig.toLowerCase(), text: wert, kurzname: kurz, nummer: kurz ? Number(kurz.replace(/\D/g, '')) : null, aufnahme: stimme.saetze?.[id] || null });
+      saetze.push({ id, figur: fig.toLowerCase(), text: wert, kurzname: kurz, nummer: kurz ? Number(kurz.replace(/\D/g, '')) : null, aufnahme: stimme.saetze?.[id] || null, imGame: texte.istAus ? !texte.istAus(id) : true });
     } else if (Array.isArray(wert)) wert.forEach((t, i) => sammeln(t, `${pfad}.${i + 1}`));
     else if (wert && typeof wert === 'object') for (const [k, v] of Object.entries(wert)) sammeln(v, pfad ? `${pfad}.${k}` : k);
-  })(texte[fig], '');
+  })(texte.vollerStand?.()[fig] ?? texte[fig], ''); // voller Stand: auch im Spiel ausgeschaltete Sätze (imgame.js) haben ihren Text
 }
 const idsImCode = new Set(saetze.map((s) => s.id));
 const zuordnungOhneSatz = [...zuordnung].filter(([id]) => !idsImCode.has(id)).map(([id, kurz]) => ({ id, kurzname: kurz }));
