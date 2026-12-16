@@ -11,6 +11,7 @@ export function baueSteuerung(kamera, canvas, welt, beiKlick, beiHover) {
   let fahrt = null;
   let gesperrt = false;
   let tempoFaktor = 1;
+  let sprintTippGezeigt = false, gehZeit = 0, beiSprintTipp = null;
   let sitz = null; // Paket 6: { beimAufstehen }
   let geht = false;
   // Fahrmodus: ein Fahrzeug übernimmt WASD, die Kamera sitzt im Fahrerhaus und dreht sich mit
@@ -286,6 +287,7 @@ export function baueSteuerung(kamera, canvas, welt, beiKlick, beiHover) {
     },
     blickRichtung() { return richtungAus(gier, nick); },
     set tempo(f) { tempoFaktor = f; },
+    set beiSprintTipp(f) { beiSprintTipp = f; },
     // ctrl.steuern(tasten, dt) -> { dpsi, auge: Vector3 } ; null = wieder zu Fuß
     fahrModus(ctrl, blickPsi) {
       fahrer = ctrl;
@@ -343,9 +345,13 @@ export function baueSteuerung(kamera, canvas, welt, beiKlick, beiHover) {
         if (tasten.has('a') || tasten.has('arrowleft')) seit -= 1;
         if (tasten.has('d') || tasten.has('arrowright')) seit += 1;
         geht = !!(vor || seit);
+        if (!geht) gehZeit = 0;
         if (vor || seit) {
           // Paket 6: Umschalt gedrückt halten = sprinten (1,6-fach), nicht mit schweren Sachen in der Hand
           const sprint = tasten.has('shift') && tempoFaktor >= 1 ? 1.6 : 1;
+          // Joel 16.12.: Sprint war versteckt. Wer 5 s am Stück ohne Umschalt läuft, bekommt einmal den Tipp
+          if (sprint > 1) sprintTippGezeigt = true;
+          else if (!sprintTippGezeigt && tempoFaktor >= 1) { gehZeit += dt; if (gehZeit > 5) { sprintTippGezeigt = true; beiSprintTipp?.(); } }
           const v = 2.4 * tempoFaktor * sprint * dt / Math.hypot(vor, seit);
           const fx = -Math.sin(gier);
           const fz = -Math.cos(gier);
