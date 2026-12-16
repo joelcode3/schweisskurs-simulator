@@ -1184,6 +1184,7 @@ Verschoben aus CLAUDE.md (unverändert, nach Themen sortiert). Nur den passenden
   Freigabe: dennis295 jonnyPisst.2, dennis297 jonnyWeg.2, dennis303 kuehlschrank.2, dennis310 telefon.2.2; gestrichen: dennis354
   verstopft.selbst.2. 40 Texte in texte.js an die Aufnahmen angepasst (Schlüssel unverändert). alleSaetze() löst die Telefonate jetzt als
   telefon.G.Z auf (vorher fand satzId sie nicht); dadurch 573 statt 561 Sätze. Stand: 221 von 573 Dennis-Sätzen mit Aufnahme.
+- Sounds und 4 Sätze (9.12.2026): dennis295/297/303/310 freigegeben und eingepflegt (Texte angepasst). Stand: 225 von 573.
   Offen: Abspielen für Jonny/Waldo/Torben/Kumpels/David/Joel/Jonas ist noch NICHT gebaut (spiel.js sucht nur Dennis-Sätze);
   kommt, sobald deren Aufnahmen da sind. Ablauf für weitere ZIPs: stimme/LIESMICH.md. Testmenü T143 spielt alle der Reihe nach.
 - Test-Tricks: Waldos/Jonnys Timer stören Tests (`wz.beschaeftigt = true; wz.naechsterBesuch = 1e9`); kleine Teile in der Ferne

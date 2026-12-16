@@ -3194,7 +3194,8 @@ export function baueSpiel({ welt, dennis, jonny, waldo, torben, kumpels, fz, seg
 
   function lichtUmschalten() {
     z.licht = !z.licht;
-    schalterKlick();
+    // Paket Sounds und 4 Sätze: 0055 Lichtschalter (Aufnahme), sonst das live erzeugte Klicken
+    if (!fxEinmal('0055', 0.8)) schalterKlick();
     welt.licht(z.licht);
     z.lichtAusSeit = 0;
   }

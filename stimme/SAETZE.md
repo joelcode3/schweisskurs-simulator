@@ -317,9 +317,9 @@ danach `node tools/stimme.mjs eintragen` ausführen.
 | `jonnyKitzeln.2.mp3` | JONNY! Nicht kitzeln! Verschwinde! |
 | `jonnyKitzeln.3.mp3` | Finger weg! Raus hier, du Spinner! |
 | `jonnyPisst.1.mp3` | JONNY?! PISST DU IN DEN OFEN?! Bist du komplett bescheuert?! |
-| `jonnyPisst.2.mp3` | Das ist ein Ofen und kein Pissoir! Raus! Sofort! |
+| `jonnyPisst.2.mp3` | Das ist ein Ofen und kein Pissoir! PACK DEINEN SCHNIEDEL EIN DU PAVIAN! |
 | `jonnyWeg.1.mp3` | Endlich ist Ruhe. Jonny ist weg. |
-| `jonnyWeg.2.mp3` | Sodbrennen, ja klar. Vom Bier, du Held. |
+| `jonnyWeg.2.mp3` | Sodbrennen hehehehe hauptsache der geht mir nicht mehr auf den Sack! |
 | `jonnyQuatschen.1.mp3` | Nicht quatschen, arbeiten! Jonny, lass den in Ruhe! |
 | `jonnyQuatschen.2.mp3` | Du bist hier zum Schweißen, nicht zum Labern! |
 | `leiterKnall.1.mp3` | Was knallt hier so?! Meine Wand! Mach das doch vernünftig! |
@@ -327,7 +327,7 @@ danach `node tools/stimme.mjs eintragen` ausführen.
 | `leiterEndlich.1.mp3` | Ein Glück hat der seine Leiter wieder, 3 Jahre hat der uns hier vollgejammert.. |
 | `leiterEndlich.2.mp3` | Endlich ist die Schweineleiter aus meiner Werkstatt, der Idiot hat einfach jahrelang gesucht.. |
 | `kuehlschrank.1.mp3` | Nicht mein Heineken! Das kostet fast 6 Dmarkt du hampelmann! |
-| `kuehlschrank.2.mp3` | Ey du Lump. Nicht an papas Bier. |
+| `kuehlschrank.2.mp3` | Ey du Lump. Nicht an papas Bier das darf nur der sexy trinken! |
 | `kuehlschrankSelbst.1.mp3` | Wer lässt den offen das verschwendet Energie und die Hülsen werden warm! |
 | `kuehlschrankSelbst.2.mp3` | Kühlschrank AUF?! Ich bin hier doch nicht der Hausmeister! |
 | `werkzeugLiegt.1.mp3` | Überall liegt die Scheiße rum wofür haben wir denn alles makiert! |
@@ -341,7 +341,7 @@ danach `node tools/stimme.mjs eintragen` ausführen.
 | `telefon.1.4.mp3` | Und jetzt? Neue Haube kostet ein Vermögen, gebraucht findest du keine in Weiß ... |
 | `telefon.1.5.mp3` | Nee, ausbeulen geht da nicht mehr. ... Ja. Ich meld mich. Tschüss. |
 | `telefon.2.1.mp3` | Ja, Hello , Dennis Assmuss my Name von germany, i Am a Schweißer from Rüspel and i will report a schaden with my car. |
-| `telefon.2.2.mp3` | Mercedes 123, weiß. Gehwegplatte auf die Motorhaube. Heute Nacht, Sturm. |
+| `telefon.2.2.mp3` | yes Mercedes one two three, white. i call it sexy. A big Gehweg Stone on the enginehaube. this Night with storm |
 | `telefon.2.3.mp3` | No no no it fall from the Sky because the Turnmatte and the wind! |
 | `telefon.2.4.mp3` | Why fahrlässig?! the Matte was there because of the Eicheln! they were to loud on my dach |
 | `telefon.2.5.mp3` | Teilkasko, yes. ... why, Selbstbeteiligung 500?! Pfund or Euro... Ja, send me the unterlagen |
