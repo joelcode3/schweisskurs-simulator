@@ -1,4 +1,6 @@
-// Alles, was Dennis sagt. Reine Daten (auch von tools/saetze_export.mjs gelesen), keine Abhängigkeiten.
+// Alles, was Dennis sagt. Reine Daten (auch von tools/saetze_export.mjs gelesen); einzige Abhängigkeit: imgame.js (Liste der
+// im Spiel ausgeschalteten Sätze, siehe ganz unten).
+import { AUS } from './imgame.js';
 // Die Schlüssel sind die IDs für die Sprachaufnahmen in stimme/stimme.json – beim Umformulieren beibehalten.
 
 export const DENNIS = {
@@ -449,13 +451,14 @@ export function alleSaetze() {
     // verschachtelte Listen (Telefonate: Gespräch G, Zeile Z) werden zu „telefon.G.Z“ (Paket Dennis-Aufnahmen 2)
     else if (Array.isArray(wert)) wert.forEach((t, i) => (Array.isArray(t) ? t.forEach((z, k) => liste.push({ id: `${pfad}.${i + 1}.${k + 1}`, text: z })) : liste.push({ id: `${pfad}.${i + 1}`, text: t })));
     else for (const [k, v] of Object.entries(wert)) sammeln(v, pfad ? `${pfad}.${k}` : k);
-  })(DENNIS, '');
+  })(ORIGINAL.DENNIS, '');
   return liste;
 }
 
-// Text -> ID, damit zu jedem gezeigten Satz die passende Aufnahme gefunden wird
-const idZuText = new Map(alleSaetze().map((s) => [s.text, s.id]));
+// Text -> ID, damit zu jedem gezeigten Satz die passende Aufnahme gefunden wird (beim ersten Aufruf gebaut)
+let idZuText = null;
 export function satzId(text) {
+  idZuText ||= new Map(alleSaetze().map((s) => [s.text, s.id]));
   return idZuText.get(text) || null;
 }
 
@@ -586,3 +589,34 @@ export const JONAS = {
   gerissen: ['Ach du Scheiße. War das der alte Schlupf?'],
   auge: ['Frag nicht. Funke ins Auge. Die Brille lag daneben.'],
 };
+
+// ---------- Im Spiel ausgeschaltete Sätze (Sheet „Im Game (ja/nein)“ = nein, Liste in imgame.js) ----------
+// Die Sätze bleiben oben stehen (Schlüssel und Nummern ändern sich nie). Hier wird nur ihr Text im Spiel geleert (''):
+// Positionen in den Listen bleiben gleich (manche Stellen nehmen gezielt [0] oder [1]), gewählt wird ein leerer Satz nie,
+// und wo trotzdem einer ankommt, bleibt es still (keine Blase, kein Ton, kein Gebrabbel). alleSaetze() und satzText()
+// sehen weiter den vollständigen Stand (Nummerierung der Aufnahmen, Testmenü).
+const FIGUREN = { jonny: JONNY, waldo: WALDO, torben: TORBEN, david: DAVID, kumpel: KUMPEL, joel: JOEL, jonas: JONAS };
+// vollständiger Stand (vor dem Ausschalten), z. B. für tools/excel_abgleich: { DENNIS, JONNY, WALDO, … }
+const ORIGINAL = JSON.parse(JSON.stringify({ DENNIS, ...Object.fromEntries(Object.entries(FIGUREN).map(([k, v]) => [k.toUpperCase(), v])) }));
+export function vollerStand() { return ORIGINAL; }
+// ID -> [Behälter, Schlüssel] im übergebenen Stand (Dennis ohne Vorsilbe, andere mit „jonny.“ usw.; Zahlen zählen ab 1)
+function finde(id, stand) {
+  const teile = id.split('.');
+  let wert = FIGUREN[teile[0]] ? stand[teile.shift().toUpperCase()] : stand.DENNIS;
+  for (let i = 0; i < teile.length; i++) {
+    const k = Array.isArray(wert) && /^\d+$/.test(teile[i]) ? Number(teile[i]) - 1 : teile[i];
+    if (wert == null || !(k in Object(wert))) return null;
+    if (i === teile.length - 1) return typeof wert[k] === 'string' ? [wert, k] : null;
+    wert = wert[k];
+  }
+  return null;
+}
+// Text zu einer Satz-ID (vollständiger Stand), null wenn es die ID nicht gibt
+export function satzText(id) {
+  const f = finde(id, ORIGINAL);
+  return f ? f[0][f[1]] : null;
+}
+const AUS_SET = new Set(AUS);
+export function istAus(id) { return AUS_SET.has(id); }
+const LIVE = { DENNIS, JONNY, WALDO, TORBEN, DAVID, KUMPEL, JOEL, JONAS };
+for (const id of AUS) { const f = finde(id, LIVE); if (f) f[0][f[1]] = ''; }

@@ -4094,7 +4094,7 @@ export function grillSpiel({ anzahl = 3 } = {}) {
   });
   const alt = { x: 0.05, y: 0.04, rot: 0.3, vx: 0, vy: 0, weg: false, fallen: 0 };
   document.body.dataset.vollbild = '1';
-  const { api, versprechen } = spielRahmen('Mettenden grillen', 'Erst anzünden: Holz mit Bremsenreiniger einsprühen (Maus halten), dann Feuerzeug ran (Leertaste) – WUSCH! Zu wenig = Puff, zu viel = Feuerball. Dann die alte Wurst mit Schwung vom Rost kicken. Dann grillen: Klick = wenden, ziehen = verschieben, fertige Würste auf die Pappe neben dem Grill ziehen. Mitte heiß, Rand mild.', {
+  const { api, versprechen } = spielRahmen('Mettenden grillen', 'Holz mit Bremsenreiniger einsprühen (Maus halten), dann Feuerzeug ran (Leertaste). Die alte Wurst mit Schwung vom Rost kicken. Dann grillen: Klick = wenden, ziehen = verschieben. Fertige Mettenden auf die Pappe neben dem Grill ziehen.', {
     beiGroesse(m) { f = flaeche(m); },
     events: {
       keydown(e) { const k = e.key.toLowerCase(); if (k === ' ') { tasten.add(k); e.preventDefault(); if (!e.repeat && phase === 'anzuenden') zuenden(); } },

@@ -78,6 +78,9 @@
 - Chromium in der Testumgebung kann kein H.264 abspielen: zum Testen das Video per `page.route` als WebM ausliefern.
 
 ## Stimme
+- Im Spiel ausgeschaltete Sätze (Sheet „Im Game“ = nein): `js/imgame.js`, erzeugt mit `node tools/imgame.mjs <liste>` (immer die VOLLE
+  Nein-Liste übergeben). Die Sätze bleiben in texte.js, werden zur Laufzeit geleert ('') und nie gewählt/gezeigt/abgespielt;
+  ein ganz leerer Pool = Situation stumm. Jede Sheet-Änderung (Im Game, Text, Status) mit dem nächsten Paket abgleichen.
 - Alle Dennis-Sätze stehen in `js/texte.js` (IDs = Dateinamen der Aufnahmen), `spiel.js` nutzt nur diese.
 - `stimme/stimme.json` + `stimme/<id>.mp3`: Aufnahmen pro Satz, Mund bewegt sich nach Lautstärke.
   Pflege mit `node tools/stimme.mjs liste|eintragen`, siehe `stimme/LIESMICH.md`.

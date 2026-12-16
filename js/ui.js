@@ -284,6 +284,7 @@ export function infoDialog(titel, html, knoepfe = [{ text: 'Alles klar' }]) {
 // Eine Sprechblase rechts für alles, was Dennis nebenbei sagt (verschwindet von selbst)
 let blasenTimer = null;
 export function blaseRechts(text, ms = 4000, art = 'normal') {
+  if (!text) return; // Satz im Spiel ausgeschaltet (imgame.js)
   const el = $('lobblase');
   el.style.opacity = '';
   el.querySelector('span').textContent = text;
@@ -316,6 +317,7 @@ export function lobZeigen(text) { blaseRechts(text, 5000, 'lob'); }
 const JONNY_MINI = '<circle cx="20" cy="22" r="14" fill="#eebda0" stroke="#111" stroke-width="2"/><path d="M8 26 Q20 42 32 26 Q30 36 20 37 Q10 36 8 26z" fill="#4e321d" stroke="#111" stroke-width="1.5"/><path d="M6 16 Q20 2 34 16 Z" fill="#7d8a5c" stroke="#111" stroke-width="2"/><circle cx="15" cy="21" r="4" fill="none" stroke="#c9a13b" stroke-width="1.5"/><circle cx="25" cy="21" r="4" fill="none" stroke="#c9a13b" stroke-width="1.5"/>';
 const WALDO_MINI = '<circle cx="20" cy="21" r="14" fill="#e9b896" stroke="#111" stroke-width="2"/><path d="M6 22 Q20 46 34 22 Q32 38 20 39 Q8 38 6 22z" fill="#3a261a" stroke="#111" stroke-width="1.5"/><path d="M6 15 Q20 1 34 15 Z" fill="#cdb894" stroke="#111" stroke-width="2"/><rect x="14" y="30" width="3" height="2" fill="#d9a35a"/><rect x="23" y="33" width="3" height="2" fill="#d9a35a"/>';
 export function waldoSagt(text, ms = 4500) {
+  if (!text) return; // Satz im Spiel ausgeschaltet (imgame.js)
   blaseRechts(text, ms, 'normal');
   $('lobblase').querySelector('b').textContent = 'WALDO';
   $('lob-gesicht').innerHTML = WALDO_MINI;
@@ -323,6 +325,7 @@ export function waldoSagt(text, ms = 4500) {
 // Torben (vorläufiges Gesicht: kurze Haare, Stoppelbart, orange Weste)
 const TORBEN_MINI = '<circle cx="20" cy="22" r="14" fill="#eebda0" stroke="#111" stroke-width="2"/><path d="M7 17 Q20 3 33 17 Q28 10 20 10 Q12 10 7 17z" fill="#9a7444" stroke="#111" stroke-width="1.5"/><path d="M10 28 Q20 38 30 28" fill="none" stroke="#b08a68" stroke-width="3"/><circle cx="15" cy="21" r="1.8" fill="#111"/><circle cx="25" cy="21" r="1.8" fill="#111"/><path d="M6 40 L14 34 L26 34 L34 40z" fill="#e8741e" stroke="#111" stroke-width="1.5"/>';
 export function torbenSagt(text, ms = 4500) {
+  if (!text) return; // Satz im Spiel ausgeschaltet (imgame.js)
   blaseRechts(text, ms, 'normal');
   $('lobblase').querySelector('b').textContent = 'TORBEN';
   $('lob-gesicht').innerHTML = TORBEN_MINI;
@@ -330,6 +333,7 @@ export function torbenSagt(text, ms = 4500) {
 // David (F3): blonde Haare oben, Seiten kurz, grauer Hoodie
 const DAVID_MINI = '<circle cx="20" cy="22" r="13" fill="#f0c4a6" stroke="#111" stroke-width="2"/><path d="M8 18 Q12 6 22 7 Q32 8 33 17 Q28 11 21 12 Q14 12 8 18z" fill="#eee0b6" stroke="#111" stroke-width="1.5"/><path d="M16 30 Q20 32 24 30" fill="none" stroke="#c9a870" stroke-width="2.5"/><circle cx="15" cy="21" r="1.8" fill="#111"/><circle cx="25" cy="21" r="1.8" fill="#111"/><path d="M6 40 L13 34 L27 34 L34 40z" fill="#8d8f94" stroke="#111" stroke-width="1.5"/>';
 export function davidSagt(text, ms = 4500) {
+  if (!text) return; // Satz im Spiel ausgeschaltet (imgame.js)
   blaseRechts(text, ms, 'normal');
   $('lobblase').querySelector('b').textContent = 'DAVID';
   $('lob-gesicht').innerHTML = DAVID_MINI;
@@ -337,6 +341,7 @@ export function davidSagt(text, ms = 4500) {
 // Joel (E2b): Cap, voller brauner Bart, orange Weste
 const JOEL_MINI = '<circle cx="20" cy="22" r="13" fill="#eebda0" stroke="#111" stroke-width="2"/><path d="M8 27 Q20 44 32 27 Q30 37 20 38 Q10 37 8 27z" fill="#5a3a22" stroke="#111" stroke-width="1.5"/><path d="M6 16 Q20 2 34 16 Z" fill="#2a2a2e" stroke="#111" stroke-width="2"/><circle cx="15" cy="21" r="1.8" fill="#111"/><circle cx="25" cy="21" r="1.8" fill="#111"/><path d="M6 40 L13 34 L27 34 L34 40z" fill="#b0702a" stroke="#111" stroke-width="1.5"/>';
 export function joelSagt(text, ms = 4500) {
+  if (!text) return; // Satz im Spiel ausgeschaltet (imgame.js)
   blaseRechts(text, ms, 'normal');
   $('lobblase').querySelector('b').textContent = 'JOEL';
   $('lob-gesicht').innerHTML = JOEL_MINI;
@@ -344,6 +349,7 @@ export function joelSagt(text, ms = 4500) {
 // Jonas (E3): lange dunkle Haare, Stoppeln, weiße Augenklappe
 const JONAS_MINI = '<path d="M5 30 Q2 8 20 6 Q38 8 35 30 L31 30 L31 18 L9 18 L9 30z" fill="#2a1c12" stroke="#111" stroke-width="1.5"/><circle cx="20" cy="22" r="12" fill="#eebda0" stroke="#111" stroke-width="2"/><path d="M9 26 Q20 38 31 26 Q29 34 20 35 Q11 34 9 26z" fill="#3a2a1c" opacity="0.55"/><path d="M7 14 L33 20" stroke="#f4f4f0" stroke-width="2"/><ellipse cx="25" cy="21" rx="5" ry="4" fill="#f8f8f4" stroke="#111" stroke-width="1.5"/><circle cx="15" cy="21" r="1.8" fill="#111"/><path d="M15 29 Q20 31 25 29" stroke="#111" stroke-width="1.5" fill="none"/>';
 export function jonasSagt(text, ms = 4500) {
+  if (!text) return; // Satz im Spiel ausgeschaltet (imgame.js)
   blaseRechts(text, ms, 'normal');
   $('lobblase').querySelector('b').textContent = 'JONAS';
   $('lob-gesicht').innerHTML = JONAS_MINI;
@@ -356,6 +362,7 @@ export function fahrHilfe(text) {
   el.classList.toggle('versteckt', !text);
 }
 export function jonnySagt(text, ms = 4500) {
+  if (!text) return; // Satz im Spiel ausgeschaltet (imgame.js)
   blaseRechts(text, ms, 'normal');
   $('lobblase').querySelector('b').textContent = 'JONNY';
   $('lob-gesicht').innerHTML = JONNY_MINI;

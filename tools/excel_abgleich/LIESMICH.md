@@ -18,7 +18,7 @@ Bereiche im JSON:
 
 | Schlüssel | Inhalt |
 |---|---|
-| `saetze` | alle Sätze aus js/texte.js: id (Schlüssel), figur, text, kurzname/nummer (stimme/zuordnung.csv), aufnahme (stimme/stimme.json) |
+| `saetze` | alle Sätze aus js/texte.js: id (Schlüssel), figur, text, kurzname/nummer (stimme/zuordnung.csv), aufnahme (stimme/stimme.json), imGame (false = in js/imgame.js ausgeschaltet) |
 | `zuordnungOhneSatz`, `aufnahmeOhneSatz` | Prüfung: Zeilen in zuordnung.csv bzw. Aufnahmen ohne Satz im Code |
 | `hinweise` | ui.hinweis, ui.fahrHilfe, ui.pauseZeigen mit Ort (Datei:Zeile), Funktion, Text-Varianten, Rohausdruck; Testmenü-Hinweise mit `testmenue: true` |
 | `minispiele` | Titel/Anleitung (spielRahmen und *Spiel({titel, text})), meld, sagen, schaden, fehlerDazu, Beschriftungen (fillText, textMitte, textContent), Knöpfe, Text-Tabellen (z. B. tipp) |
